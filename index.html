@@ -1,3 +1,37 @@
+<!-- === STILE CSS === -->
+<style>
+  .mode-switch, .tabs-3, .day-log { display: flex; gap: 8px; margin-bottom: 12px; }
+  .mode-btn, .tab-btn {
+    flex: 1; padding: 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid #3b4252; background: #1a1f2e; color: #cbd5e1; font-weight: 600;
+  }
+  .mode-btn.active, .tab-btn.active {
+    background: #eab308; color: #0f172a; border-color: #eab308;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .day-block { margin-bottom: 14px; }
+  .day-block label, #titoloSchedaBox label, #storicoBox label, #coachModeNormale label {
+    display: block; margin: 6px 0 4px; font-weight: 700; color: #eab308;
+  }
+  .hyrox-card input, .hyrox-card select, .hyrox-card textarea {
+    width: 100%; padding: 10px; border-radius: 8px; box-sizing: border-box;
+    background: #0f172a; color: #fff; border: 1px solid #334155; font-family: inherit;
+  }
+  .day-log input { flex: 1; margin-top: 6px; }
+  .btn-save {
+    width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 8px;
+    background: #eab308; color: #0f172a; font-weight: 700; cursor: pointer;
+  }
+  .elenco-box { margin-top: 16px; padding: 12px; border-radius: 8px; background: #111827; }
+  .banner-archivio {
+    margin-top: 8px; padding: 8px 10px; border-radius: 6px;
+    background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; font-size: 0.9rem;
+  }
+</style>
+
+<!-- === STRUTTURA HTML === -->
 <div class="hyrox-card">
   <h2>Gestione Allenamenti</h2>
 
@@ -13,7 +47,6 @@
 
   <!-- MODALITÀ 1: Scheda standard (All-A / All-B / All-C) + Storico -->
   <div id="coachModeStandard">
-    <!-- Tendina Storico -->
     <div id="storicoBox" style="margin-bottom: 12px;">
       <label for="selectStorico">Storico schede</label>
       <select id="selectStorico" onchange="onCambiaSchedaStorico(this.value)">
@@ -24,36 +57,31 @@
       </div>
     </div>
 
-    <!-- Titolo scheda (modificabile dal Coach) -->
     <div id="titoloSchedaBox" style="margin-bottom: 12px;">
       <label for="scheda_titolo">Titolo scheda</label>
       <input id="scheda_titolo" type="text" placeholder="Es. Ivan Rodia HYROX 2">
     </div>
 
-    <!-- Barra 3 tab: All-A / All-B / All-C -->
     <div class="tabs-3">
       <button class="tab-btn active" onclick="openScheda('allA', this)">All-A (DAY 1–4)</button>
       <button class="tab-btn" onclick="openScheda('allB', this)">All-B (DAY 5–8)</button>
       <button class="tab-btn" onclick="openScheda('allC', this)">All-C (DAY 9–12)</button>
     </div>
 
-    <!-- Contenitore dinamico generato via JS per DAY 1–12 -->
     <div id="allA" class="tab-panel active"></div>
     <div id="allB" class="tab-panel"></div>
     <div id="allC" class="tab-panel"></div>
 
-    <!-- Unico pulsante di pubblicazione per il Coach -->
     <button id="btnSalvaScheda" class="btn-save" onclick="salvaSchedaStandard()">
       Pubblica Scheda (All-A / B / C)
     </button>
 
-    <!-- Pulsante salvataggio tempi / reps per l'Atleta -->
     <button id="btnSalvaLog" class="btn-save" style="display:none;" onclick="salvaLogAtleta()">
       Salva tempi / reps
     </button>
   </div>
 
-  <!-- MODALITÀ 2: Allenamento normale (come è già ora) -->
+  <!-- MODALITÀ 2: Allenamento normale -->
   <div id="coachModeNormale" style="display: none;">
     <h3>Nuovo allenamento</h3>
     <label for="norm_titolo">Titolo</label>
@@ -85,3 +113,8 @@
     </div>
   </div>
 </div>
+
+<!-- === LOGICA JAVASCRIPT === -->
+<script>
+  let schedaCorrenteId = 'scheda_attiva';
+  let ruoloUtenteCorrente = 'Coach'; // camb
