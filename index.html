@@ -1,120 +1,198 @@
-<!-- === STILE CSS === -->
-<style>
-  .mode-switch, .tabs-3, .day-log { display: flex; gap: 8px; margin-bottom: 12px; }
-  .mode-btn, .tab-btn {
-    flex: 1; padding: 10px; border-radius: 8px; cursor: pointer;
-    border: 1px solid #3b4252; background: #1a1f2e; color: #cbd5e1; font-weight: 600;
-  }
-  .mode-btn.active, .tab-btn.active {
-    background: #eab308; color: #0f172a; border-color: #eab308;
-  }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-  .day-block { margin-bottom: 14px; }
-  .day-block label, #titoloSchedaBox label, #storicoBox label, #coachModeNormale label {
-    display: block; margin: 6px 0 4px; font-weight: 700; color: #eab308;
-  }
-  .hyrox-card input, .hyrox-card select, .hyrox-card textarea {
-    width: 100%; padding: 10px; border-radius: 8px; box-sizing: border-box;
-    background: #0f172a; color: #fff; border: 1px solid #334155; font-family: inherit;
-  }
-  .day-log input { flex: 1; margin-top: 6px; }
-  .btn-save {
-    width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 8px;
-    background: #eab308; color: #0f172a; font-weight: 700; cursor: pointer;
-  }
-  .elenco-box { margin-top: 16px; padding: 12px; border-radius: 8px; background: #111827; }
-  .banner-archivio {
-    margin-top: 8px; padding: 8px 10px; border-radius: 6px;
-    background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; font-size: 0.9rem;
-  }
-</style>
-
-<!-- === STRUTTURA HTML === -->
-<div class="hyrox-card">
-  <h2>Gestione Allenamenti</h2>
-
-  <!-- Selettore modalità Coach (Scheda standard a sx, Normale a dx) -->
-  <div id="coachModeSwitch" class="mode-switch">
-    <button id="btnModeStandard" class="mode-btn active" onclick="switchCoachMode('standard')">
-      Scheda standard (All-A / B / C)
-    </button>
-    <button id="btnModeNormale" class="mode-btn" onclick="switchCoachMode('normale')">
-      Allenamento normale
-    </button>
-  </div>
-
-  <!-- MODALITÀ 1: Scheda standard (All-A / All-B / All-C) + Storico -->
-  <div id="coachModeStandard">
-    <div id="storicoBox" style="margin-bottom: 12px;">
-      <label for="selectStorico">Storico schede</label>
-      <select id="selectStorico" onchange="onCambiaSchedaStorico(this.value)">
-        <option value="attiva">Scheda attiva</option>
-      </select>
-      <div id="bannerArchivio" class="banner-archivio" style="display:none;">
-        Stai visualizzando una scheda archiviata (sola lettura).
-      </div>
-    </div>
-
-    <div id="titoloSchedaBox" style="margin-bottom: 12px;">
-      <label for="scheda_titolo">Titolo scheda</label>
-      <input id="scheda_titolo" type="text" placeholder="Es. Ivan Rodia HYROX 2">
-    </div>
-
-    <div class="tabs-3">
-      <button class="tab-btn active" onclick="openScheda('allA', this)">All-A (DAY 1–4)</button>
-      <button class="tab-btn" onclick="openScheda('allB', this)">All-B (DAY 5–8)</button>
-      <button class="tab-btn" onclick="openScheda('allC', this)">All-C (DAY 9–12)</button>
-    </div>
-
-    <div id="allA" class="tab-panel active"></div>
-    <div id="allB" class="tab-panel"></div>
-    <div id="allC" class="tab-panel"></div>
-
-    <button id="btnSalvaScheda" class="btn-save" onclick="salvaSchedaStandard()">
-      Pubblica Scheda (All-A / B / C)
-    </button>
-
-    <button id="btnSalvaLog" class="btn-save" style="display:none;" onclick="salvaLogAtleta()">
-      Salva tempi / reps
-    </button>
-  </div>
-
-  <!-- MODALITÀ 2: Allenamento normale -->
-  <div id="coachModeNormale" style="display: none;">
-    <h3>Nuovo allenamento</h3>
-    <label for="norm_titolo">Titolo</label>
-    <input id="norm_titolo" type="text" placeholder="Es. Piramidale 10km / Wall Balls">
-
-    <div class="row-2">
-      <div>
-        <label for="norm_data">Data</label>
-        <input id="norm_data" type="date" value="2026-12-28">
-      </div>
-      <div>
-        <label for="norm_tipo">Tipo</label>
-        <select id="norm_tipo">
-          <option value="HYROX">HYROX</option>
-          <option value="Run">Run</option>
-          <option value="Forza">Forza</option>
-        </select>
-      </div>
-    </div>
-
-    <label for="norm_note">Blocchi / Note</label>
-    <textarea id="norm_note" rows="5" placeholder="Inserisci serie, recuperi o passo target..."></textarea>
-
-    <button class="btn-save" onclick="salvaAllenamentoNormale()">Salva allenamento</button>
-
-    <div class="elenco-box">
-      <h4>Elenco allenamenti</h4>
-      <div id="elencoAllenamenti">Nessun allenamento presente.</div>
-    </div>
-  </div>
-</div>
-
-<!-- === LOGICA JAVASCRIPT === -->
 <script>
-  let schedaCorrenteId = 'scheda_attiva';
-  let ruoloUtenteCorrente = 'Coach'; // camb
+  window.schedaCorrenteId = 'scheda_attiva';
+  window.ruoloUtenteCorrente = 'Coach';
+
+  window.generaCampiDays = function () {
+    const gruppi = [
+      { id: 'allA', start: 1, end: 4 },
+      { id: 'allB', start: 5, end: 8 },
+      { id: 'allC', start: 9, end: 12 }
+    ];
+    gruppi.forEach(g => {
+      const container = document.getElementById(g.id);
+      if (!container) return;
+      let html = '';
+      for (let i = g.start; i <= g.end; i++) {
+        html += `
+          <div class="day-block">
+            <label for="day${i}">DAY ${i}</label>
+            <textarea id="day${i}" rows="4" placeholder="Inserisci allenamento DAY ${i}..."></textarea>
+            <div class="day-log">
+              <input id="day${i}_tempo" type="text" placeholder="Tempo (es. 38:15)">
+              <input id="day${i}_reps" type="text" placeholder="Reps / kg (es. 43 reps)">
+            </div>
+          </div>`;
+      }
+      container.innerHTML = html;
+    });
+  };
+
+  window.switchCoachMode = function (mode) {
+    const isStandard = mode === 'standard';
+    const std = document.getElementById('coachModeStandard');
+    const norm = document.getElementById('coachModeNormale');
+    if (std) std.style.display = isStandard ? 'block' : 'none';
+    if (norm) norm.style.display = isStandard ? 'none' : 'block';
+    document.getElementById('btnModeStandard')?.classList.toggle('active', isStandard);
+    document.getElementById('btnModeNormale')?.classList.toggle('active', !isStandard);
+  };
+
+  window.openScheda = function (tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId)?.classList.add('active');
+    btn?.classList.add('active');
+  };
+
+  window.applicaPermessiRuolo = function (ruolo) {
+    window.ruoloUtenteCorrente = ruolo;
+    const isCoach = ruolo === 'Coach';
+    const modeSwitch = document.getElementById('coachModeSwitch');
+    const titoloBox = document.getElementById('titoloSchedaBox');
+    const btnSalva = document.getElementById('btnSalvaScheda');
+    const btnLog = document.getElementById('btnSalvaLog');
+
+    if (modeSwitch) modeSwitch.style.display = isCoach ? 'flex' : 'none';
+    if (titoloBox) titoloBox.style.display = isCoach ? 'block' : 'none';
+    if (btnSalva) btnSalva.style.display = isCoach ? 'block' : 'none';
+    if (btnLog) btnLog.style.display = isCoach ? 'none' : 'block';
+
+    document.querySelectorAll('#coachModeStandard textarea').forEach(el => {
+      el.readOnly = !isCoach;
+    });
+
+    if (!isCoach) window.switchCoachMode('standard');
+  };
+
+  window.salvaAllenamentoNormale = async function () {
+    const payload = {
+      titolo: document.getElementById('norm_titolo')?.value.trim() || '',
+      data: document.getElementById('norm_data')?.value || '',
+      tipo: document.getElementById('norm_tipo')?.value || 'HYROX',
+      note: document.getElementById('norm_note')?.value.trim() || '',
+      createdAt: new Date().toISOString()
+    };
+    if (!payload.titolo) return alert('Inserisci un titolo.');
+    if (!window.firebase?.firestore) return alert('Firebase Firestore non inizializzato.');
+
+    await firebase.firestore().collection('allenamenti').add(payload);
+    alert('Allenamento normale salvato!');
+  };
+
+  window.salvaSchedaStandard = async function () {
+    if (!window.firebase?.firestore) return alert('Firebase Firestore non inizializzato.');
+    const db = firebase.firestore();
+    const attivaRef = db.collection('schede_standard').doc('scheda_attiva');
+
+    const snapAttiva = await attivaRef.get();
+    if (snapAttiva.exists) {
+      const vecchia = snapAttiva.data();
+      const archiveId = vecchia.schedaId || `arch_${Date.now()}`;
+      await db.collection('schede_storico').doc(archiveId).set({
+        ...vecchia,
+        archivedAt: new Date().toISOString()
+      });
+    }
+
+    const getVal = id => document.getElementById(id)?.value || '';
+    const nuovoId = `scheda_${Date.now()}`;
+    const titolo = document.getElementById('scheda_titolo')?.value.trim() || 'Scheda Standard HYROX';
+
+    const nuovaScheda = {
+      schedaId: nuovoId,
+      titolo,
+      updatedAt: new Date().toISOString(),
+      allA: { day1: getVal('day1'), day2: getVal('day2'), day3: getVal('day3'), day4: getVal('day4') },
+      allB: { day5: getVal('day5'), day6: getVal('day6'), day7: getVal('day7'), day8: getVal('day8') },
+      allC: { day9: getVal('day9'), day10: getVal('day10'), day11: getVal('day11'), day12: getVal('day12') }
+    };
+
+    await attivaRef.set(nuovaScheda);
+    alert('Nuova scheda pubblicata! La precedente è stata salvata in archivio.');
+    window.caricaElencoStorico?.();
+  };
+
+  window.salvaLogAtleta = async function () {
+    if (!window.firebase?.auth || !window.firebase?.firestore) return alert('Firebase non inizializzato.');
+    const uid = firebase.auth().currentUser?.uid;
+    if (!uid) return alert('Devi essere loggato.');
+
+    const log = {};
+    for (let i = 1; i <= 12; i++) {
+      log[`day${i}`] = {
+        tempo: document.getElementById(`day${i}_tempo`)?.value.trim() || '',
+        reps: document.getElementById(`day${i}_reps`)?.value.trim() || ''
+      };
+    }
+
+    await firebase.firestore()
+      .collection('log_atleti')
+      .doc(`${uid}_${window.schedaCorrenteId}`)
+      .set({ uid, schedaId: window.schedaCorrenteId, updatedAt: new Date().toISOString(), log }, { merge: true });
+
+    alert('Tempi e ripetizioni salvati!');
+  };
+
+  window.caricaElencoStorico = async function () {
+    if (!window.firebase?.firestore) return;
+    const db = firebase.firestore();
+    const select = document.getElementById('selectStorico');
+    if (!select) return;
+    select.innerHTML = '';
+
+    const attivaSnap = await db.collection('schede_standard').doc('scheda_attiva').get();
+    if (attivaSnap.exists) {
+      const d = attivaSnap.data();
+      const opt = document.createElement('option');
+      opt.value = 'attiva';
+      opt.textContent = `ATTIVA — ${d.titolo || 'Scheda corrente'}`;
+      select.appendChild(opt);
+    }
+
+    const storicoSnap = await db.collection('schede_storico').orderBy('updatedAt', 'desc').get();
+    storicoSnap.forEach(doc => {
+      const d = doc.data();
+      const opt = document.createElement('option');
+      opt.value = doc.id;
+      const dataStr = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('it-IT') : '';
+      opt.textContent = `ARCHIVIO (${dataStr}) — ${d.titolo || 'Scheda'}`;
+      select.appendChild(opt);
+    });
+
+    await window.onCambiaSchedaStorico('attiva');
+  };
+
+  window.onCambiaSchedaStorico = async function (val) {
+    if (!window.firebase?.firestore) return;
+    const db = firebase.firestore();
+    const isArchivio = val !== 'attiva';
+    const banner = document.getElementById('bannerArchivio');
+    if (banner) banner.style.display = isArchivio ? 'block' : 'none';
+
+    const snap = isArchivio
+      ? await db.collection('schede_storico').doc(val).get()
+      : await db.collection('schede_standard').doc('scheda_attiva').get();
+
+    if (!snap.exists) return;
+    const data = snap.data();
+    window.schedaCorrenteId = data.schedaId || 'scheda_attiva';
+    const titoloEl = document.getElementById('scheda_titolo');
+    if (titoloEl) titoloEl.value = data.titolo || '';
+
+    for (let i = 1; i <= 4; i++) document.getElementById(`day${i}`).value = data.allA?.[`day${i}`] || '';
+    for (let i = 5; i <= 8; i++) document.getElementById(`day${i}`).value = data.allB?.[`day${i}`] || '';
+    for (let i = 9; i <= 12; i++) document.getElementById(`day${i}`).value = data.allC?.[`day${i}`] || '';
+
+    const uid = firebase.auth?.().currentUser?.uid;
+    if (uid) {
+      const logSnap = await db.collection('log_atleti').doc(`${uid}_${window.schedaCorrenteId}`).get();
+      const logData = logSnap.exists ? (logSnap.data().log || {}) : {};
+      for (let i = 1; i <= 12; i++) {
+        document.getElementById(`day${i}_tempo`).value = logData[`day${i}`]?.tempo || '';
+        document.getElementById(`day${i}_reps`).value = logData[`day${i}`]?.reps || '';
+      }
+    }
+  };
+
+  window.generaCampiDays();
+</script>
