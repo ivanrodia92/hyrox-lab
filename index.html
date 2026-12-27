@@ -4,273 +4,723 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HYROX LAB — Gestione Allenamenti</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: { 400: '#facc15', 500: '#eab308', 600: '#ca8a04' }
+          }
+        }
+      }
+    };
+  </script>
   <style>
     body {
       margin: 0;
-      padding: 20px;
+      padding: 0;
       font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #f8fafc;
     }
-    .hyrox-card {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 20px;
-      border-radius: 12px;
-      background: #1e293b;
-      border: 1px solid #334155;
-    }
-    h2, h3, h4 { margin-top: 0; }
-    .mode-switch, .tabs-3, .day-log { display: flex; gap: 8px; margin-bottom: 12px; }
-    .mode-btn, .tab-btn {
-      flex: 1; padding: 10px; border-radius: 8px; cursor: pointer;
-      border: 1px solid #3b4252; background: #1a1f2e; color: #cbd5e1; font-weight: 600;
-    }
-    .mode-btn.active, .tab-btn.active {
-      background: #eab308; color: #0f172a; border-color: #eab308;
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .day-block { margin-bottom: 14px; }
-    .day-block label, #titoloSchedaBox label, #storicoBox label, #coachModeNormale label {
-      display: block; margin: 6px 0 4px; font-weight: 700; color: #eab308;
+    .day-block {
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
     }
-    .hyrox-card input, .hyrox-card select, .hyrox-card textarea {
-      width: 100%; padding: 10px; border-radius: 8px; box-sizing: border-box;
-      background: #0f172a; color: #fff; border: 1px solid #334155; font-family: inherit;
+    .day-block label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 8px;
+      font-weight: 800;
+      color: #eab308;
+      font-size: 0.85rem;
     }
-    .day-log input { flex: 1; margin-top: 6px; }
-    .btn-save {
-      width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 8px;
-      background: #eab308; color: #0f172a; font-weight: 700; cursor: pointer;
+    .esercizio-row {
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #1e293b;
     }
-    .elenco-box { margin-top: 16px; padding: 12px; border-radius: 8px; background: #111827; }
+    .esercizio-top {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .esercizio-top input, .ex-nota {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+    .btn-mini {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-add-ex {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed #eab308;
+      background: transparent;
+      color: #fde047;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .btn-add-ex:hover { background: rgba(234, 179, 8, 0.1); }
     .banner-archivio {
-      margin-top: 8px; padding: 8px 10px; border-radius: 6px;
-      background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; font-size: 0.9rem;
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; font-size: 0.85rem;
     }
- .esercizio-row {
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 8px;
-  background: #111827;
-}
-.esercizio-top {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-.esercizio-top input { flex: 1; }
-.btn-mini {
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: #f8fafc;
-  cursor: pointer;
-  font-weight: 600;
-}
-.btn-add-ex {
-  margin-top: 4px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px dashed #eab308;
-  background: transparent;
-  color: #fde047;
-  cursor: pointer;
-  font-weight: 600;
-}
+    .toast-anim { animation: fadeSlideDown 0.25s ease-out; }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
   </style>
 </head>
-<body>
-  <div class="hyrox-card">
-    <h2>Gestione Allenamenti</h2>
+<body class="min-h-screen bg-[#090e1a] flex justify-center">
 
-    <div id="coachModeSwitch" class="mode-switch">
-      <button id="btnModeStandard" class="mode-btn active" onclick="switchCoachMode('standard')">
-        Scheda standard (All-A / B / C)
-      </button>
-      <button id="btnModeNormale" class="mode-btn" onclick="switchCoachMode('normale')">
-        Allenamento normale
-      </button>
-    </div>
+  <!-- Toast feedback (sostituisce alert) -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl border border-gold-400 max-w-[92vw] text-center toast-anim"></div>
 
-    <div id="coachModeStandard">
-      <div id="storicoBox" style="margin-bottom: 12px;">
-        <label for="selectStorico">Storico schede</label>
-        <select id="selectStorico" onchange="onCambiaSchedaStorico(this.value)">
-          <option value="attiva">Scheda attiva</option>
-        </select>
-        <div id="bannerArchivio" class="banner-archivio" style="display:none;">
-          Stai visualizzando una scheda archiviata (sola lettura).
+  <!-- App Container -->
+  <div class="w-full max-w-[540px] min-h-screen bg-[#0f172a] border-x border-slate-800 flex flex-col relative pb-24">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 px-4 pt-4 pb-3 bg-[#0f172a]/95 backdrop-blur border-b border-slate-700/80">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shadow">H</div>
+          <div>
+            <div class="font-extrabold tracking-tight text-base leading-none">
+              <span class="text-white">HYROX</span> <span class="text-gold-400">LAB</span>
+            </div>
+            <div id="roleStatusLabel" class="text-[10px] text-slate-400 font-medium mt-0.5">Accesso: <strong class="text-slate-200">Coach</strong></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Switch rapido Ruolo per test -->
+          <div class="flex items-center bg-[#1e293b] p-0.5 rounded-lg border border-slate-700">
+            <button id="btnRoleCoach" onclick="window.applicaPermessiRuolo('Coach')" class="px-2 py-1 rounded-md text-[10px] font-bold bg-gold-500 text-slate-950">Coach</button>
+            <button id="btnRoleAtleta" onclick="window.applicaPermessiRuolo('Atleta')" class="px-2 py-1 rounded-md text-[10px] font-bold text-slate-300">Atleta</button>
+          </div>
+          <!-- Campanella Notifiche Coach -->
+          <button id="btnNotifCoach" onclick="window.apriModaleNotifiche()" class="relative p-2 rounded-lg bg-[#1e293b] border border-slate-700 text-slate-200 hover:border-gold-500/60">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
         </div>
       </div>
+    </header>
 
-      <div id="titoloSchedaBox" style="margin-bottom: 12px;">
-        <label for="scheda_titolo">Titolo scheda</label>
-        <input id="scheda_titolo" type="text" placeholder="Es. Ivan Rodia HYROX 2">
-      </div>
+    <!-- Main Views -->
+    <main class="flex-1 p-4 space-y-4">
 
-      <div class="tabs-3">
-        <button class="tab-btn active" onclick="openScheda('allA', this)">All-A (DAY 1–4)</button>
-        <button class="tab-btn" onclick="openScheda('allB', this)">All-B (DAY 5–8)</button>
-        <button class="tab-btn" onclick="openScheda('allC', this)">All-C (DAY 9–12)</button>
-      </div>
+      <!-- 1. HOME -->
+      <section id="view-home" class="app-view space-y-4">
+        <div id="homeNotifBanner" class="hidden"></div>
 
-      <div id="allA" class="tab-panel active"></div>
-      <div id="allB" class="tab-panel"></div>
-      <div id="allC" class="tab-panel"></div>
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-white">Dashboard</h2>
+            <span id="homeRolePill" class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-400 border border-gold-500/30 text-xs font-semibold">Coach</span>
+          </div>
 
-      <button id="btnSalvaScheda" class="btn-save" onclick="salvaSchedaStandard()">
-        Pubblica Scheda (All-A / B / C)
-      </button>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-3 text-center">
+              <div id="statAllenamenti" class="text-2xl font-extrabold text-gold-400">1</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Allenamenti</div>
+            </div>
+            <div onclick="window.switchAppTab('test')" class="bg-[#0f172a] border border-slate-700 rounded-xl p-3 text-center cursor-pointer hover:border-gold-500/40">
+              <div id="statTest" class="text-2xl font-extrabold text-gold-400">0/0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Test</div>
+            </div>
+            <div id="statThirdCard" class="bg-[#0f172a] border border-slate-700 rounded-xl p-3 text-center">
+              <div id="statThirdVal" class="text-2xl font-extrabold text-gold-400">0%</div>
+              <div id="statThirdLbl" class="text-[11px] text-slate-400 mt-0.5">Scheda</div>
+            </div>
+          </div>
 
-      <button id="btnSalvaLog" class="btn-save" style="display:none;" onclick="salvaLogAtleta()">
-        Salva tempi / reps
-      </button>
-    </div>
-
-    <div id="coachModeNormale" style="display: none;">
-      <h3>Nuovo allenamento</h3>
-      <label for="norm_titolo">Titolo</label>
-      <input id="norm_titolo" type="text" placeholder="Es. Piramidale 10km / Wall Balls">
-
-      <div class="row-2">
-        <div>
-          <label for="norm_data">Data</label>
-          <input id="norm_data" type="date" value="2026-12-27">
+          <div class="mt-3.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">Completamento Scheda (12 giorni)</span>
+              <span id="homePctText" class="text-gold-400 font-bold">0% (0/12)</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#0f172a] rounded-full overflow-hidden border border-slate-700">
+              <div id="homePctBar" class="h-full bg-gradient-to-r from-gold-500 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="norm_tipo">Tipo</label>
-          <select id="norm_tipo">
-            <option value="HYROX">HYROX</option>
-            <option value="Run">Run</option>
-            <option value="Forza">Forza</option>
+
+        <div onclick="window.switchAppTab('avvisi')" class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 cursor-pointer hover:border-slate-500">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-gold-400">Ultimi avvisi bacheca</h3>
+            <span class="text-[11px] text-slate-400">Apri →</span>
+          </div>
+          <p id="homeLastAvviso" class="text-sm text-slate-200">Nessun avviso pubblicato.</p>
+        </div>
+
+        <div onclick="window.switchAppTab('sfide')" class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 cursor-pointer hover:border-slate-500">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-gold-400">Sfide attive</h3>
+            <span class="text-[11px] text-slate-400">Apri →</span>
+          </div>
+          <p id="homeNextSfida" class="text-sm text-slate-200">Nessuna sfida attiva.</p>
+        </div>
+      </section>
+
+      <!-- 2. WORKOUT -->
+      <section id="view-workout" class="app-view hidden space-y-4">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-white">Gestione Allenamenti</h2>
+            <span id="pctCompletamentoScheda" class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-400 border border-gold-500/30 text-[11px] font-bold">
+              0% (0/12 giorni)
+            </span>
+          </div>
+
+          <!-- Switch Coach: Assegna agli Atleti / La mia Scheda (Coach) -->
+          <div id="coachPersonalSwitch" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0f172a] border border-slate-700">
+            <button id="btnCoachAssign" onclick="window.setCoachWorkoutScope('assign')" class="py-1.5 rounded-lg text-[11px] font-bold bg-gold-500 text-slate-950">Assegna agli Atleti</button>
+            <button id="btnCoachPersonal" onclick="window.setCoachWorkoutScope('personal')" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-300">La mia Scheda (Coach)</button>
+          </div>
+
+          <!-- Switch Scheda standard / Allenamento normale (o Record PR) -->
+          <div id="coachModeSwitch" class="grid grid-cols-2 gap-2">
+            <button id="btnModeStandard" class="py-2 rounded-xl text-xs font-bold bg-gold-500 text-slate-950" onclick="window.switchCoachMode('standard')">
+              Scheda standard (All-A/B/C)
+            </button>
+            <button id="btnModeNormale" class="py-2 rounded-xl text-xs font-bold bg-[#0f172a] text-slate-300 border border-slate-700" onclick="window.switchCoachMode('normale')">
+              Allenamento normale
+            </button>
+          </div>
+
+          <!-- Scheda Standard -->
+          <div id="coachModeStandard" class="space-y-3">
+            <div id="storicoBox">
+              <label for="selectStorico" class="block text-[11px] font-bold text-gold-400 mb-1">Storico schede</label>
+              <select id="selectStorico" onchange="window.onCambiaSchedaStorico(this.value)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+                <option value="attiva">Scheda attiva</option>
+              </select>
+              <div id="bannerArchivio" class="banner-archivio" style="display:none;">
+                Stai visualizzando una scheda archiviata (sola lettura).
+              </div>
+            </div>
+
+            <!-- Destinatario scheda (senza Titolo scheda) -->
+            <div id="destinatarioBox" class="p-3 rounded-xl bg-[#0f172a] border border-gold-500/40">
+              <label for="scheda_destinatario" class="block text-[11px] font-bold text-gold-400 mb-1">Destinatario scheda</label>
+              <select id="scheda_destinatario" onchange="window.aggiornaTestoPubblica()" class="w-full px-3 py-2 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
+                <option value="Ivan">Ivan</option>
+                <option value="Marco">Marco</option>
+                <option value="Giulia">Giulia</option>
+              </select>
+            </div>
+
+            <div class="w-full h-2.5 bg-[#0f172a] rounded-full overflow-hidden border border-slate-700">
+              <div id="workoutPctBar" class="h-full bg-gradient-to-r from-gold-500 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button class="tab-btn py-2 rounded-lg text-[11px] font-bold bg-gold-500 text-slate-950" onclick="window.openScheda('allA', this)">All-A (DAY 1–4)</button>
+              <button class="tab-btn py-2 rounded-lg text-[11px] font-bold bg-[#0f172a] text-slate-300 border border-slate-700" onclick="window.openScheda('allB', this)">All-B (DAY 5–8)</button>
+              <button class="tab-btn py-2 rounded-lg text-[11px] font-bold bg-[#0f172a] text-slate-300 border border-slate-700" onclick="window.openScheda('allC', this)">All-C (DAY 9–12)</button>
+            </div>
+
+            <div id="allA" class="tab-panel active"></div>
+            <div id="allB" class="tab-panel"></div>
+            <div id="allC" class="tab-panel"></div>
+
+            <button id="btnSalvaScheda" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-sm shadow-lg" onclick="window.salvaSchedaStandard()">
+              Pubblica Scheda per Ivan
+            </button>
+
+            <button id="btnSalvaLog" class="hidden w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-sm shadow-lg" onclick="window.salvaLogAtleta()">
+              Salva tempi / reps
+            </button>
+          </div>
+
+          <!-- Allenamento Normale / Record PR Coach -->
+          <div id="coachModeNormale" class="hidden space-y-3">
+            <h3 id="normHeading" class="text-sm font-bold text-white">Nuovo allenamento</h3>
+            <input id="norm_titolo" type="text" placeholder="Titolo (es. Piramidale 10km / Wall Balls)" class="w-full px-3 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="norm_data" type="date" value="2026-12-27" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+              <select id="norm_tipo" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+                <option value="HYROX">HYROX</option>
+                <option value="Run">Run</option>
+                <option value="Forza">Forza</option>
+              </select>
+            </div>
+            <textarea id="norm_note" rows="3" placeholder="Blocchi / note / record..." class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white"></textarea>
+            <button onclick="window.salvaAllenamentoNormale()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">Salva</button>
+
+            <div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-2">
+              <h4 id="elencoHeading" class="text-xs font-bold text-gold-400">Elenco allenamenti</h4>
+              <div id="elencoAllenamenti" class="text-xs text-slate-400">Nessun allenamento presente.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TEST PRE-SCHEDA -->
+      <section id="view-test" class="app-view hidden space-y-4">
+        <div id="testCoachPanel" class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">Assegna Pacchetto Test Pre-Scheda</h2>
+            <p class="text-xs text-slate-400">Scrivi tutti i test in bozza e poi inviali insieme con un unico clic.</p>
+          </div>
+
+          <select id="testAthlete" class="w-full px-3 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            <option value="Ivan">Ivan</option>
+            <option value="Marco">Marco</option>
+            <option value="Giulia">Giulia</option>
           </select>
+
+          <input id="testTypeInput" list="testSuggestions" type="text" placeholder="Tipo test (testo libero es. SkiErg 1000m)" class="w-full px-3 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+          <datalist id="testSuggestions">
+            <option value="Test Run"></option>
+            <option value="Wall Balls"></option>
+            <option value="Sled Push"></option>
+            <option value="SkiErg 1000m"></option>
+            <option value="Rowing 1000m"></option>
+          </datalist>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="testUnitSelect" onchange="document.getElementById('testUnitCustom').classList.toggle('hidden', this.value!=='custom')" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+              <option value="km">km</option>
+              <option value="reps">reps</option>
+              <option value="kg">kg</option>
+              <option value="min:sec">min:sec</option>
+              <option value="m">m</option>
+              <option value="custom">Personalizzata...</option>
+            </select>
+            <input id="testUnitCustom" type="text" placeholder="Es. watt, cal..." class="hidden w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+          </div>
+
+          <textarea id="testNoteInput" rows="2" placeholder="Note / Istruzioni opzionali..." class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white"></textarea>
+
+          <button onclick="window.aggiungiTestBozza()" class="w-full py-2.5 rounded-xl bg-[#0f172a] border border-dashed border-gold-500 text-gold-400 font-bold text-xs">+ Aggiungi test alla lista</button>
+
+          <div class="pt-2 border-t border-slate-700 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span>Bozza pacchetto test</span>
+              <span id="draftCountLbl" class="text-gold-400">0 in coda</span>
+            </div>
+            <div id="draftTestsList" class="space-y-1.5 text-[11px] text-slate-500 italic">Nessun test in bozza.</div>
+            <button id="btnAssignAllTests" onclick="window.assegnaTuttiITest()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-sm">Assegna tutti i test (0)</button>
+          </div>
         </div>
-      </div>
 
-      <label for="norm_note">Blocchi / Note</label>
-      <textarea id="norm_note" rows="5" placeholder="Inserisci serie, recuperi o passo target..."></textarea>
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-2.5">
+          <h3 id="testsListTitle" class="text-sm font-bold text-white">Storico test assegnati</h3>
+          <div id="testsAssignedList" class="space-y-2.5"></div>
+        </div>
+      </section>
 
-      <button class="btn-save" onclick="salvaAllenamentoNormale()">Salva allenamento</button>
+      <!-- 4. SFIDE & SIMULAZIONE HYROX -->
+      <section id="view-sfide" class="app-view hidden space-y-4">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <h2 class="text-lg font-bold text-white">Sfide / WOD della classe</h2>
 
-      <div class="elenco-box">
-        <h4>Elenco allenamenti</h4>
-        <div id="elencoAllenamenti">Nessun allenamento presente.</div>
+          <div class="space-y-2 pb-3 border-b border-slate-700">
+            <select id="sfidaTipo" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+              <option value="tempo">⏱ Sfida a tempo massimo (1 vs Tutti)</option>
+              <option value="coppia_libera">👥 Sfida in coppia (scelta libera)</option>
+              <option value="auto_2h">🎲 Sfida con assegnazione automatica (-2h)</option>
+            </select>
+            <input id="sfidaTitle" type="text" placeholder="Titolo sfida (es. Row 1000m / WOD Sabato)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            <input id="sfidaDetails" type="text" placeholder="Dettagli / tempo max (es. Entro domani 19:00)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            <button onclick="window.creaSfida()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">+ Crea / Lancia sfida</button>
+          </div>
+
+          <div id="sfideList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <h3 class="text-base font-bold text-white">Simulazione HYROX</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="simData" type="date" value="2026-12-27" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            <input id="simTempo" type="text" placeholder="Tempo totale (es. 1:18:40)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+          </div>
+          <textarea id="simNote" rows="2" placeholder="Note / Split..." class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white"></textarea>
+          <button onclick="window.salvaSimulazione()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">Salva simulazione</button>
+          <div id="simulazioniList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 5. SCARPE (penultimo posto) -->
+      <section id="view-scarpe" class="app-view hidden space-y-4">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <h2 class="text-lg font-bold text-white">👟 Scarpe</h2>
+          <div class="space-y-2 pb-3 border-b border-slate-700">
+            <input id="shoeModel" type="text" placeholder="Modello (es. Asics Superblast 2)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="shoeKm" type="number" placeholder="Km attuali" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+              <input id="shoeMax" type="number" placeholder="Limite km (es. 500)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            </div>
+            <button onclick="window.aggiungiScarpa()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">+ Aggiungi scarpa</button>
+          </div>
+          <div id="scarpeList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 6. AVVISI -->
+      <section id="view-avvisi" class="app-view hidden space-y-4">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <h2 class="text-lg font-bold text-white">Bacheca Coach / Atleta</h2>
+          <textarea id="avvisoText" rows="2" placeholder="Scrivi un messaggio o un aggiornamento..." class="w-full px-3 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white"></textarea>
+          <button onclick="window.pubblicaAvviso()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">Pubblica avviso</button>
+          <div id="avvisiList" class="space-y-2"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modale Notifiche Coach -->
+    <div id="notifModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[440px] bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-white">Notifiche Coach</h3>
+          <button onclick="document.getElementById('notifModal').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-[#0f172a] text-slate-300">✕</button>
+        </div>
+        <div id="notifModalList" class="max-h-64 overflow-y-auto space-y-2 text-xs text-slate-300"></div>
+        <button onclick="window.segnaNotificheLette()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">Segna tutte come lette</button>
       </div>
     </div>
+
+    <!-- Bottom Navigation Bar (6 tab: Home, Workout, Test, Sfide, Scarpe, Avvisi) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] bg-[#0f172a]/95 backdrop-blur border-t border-slate-700/80 px-1 pt-2 pb-3 z-40">
+      <div class="grid grid-cols-6 gap-0.5">
+        <button data-app-tab="home" onclick="window.switchAppTab('home')" class="app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-gold-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-[9px] font-semibold">Home</span>
+        </button>
+        <button data-app-tab="workout" onclick="window.switchAppTab('workout')" class="app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span class="text-[9px] font-semibold">Workout</span>
+        </button>
+        <button data-app-tab="test" onclick="window.switchAppTab('test')" class="app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span class="text-[9px] font-semibold">Test</span>
+        </button>
+        <button data-app-tab="sfide" onclick="window.switchAppTab('sfide')" class="app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          <span class="text-[9px] font-semibold">Sfide</span>
+        </button>
+        <button data-app-tab="scarpe" onclick="window.switchAppTab('scarpe')" class="app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L14 14l4 2a2 2 0 011 1.732V19a1 1 0 01-1 1H5a1 1 0 01-1-1v-3z"/></svg>
+          <span class="text-[9px] font-semibold">Scarpe</span>
+        </button>
+        <button data-app-tab="avvisi" onclick="window.switchAppTab('avvisi')" class="app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+          <span class="text-[9px] font-semibold">Avvisi</span>
+        </button>
+      </div>
+    </nav>
   </div>
 
   <script>
     window.schedaCorrenteId = 'scheda_attiva';
     window.ruoloUtenteCorrente = 'Coach';
+    window.coachWorkoutScope = 'assign'; // 'assign' | 'personal'
 
-    window.generaCampiDays = function () {
-      const gruppi = [
-        { id: 'allA', start: 1, end: 4 },
-        { id: 'allB', start: 5, end: 8 },
-        { id: 'allC', start: 9, end: 12 }
-      ];
-      gruppi.forEach(g => {
-        const container = document.getElementById(g.id);
-        if (!container) return;
-        let html = '';
-        for (let i = g.start; i <= g.end; i++) {
-          html += `
-            <div class="day-block">
-              <label for="day${i}">DAY ${i}</label>
-              <textarea id="day${i}" rows="4" placeholder="Inserisci allenamento DAY ${i}..."></textarea>
-              <div class="day-log">
-                <input id="day${i}_tempo" type="text" placeholder="Tempo (es. 38:15)">
-                <input id="day${i}_reps" type="text" placeholder="Reps / kg (es. 43 reps)">
-              </div>
-            </div>`;
-        }
-        container.innerHTML = html;
+    // Stato locale reattivo (sincronizzato con Firestore quando disponibile)
+    window.appState = {
+      draftTests: [],
+      tests: [],
+      notifications: [],
+      sfide: [
+        { id: 301, tipo: 'tempo', titolo: 'SkiErg 2000m Challenge', dettagli: 'Entro domenica 20:00 • 1 vs Tutti', scores: [{ atleta: 'Coach', val: '7:22' }] },
+        { id: 302, tipo: 'coppia_libera', titolo: 'WOD Sabato in coppia', dettagli: 'Ore 09:30 • Scegli il tuo compagno', coppie: [] },
+        { id: 303, tipo: 'auto_2h', titolo: 'Hybrid Partner WOD', dettagli: 'Sorteggio automatico 2h prima', iscritti: ['Ivan', 'Coach', 'Giulia', 'Lorenzo'], sorteggiate: false, coppie: [] }
+      ],
+      simulazioni: [],
+      scarpe: [],
+      avvisi: [],
+      allenamenti: []
+    };
+
+    window.showToast = function (msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    };
+
+    window.escapeHtml = function (str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+
+    // Navigazione tra le 6 tab
+    window.switchAppTab = function (tabId) {
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${tabId}`)?.classList.remove('hidden');
+      document.querySelectorAll('.app-nav-btn').forEach(b => {
+        const active = b.dataset.appTab === tabId;
+        b.className = `app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl ${active ? 'text-gold-400' : 'text-slate-400'}`;
       });
+      window.aggiornaHome();
+    };
+
+    // Switch Coach: Assegna / La mia Scheda (Coach)
+    window.setCoachWorkoutScope = function (scope) {
+      window.coachWorkoutScope = scope;
+      const isPersonal = scope === 'personal';
+      document.getElementById('btnCoachAssign').className = `py-1.5 rounded-lg text-[11px] font-bold ${!isPersonal ? 'bg-gold-500 text-slate-950' : 'text-slate-300'}`;
+      document.getElementById('btnCoachPersonal').className = `py-1.5 rounded-lg text-[11px] font-bold ${isPersonal ? 'bg-gold-500 text-slate-950' : 'text-slate-300'}`;
+      document.getElementById('destinatarioBox').style.display = isPersonal ? 'none' : 'block';
+      document.getElementById('btnModeNormale').textContent = isPersonal ? 'I miei Record (PR)' : 'Allenamento normale';
+      document.getElementById('normHeading').textContent = isPersonal ? 'Nuovo Record Personale (PR)' : 'Nuovo allenamento';
+      document.getElementById('elencoHeading').textContent = isPersonal ? 'I miei Record (PR)' : 'Elenco allenamenti';
+      window.aggiornaTestoPubblica();
+    };
+
+    window.aggiornaTestoPubblica = function () {
+      const btn = document.getElementById('btnSalvaScheda');
+      if (!btn) return;
+      if (window.coachWorkoutScope === 'personal') {
+        btn.textContent = 'Salva la mia Scheda (Coach)';
+      } else {
+        const dest = document.getElementById('scheda_destinatario')?.value || 'Ivan';
+        btn.textContent = `Pubblica Scheda per ${dest}`;
+      }
     };
 
     window.switchCoachMode = function (mode) {
       const isStandard = mode === 'standard';
       document.getElementById('coachModeStandard').style.display = isStandard ? 'block' : 'none';
       document.getElementById('coachModeNormale').style.display = isStandard ? 'none' : 'block';
-      document.getElementById('btnModeStandard').classList.toggle('active', isStandard);
-      document.getElementById('btnModeNormale').classList.toggle('active', !isStandard);
+      document.getElementById('btnModeStandard').className = `py-2 rounded-xl text-xs font-bold ${isStandard ? 'bg-gold-500 text-slate-950' : 'bg-[#0f172a] text-slate-300 border border-slate-700'}`;
+      document.getElementById('btnModeNormale').className = `py-2 rounded-xl text-xs font-bold ${!isStandard ? 'bg-gold-500 text-slate-950' : 'bg-[#0f172a] text-slate-300 border border-slate-700'}`;
     };
 
     window.openScheda = function (tabId, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = 'tab-btn py-2 rounded-lg text-[11px] font-bold bg-[#0f172a] text-slate-300 border border-slate-700';
+      });
       document.getElementById(tabId)?.classList.add('active');
-      btn?.classList.add('active');
+      if (btn) btn.className = 'tab-btn py-2 rounded-lg text-[11px] font-bold bg-gold-500 text-slate-950';
     };
 
     window.applicaPermessiRuolo = function (ruolo) {
       window.ruoloUtenteCorrente = ruolo;
       const isCoach = ruolo === 'Coach';
-      document.getElementById('coachModeSwitch').style.display = isCoach ? 'flex' : 'none';
-      document.getElementById('titoloSchedaBox').style.display = isCoach ? 'block' : 'none';
+      document.getElementById('btnRoleCoach').className = `px-2 py-1 rounded-md text-[10px] font-bold ${isCoach ? 'bg-gold-500 text-slate-950' : 'text-slate-300'}`;
+      document.getElementById('btnRoleAtleta').className = `px-2 py-1 rounded-md text-[10px] font-bold ${!isCoach ? 'bg-gold-500 text-slate-950' : 'text-slate-300'}`;
+      document.getElementById('roleStatusLabel').innerHTML = `Accesso: <strong class="text-slate-200">${ruolo}</strong>`;
+      document.getElementById('homeRolePill').textContent = ruolo;
+      document.getElementById('btnNotifCoach').classList.toggle('hidden', !isCoach);
+      document.getElementById('coachPersonalSwitch').style.display = isCoach ? 'grid' : 'none';
+      document.getElementById('coachModeSwitch').style.display = isCoach ? 'grid' : 'none';
+      document.getElementById('destinatarioBox').style.display = (isCoach && window.coachWorkoutScope === 'assign') ? 'block' : 'none';
       document.getElementById('btnSalvaScheda').style.display = isCoach ? 'block' : 'none';
       document.getElementById('btnSalvaLog').style.display = isCoach ? 'none' : 'block';
-      document.querySelectorAll('#coachModeStandard textarea').forEach(el => { el.readOnly = !isCoach; });
+      document.getElementById('testCoachPanel').classList.toggle('hidden', !isCoach);
+      document.getElementById('testsListTitle').textContent = isCoach ? 'Storico test assegnati' : 'I tuoi Test assegnati';
       if (!isCoach) window.switchCoachMode('standard');
+      window.renderTests();
+      window.aggiornaHome();
     };
 
+    // Giorni Strutturati (All-A, All-B, All-C) + Percentuale Completamento
+    window.aggiungiEsercizioDay = function (dayNum, dati = {}) {
+      const box = document.getElementById(`day${dayNum}_esercizi`);
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'esercizio-row';
+      row.innerHTML = `
+        <div class="esercizio-top">
+          <input type="text" class="ex-nome" oninput="window.aggiornaPercentualeScheda()" placeholder="Esercizio / blocco (es. SkiErg / Run)" value="${window.escapeHtml(dati.nome || '')}">
+          <button type="button" class="btn-mini ex-del" title="Rimuovi">✕</button>
+        </div>
+        <div class="esercizio-top">
+          <input type="text" class="ex-tempo" oninput="window.aggiornaPercentualeScheda()" placeholder="Tempo (es. 38:15)" value="${window.escapeHtml(dati.tempo || '')}">
+          <input type="text" class="ex-reps" oninput="window.aggiornaPercentualeScheda()" placeholder="Reps / kg (es. 43 reps)" value="${window.escapeHtml(dati.reps || '')}">
+        </div>
+        <textarea class="ex-nota" rows="2" oninput="window.aggiornaPercentualeScheda()" placeholder="Note / serie / recupero...">${window.escapeHtml(dati.nota || '')}</textarea>
+      `;
+      row.querySelector('.ex-del').addEventListener('click', () => { row.remove(); window.aggiornaPercentualeScheda(); });
+      box.appendChild(row);
+    };
+
+    window.generaCampiDays = function () {
+      const gruppi = [
+        { containerId: 'allA', start: 1, end: 4 },
+        { containerId: 'allB', start: 5, end: 8 },
+        { containerId: 'allC', start: 9, end: 12 }
+      ];
+      gruppi.forEach(({ containerId, start, end }) => {
+        const wrap = document.getElementById(containerId);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        for (let i = start; i <= end; i++) {
+          const block = document.createElement('div');
+          block.className = 'day-block';
+          block.innerHTML = `
+            <label><span>DAY ${i}</span><span id="day${i}_badge" class="text-[10px] text-slate-400 font-semibold">Da fare</span></label>
+            <div id="day${i}_esercizi"></div>
+            <button type="button" class="btn-add-ex" onclick="window.aggiungiEsercizioDay(${i})">+ Aggiungi esercizio / nota</button>
+          `;
+          wrap.appendChild(block);
+          window.aggiungiEsercizioDay(i);
+        }
+      });
+      window.aggiornaPercentualeScheda();
+    };
+
+    window.leggiGiorniStrutturati = function () {
+      const giorni = {};
+      for (let i = 1; i <= 12; i++) {
+        const box = document.getElementById(`day${i}_esercizi`);
+        const rows = box ? [...box.querySelectorAll('.esercizio-row')] : [];
+        giorni[`day${i}`] = rows.map(r => ({
+          nome: r.querySelector('.ex-nome')?.value.trim() || '',
+          tempo: r.querySelector('.ex-tempo')?.value.trim() || '',
+          reps: r.querySelector('.ex-reps')?.value.trim() || '',
+          nota: r.querySelector('.ex-nota')?.value.trim() || ''
+        })).filter(x => x.nome || x.tempo || x.reps || x.nota);
+      }
+      return giorni;
+    };
+
+    window.popolaGiorniStrutturati = function (giorni = {}) {
+      for (let i = 1; i <= 12; i++) {
+        const box = document.getElementById(`day${i}_esercizi`);
+        if (!box) continue;
+        box.innerHTML = '';
+        const voce = giorni[`day${i}`];
+        if (Array.isArray(voce) && voce.length) {
+          voce.forEach(item => window.aggiungiEsercizioDay(i, item));
+        } else if (typeof voce === 'string' && voce.trim()) {
+          window.aggiungiEsercizioDay(i, { nota: voce });
+        } else {
+          window.aggiungiEsercizioDay(i);
+        }
+      }
+      window.aggiornaPercentualeScheda();
+    };
+
+    window.aggiornaPercentualeScheda = function () {
+      const giorni = window.leggiGiorniStrutturati();
+      let completi = 0;
+      for (let i = 1; i <= 12; i++) {
+        const lista = giorni[`day${i}`] || [];
+        const ok = lista.some(x => x.tempo !== '' || x.reps !== '' || x.nota.length >= 3);
+        if (ok) completi++;
+        const b = document.getElementById(`day${i}_badge`);
+        if (b) {
+          b.textContent = ok ? '✓ Completato' : 'Da fare';
+          b.className = `text-[10px] font-semibold ${ok ? 'text-emerald-400' : 'text-slate-400'}`;
+        }
+      }
+      const pct = Math.round((completi / 12) * 100);
+      const txt = `${pct}% (${completi}/12 giorni)`;
+      const el = document.getElementById('pctCompletamentoScheda');
+      if (el) el.textContent = txt;
+      const bar = document.getElementById('workoutPctBar');
+      if (bar) bar.style.width = `${pct}%`;
+      const hTxt = document.getElementById('homePctText');
+      if (hTxt) hTxt.textContent = `${pct}% (${completi}/12)`;
+      const hBar = document.getElementById('homePctBar');
+      if (hBar) hBar.style.width = `${pct}%`;
+      window._lastPct = pct;
+      window.aggiornaHome();
+    };
+
+    // Firebase Save/Load (con fallback locale toast se Firestore non è collegato)
     window.salvaAllenamentoNormale = async function () {
-      if (!window.firebase?.firestore) return alert('Collega prima Firebase Firestore.');
       const payload = {
         titolo: document.getElementById('norm_titolo').value.trim(),
         data: document.getElementById('norm_data').value,
         tipo: document.getElementById('norm_tipo').value,
         note: document.getElementById('norm_note').value.trim(),
+        scope: window.coachWorkoutScope,
         createdAt: new Date().toISOString()
       };
-      if (!payload.titolo) return alert('Inserisci un titolo.');
-      await firebase.firestore().collection('allenamenti').add(payload);
-      alert('Allenamento normale salvato!');
+      if (!payload.titolo) return window.showToast('Inserisci un titolo.');
+      window.appState.allenamenti.unshift(payload);
+      window.renderAllenamenti();
+      if (window.firebase?.firestore) {
+        await firebase.firestore().collection('allenamenti').add(payload);
+      }
+      window.showToast(window.coachWorkoutScope === 'personal' ? 'Record personale salvato!' : 'Allenamento salvato!');
+    };
+
+    window.renderAllenamenti = function () {
+      const el = document.getElementById('elencoAllenamenti');
+      if (!el) return;
+      if (!window.appState.allenamenti.length) { el.textContent = 'Nessun allenamento presente.'; return; }
+      el.innerHTML = window.appState.allenamenti.map(a => `
+        <div class="p-2.5 rounded-lg bg-[#1e293b] border border-slate-700 mb-2">
+          <div class="flex justify-between text-xs font-bold text-white"><span>${window.escapeHtml(a.titolo)}</span><span class="text-gold-400">${window.escapeHtml(a.data)}</span></div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${window.escapeHtml(a.note || a.tipo)}</div>
+        </div>
+      `).join('');
     };
 
     window.salvaSchedaStandard = async function () {
-      if (!window.firebase?.firestore) return alert('Collega prima Firebase Firestore.');
-      const db = firebase.firestore();
-      const attivaRef = db.collection('schede_standard').doc('scheda_attiva');
-      const snapAttiva = await attivaRef.get();
-      if (snapAttiva.exists) {
-        const vecchia = snapAttiva.data();
-        const archiveId = vecchia.schedaId || `arch_${Date.now()}`;
-        await db.collection('schede_storico').doc(archiveId).set({ ...vecchia, archivedAt: new Date().toISOString() });
-      }
-      const getVal = id => document.getElementById(id)?.value || '';
+      const giorni = window.leggiGiorniStrutturati();
+      const dest = window.coachWorkoutScope === 'personal'
+        ? 'Coach'
+        : (document.getElementById('scheda_destinatario')?.value || 'Ivan');
+      const docId = window.coachWorkoutScope === 'personal' ? 'scheda_coach' : 'scheda_attiva';
       const nuovaScheda = {
         schedaId: `scheda_${Date.now()}`,
-        titolo: document.getElementById('scheda_titolo').value.trim() || 'Scheda Standard HYROX',
+        destinatario: dest,
         updatedAt: new Date().toISOString(),
-        allA: { day1: getVal('day1'), day2: getVal('day2'), day3: getVal('day3'), day4: getVal('day4') },
-        allB: { day5: getVal('day5'), day6: getVal('day6'), day7: getVal('day7'), day8: getVal('day8') },
-        allC: { day9: getVal('day9'), day10: getVal('day10'), day11: getVal('day11'), day12: getVal('day12') }
+        giorni
       };
-      await attivaRef.set(nuovaScheda);
-      alert('Nuova scheda pubblicata! La precedente è stata salvata in archivio.');
-      window.caricaElencoStorico?.();
+      if (window.firebase?.firestore) {
+        const db = firebase.firestore();
+        const attivaRef = db.collection('schede_standard').doc(docId);
+        const snap = await attivaRef.get();
+        if (snap.exists && docId === 'scheda_attiva') {
+          const vecchia = snap.data();
+          await db.collection('schede_storico').doc(vecchia.schedaId || `arch_${Date.now()}`).set({ ...vecchia, archivedAt: new Date().toISOString() });
+        }
+        await attivaRef.set(nuovaScheda);
+        window.caricaElencoStorico?.();
+      }
+      window.showToast(`Scheda pubblicata per ${dest}!`);
     };
 
     window.salvaLogAtleta = async function () {
-      if (!window.firebase?.auth || !window.firebase?.firestore) return alert('Collega prima Firebase.');
-      const uid = firebase.auth().currentUser?.uid;
-      if (!uid) return alert('Devi essere loggato.');
-      const log = {};
-      for (let i = 1; i <= 12; i++) {
-        log[`day${i}`] = {
-          tempo: document.getElementById(`day${i}_tempo`).value.trim(),
-          reps: document.getElementById(`day${i}_reps`).value.trim()
-        };
+      const giorni = window.leggiGiorniStrutturati();
+      if (window.firebase?.auth && window.firebase?.firestore) {
+        const uid = firebase.auth().currentUser?.uid;
+        if (uid) {
+          await firebase.firestore().collection('log_atleti').doc(`${uid}_${window.schedaCorrenteId}`)
+            .set({ uid, schedaId: window.schedaCorrenteId, updatedAt: new Date().toISOString(), giorni }, { merge: true });
+        }
       }
-      await firebase.firestore().collection('log_atleti').doc(`${uid}_${window.schedaCorrenteId}`)
-        .set({ uid, schedaId: window.schedaCorrenteId, updatedAt: new Date().toISOString(), log }, { merge: true });
-      alert('Tempi e ripetizioni salvati!');
+      window.aggiornaPercentualeScheda();
+      window.showToast('Tempi e ripetizioni salvati!');
     };
 
     window.caricaElencoStorico = async function () {
@@ -283,7 +733,7 @@
         const d = attivaSnap.data();
         const opt = document.createElement('option');
         opt.value = 'attiva';
-        opt.textContent = `ATTIVA — ${d.titolo || 'Scheda corrente'}`;
+        opt.textContent = `ATTIVA — ${d.destinatario || 'Ivan'}`;
         select.appendChild(opt);
       }
       const storicoSnap = await db.collection('schede_storico').orderBy('updatedAt', 'desc').get();
@@ -292,7 +742,7 @@
         const opt = document.createElement('option');
         opt.value = doc.id;
         const dataStr = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('it-IT') : '';
-        opt.textContent = `ARCHIVIO (${dataStr}) — ${d.titolo || 'Scheda'}`;
+        opt.textContent = `ARCHIVIO (${dataStr}) — ${d.destinatario || 'Scheda'}`;
         select.appendChild(opt);
       });
       await window.onCambiaSchedaStorico('attiva');
@@ -309,93 +759,266 @@
       if (!snap.exists) return;
       const data = snap.data();
       window.schedaCorrenteId = data.schedaId || 'scheda_attiva';
-      document.getElementById('scheda_titolo').value = data.titolo || '';
-      const giorni = data.giorni || {
-  ...(data.allA || {}),
-  ...(data.allB || {}),
-  ...(data.allC || {})
-};
-window.popolaGiorniStrutturati?.(giorni);
+      const giorni = data.giorni || { ...(data.allA || {}), ...(data.allB || {}), ...(data.allC || {}) };
+      window.popolaGiorniStrutturati(giorni);
     };
-window.aggiungiEsercizioDay = function (dayNum, dati = {}) {
-  const box = document.getElementById(`day${dayNum}_esercizi`);
-  if (!box) return;
 
-  const row = document.createElement('div');
-  row.className = 'esercizio-row';
-  row.innerHTML = `
-    <div class="esercizio-top">
-      <input type="text" class="ex-nome" placeholder="Esercizio / blocco (es. SkiErg / Run)" value="${dati.nome || ''}">
-      <button type="button" class="btn-mini ex-del" title="Rimuovi">✕</button>
-    </div>
-    <div class="esercizio-top">
-      <input type="text" class="ex-tempo" placeholder="Tempo (es. 38:15)" value="${dati.tempo || ''}">
-      <input type="text" class="ex-reps" placeholder="Reps / kg (es. 43 reps)" value="${dati.reps || ''}">
-    </div>
-    <textarea class="ex-nota" rows="2" placeholder="Note / serie / recupero...">${dati.nota || ''}</textarea>
-  `;
-  row.querySelector('.ex-del').addEventListener('click', () => row.remove());
-  box.appendChild(row);
-};
+    // TEST PRE-SCHEDA (bozza multi-test + invio unico + notifica solo al completamento di tutti)
+    window.aggiungiTestBozza = function () {
+      const tipo = document.getElementById('testTypeInput').value.trim();
+      if (!tipo) return window.showToast('Scrivi il nome del test');
+      const sel = document.getElementById('testUnitSelect').value;
+      const unita = sel === 'custom' ? (document.getElementById('testUnitCustom').value.trim() || 'unità') : sel;
+      const note = document.getElementById('testNoteInput').value.trim();
+      window.appState.draftTests.push({ id: Date.now() + Math.random(), tipo, unita, note });
+      document.getElementById('testTypeInput').value = '';
+      document.getElementById('testNoteInput').value = '';
+      window.renderDraftTests();
+    };
 
-window.generaCampiDays = function () {
-  const gruppi = [
-    { containerId: 'allA', start: 1, end: 4 },
-    { containerId: 'allB', start: 5, end: 8 },
-    { containerId: 'allC', start: 9, end: 12 }
-  ];
+    window.renderDraftTests = function () {
+      const list = document.getElementById('draftTestsList');
+      const n = window.appState.draftTests.length;
+      document.getElementById('draftCountLbl').textContent = `${n} in coda`;
+      document.getElementById('btnAssignAllTests').textContent = `Assegna tutti i test (${n})`;
+      if (!n) { list.innerHTML = 'Nessun test in bozza.'; return; }
+      list.innerHTML = window.appState.draftTests.map(d => `
+        <div class="p-2 rounded-lg bg-[#0f172a] border border-gold-500/40 flex justify-between items-center not-italic text-white">
+          <span><strong>${window.escapeHtml(d.tipo)}</strong> <span class="text-gold-400">(${window.escapeHtml(d.unita)})</span></span>
+          <button onclick="window.appState.draftTests=window.appState.draftTests.filter(x=>x.id!==${d.id});window.renderDraftTests()" class="text-rose-400 font-bold px-2">✕</button>
+        </div>
+      `).join('');
+    };
 
+    window.assegnaTuttiITest = function () {
+      if (!window.appState.draftTests.length) return window.showToast('Aggiungi almeno un test');
+      const atleta = document.getElementById('testAthlete').value;
+      const count = window.appState.draftTests.length;
+      [...window.appState.draftTests].reverse().forEach(d => {
+        window.appState.tests.unshift({ id: Date.now() + Math.floor(Math.random() * 10000), atleta, tipo: d.tipo, unita: d.unita, note: d.note, stato: 'assegnato', risultato: '' });
+      });
+      window.appState.draftTests = [];
+      window.renderDraftTests();
+      window.renderTests();
+      window.showToast(`Assegnati ${count} test a ${atleta}!`);
+    };
 
-  gruppi.forEach(({ containerId, start, end }) => {
-    const wrap = document.getElementById(containerId);
-    if (!wrap) return;
-    wrap.innerHTML = '';
+    window.renderTests = function () {
+      const box = document.getElementById('testsAssignedList');
+      const isCoach = window.ruoloUtenteCorrente === 'Coach';
+      if (!window.appState.tests.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nessun test assegnato.</p>';
+        return;
+      }
+      box.innerHTML = window.appState.tests.map(t => `
+        <div class="p-3 rounded-xl bg-[#0f172a] border ${t.stato === 'completato' ? 'border-emerald-500/40' : 'border-slate-700'} space-y-2">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <div class="text-xs font-bold text-white">${window.escapeHtml(t.tipo)}</div>
+              <div class="text-[11px] text-slate-400">Atleta: ${window.escapeHtml(t.atleta)} • Unità: <span class="text-gold-400">${window.escapeHtml(t.unita)}</span></div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.stato === 'completato' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-gold-500/15 text-gold-400'}">${t.stato === 'completato' ? 'Completato' : 'In attesa'}</span>
+          </div>
+          ${t.stato === 'completato' ? `<div class="text-xs font-bold text-emerald-400">Risultato: ${window.escapeHtml(t.risultato)} ${window.escapeHtml(t.unita)}</div>` : (!isCoach ? `
+            <div class="flex gap-2">
+              <input id="res_${t.id}" type="text" placeholder="Valore (${window.escapeHtml(t.unita)})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
+              <button onclick="window.inviaRisultatoTest(${t.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button>
+            </div>
+          ` : '')}
+        </div>
+      `).join('');
+      window.aggiornaHome();
+    };
 
-    for (let i = start; i <= end; i++) {
-      const block = document.createElement('div');
-      block.className = 'day-block';
-      block.innerHTML = `
-        <label>DAY ${i}</label>
-        <div id="day${i}_esercizi"></div>
-        <button type="button" class="btn-add-ex" onclick="window.aggiungiEsercizioDay(${i})">+ Aggiungi esercizio / nota</button>
-      `;
-      wrap.appendChild(block);
-      window.aggiungiEsercizioDay(i);
-    }
-  });
-};
+    window.inviaRisultatoTest = function (id) {
+      const val = document.getElementById(`res_${id}`)?.value.trim();
+      if (!val) return window.showToast('Inserisci un risultato');
+      const t = window.appState.tests.find(x => x.id === id);
+      if (!t) return;
+      t.risultato = val;
+      t.stato = 'completato';
+      const delAtleta = window.appState.tests.filter(x => x.atleta === t.atleta);
+      const fatti = delAtleta.filter(x => x.stato === 'completato');
+      if (fatti.length === delAtleta.length) {
+        const riepilogo = fatti.map(x => `${x.tipo}: ${x.risultato} ${x.unita}`).join(' • ');
+        window.appState.notifications.unshift({ id: Date.now(), msg: `${t.atleta} ha completato tutti i test (${fatti.length}/${delAtleta.length}): ${riepilogo}`, letta: false });
+        window.showToast('Tutti i test completati! Notifica inviata al Coach.');
+      } else {
+        window.showToast(`Progresso: ${fatti.length}/${delAtleta.length} test completati`);
+      }
+      window.renderTests();
+    };
 
-window.leggiGiorniStrutturati = function () {
-  const giorni = {};
-  for (let i = 1; i <= 12; i++) {
-    const box = document.getElementById(`day${i}_esercizi`);
-    const rows = box ? [...box.querySelectorAll('.esercizio-row')] : [];
-    giorni[`day${i}`] = rows.map(r => ({
-      nome: r.querySelector('.ex-nome')?.value.trim() || '',
-      tempo: r.querySelector('.ex-tempo')?.value.trim() || '',
-      reps: r.querySelector('.ex-reps')?.value.trim() || '',
-      nota: r.querySelector('.ex-nota')?.value.trim() || ''
-    })).filter(x => x.nome || x.tempo || x.reps || x.nota);
-  }
-  return giorni;
-};
+    window.apriModaleNotifiche = function () {
+      const list = document.getElementById('notifModalList');
+      list.innerHTML = window.appState.notifications.length
+        ? window.appState.notifications.map(n => `<div class="p-2.5 rounded-lg border ${n.letta ? 'border-slate-700 bg-[#0f172a]' : 'border-gold-500/60 bg-gold-500/10 text-white font-semibold'}">${window.escapeHtml(n.msg)}</div>`).join('')
+        : '<p class="text-slate-400 text-center py-4">Nessuna notifica.</p>';
+      document.getElementById('notifModal').classList.remove('hidden');
+    };
 
-window.popolaGiorniStrutturati = function (giorni = {}) {
-  for (let i = 1; i <= 12; i++) {
-    const box = document.getElementById(`day${i}_esercizi`);
-    if (!box) continue;
-    box.innerHTML = '';
-    const voce = giorni[`day${i}`];
-    if (Array.isArray(voce) && voce.length) {
-      voce.forEach(item => window.aggiungiEsercizioDay(i, item));
-    } else if (typeof voce === 'string' && voce.trim()) {
-      window.aggiungiEsercizioDay(i, { nota: voce });
-    } else {
-      window.aggiungiEsercizioDay(i);
-    }
-  }
-};
+    window.segnaNotificheLette = function () {
+      window.appState.notifications.forEach(n => n.letta = true);
+      document.getElementById('notifModal').classList.add('hidden');
+      window.aggiornaHome();
+    };
+
+    // SFIDE (3 tipologie) + SIMULAZIONI
+    window.creaSfida = function () {
+      const tipo = document.getElementById('sfidaTipo').value;
+      const titolo = document.getElementById('sfidaTitle').value.trim();
+      const dettagli = document.getElementById('sfidaDetails').value.trim() || 'Dettagli da definire';
+      if (!titolo) return window.showToast('Inserisci un titolo');
+      const base = { id: Date.now(), tipo, titolo, dettagli };
+      if (tipo === 'tempo') base.scores = [];
+      if (tipo === 'coppia_libera') base.coppie = [];
+      if (tipo === 'auto_2h') Object.assign(base, { iscritti: [window.ruoloUtenteCorrente], sorteggiate: false, coppie: [] });
+      window.appState.sfide.unshift(base);
+      document.getElementById('sfidaTitle').value = '';
+      window.renderSfide();
+      window.showToast('Sfida pubblicata!');
+    };
+
+    window.renderSfide = function () {
+      const box = document.getElementById('sfideList');
+      box.innerHTML = window.appState.sfide.map(s => {
+        const badge = s.tipo === 'tempo' ? '⏱ Tempo / 1 vs Tutti' : (s.tipo === 'coppia_libera' ? '👥 Coppia libera' : '🎲 Auto (-2h)');
+        let body = '';
+        if (s.tipo === 'tempo') {
+          body = `
+            <div class="space-y-1">${(s.scores || []).map(sc => `<div class="flex justify-between text-xs bg-[#1e293b] px-2.5 py-1 rounded-lg"><span>${window.escapeHtml(sc.atleta)}</span><strong class="text-gold-400">${window.escapeHtml(sc.val)}</strong></div>`).join('')}</div>
+            <div class="flex gap-1.5"><input id="sc_${s.id}" type="text" placeholder="Il tuo risultato" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button onclick="window.inviaScoreSfida(${s.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button></div>`;
+        } else if (s.tipo === 'coppia_libera') {
+          body = `
+            <div class="space-y-1">${(s.coppie || []).map(c => `<div class="flex justify-between text-xs bg-[#1e293b] px-2.5 py-1.5 rounded-lg"><span><strong>${window.escapeHtml(c.nome)}</strong>: ${c.membri.join(' + ')}</span>${c.membri.length < 2 ? `<button onclick="window.uniscitiCoppia(${s.id},'${c.id}')" class="text-emerald-400 font-bold">Unisciti</button>` : '<span class="text-emerald-400">Completa</span>'}</div>`).join('')}</div>
+            <div class="flex gap-1.5"><input id="cp_${s.id}" type="text" placeholder="Nome coppia..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button onclick="window.creaCoppia(${s.id})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">+ Crea</button></div>`;
+        } else {
+          body = s.sorteggiate
+            ? (s.coppie || []).map(c => `<div class="text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-2.5 py-1 rounded-lg font-bold">${window.escapeHtml(c.nome)}: ${c.membri.join(' + ')}</div>`).join('')
+            : `<div class="flex flex-wrap gap-1">${(s.iscritti || []).map(p => `<span class="text-[10px] px-2 py-0.5 rounded bg-[#1e293b] border border-slate-700">${window.escapeHtml(p)}</span>`).join('')}</div>
+               <div class="flex gap-1.5"><button onclick="window.toggleAuto(${s.id})" class="flex-1 py-1.5 rounded-lg bg-gold-500 text-slate-950 text-xs font-bold">Partecipa</button>${window.ruoloUtenteCorrente === 'Coach' ? `<button onclick="window.sorteggiaAuto(${s.id})" class="px-3 py-1.5 rounded-lg bg-purple-500 text-white text-xs font-bold">Sorteggia ora</button>` : ''}</div>`;
+        }
+        return `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-2"><div class="flex justify-between gap-2"><strong class="text-sm text-gold-400">${window.escapeHtml(s.titolo)}</strong><span class="text-[10px] font-bold text-slate-300">${badge}</span></div><p class="text-xs text-slate-300">${window.escapeHtml(s.dettagli)}</p>${body}</div>`;
+      }).join('');
+      window.aggiornaHome();
+    };
+
+    window.inviaScoreSfida = function (id) {
+      const val = document.getElementById(`sc_${id}`)?.value.trim();
+      const s = window.appState.sfide.find(x => x.id === id);
+      if (!val || !s) return;
+      s.scores.push({ atleta: window.ruoloUtenteCorrente, val });
+      window.renderSfide();
+    };
+
+    window.creaCoppia = function (id) {
+      const nome = document.getElementById(`cp_${id}`)?.value.trim();
+      const s = window.appState.sfide.find(x => x.id === id);
+      if (!nome || !s) return;
+      s.coppie.push({ id: 'c_' + Date.now(), nome, membri: [window.ruoloUtenteCorrente] });
+      window.renderSfide();
+    };
+
+    window.uniscitiCoppia = function (sid, cid) {
+      const c = window.appState.sfide.find(x => x.id === sid)?.coppie.find(x => x.id === cid);
+      if (c && c.membri.length < 2) { c.membri.push(window.ruoloUtenteCorrente); window.renderSfide(); }
+    };
+
+    window.toggleAuto = function (id) {
+      const s = window.appState.sfide.find(x => x.id === id);
+      if (!s) return;
+      const u = window.ruoloUtenteCorrente;
+      if (s.iscritti.includes(u)) s.iscritti = s.iscritti.filter(p => p !== u);
+      else s.iscritti.push(u);
+      window.renderSfide();
+    };
+
+    window.sorteggiaAuto = function (id) {
+      const s = window.appState.sfide.find(x => x.id === id);
+      if (!s || !s.iscritti.length) return;
+      const pool = [...s.iscritti].sort(() => Math.random() - 0.5);
+      s.coppie = [];
+      for (let i = 0; i < pool.length; i += 2) s.coppie.push({ nome: `Coppia ${Math.floor(i / 2) + 1}`, membri: pool.slice(i, i + 2) });
+      s.sorteggiate = true;
+      window.renderSfide();
+      window.showToast('Coppie sorteggiate automaticamente!');
+    };
+
+    window.salvaSimulazione = function () {
+      const tempo = document.getElementById('simTempo').value.trim();
+      if (!tempo) return window.showToast('Inserisci il tempo totale');
+      window.appState.simulazioni.unshift({ data: document.getElementById('simData').value, tempo, note: document.getElementById('simNote').value.trim() || '—' });
+      document.getElementById('simulazioniList').innerHTML = window.appState.simulazioni.map(x => `<div class="p-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs flex justify-between"><span>${window.escapeHtml(x.data)} — ${window.escapeHtml(x.note)}</span><strong class="text-gold-400">${window.escapeHtml(x.tempo)}</strong></div>`).join('');
+      window.showToast('Simulazione salvata!');
+    };
+
+    // SCARPE
+    window.aggiungiScarpa = function () {
+      const modello = document.getElementById('shoeModel').value.trim();
+      if (!modello) return window.showToast('Inserisci il modello');
+      const km = parseInt(document.getElementById('shoeKm').value || '0', 10);
+      const maxKm = parseInt(document.getElementById('shoeMax').value || '500', 10) || 500;
+      window.appState.scarpe.unshift({ id: Date.now(), modello, km, maxKm });
+      document.getElementById('shoeModel').value = '';
+      window.renderScarpe();
+    };
+
+    window.renderScarpe = function () {
+      const box = document.getElementById('scarpeList');
+      if (!window.appState.scarpe.length) { box.innerHTML = '<p class="text-xs text-slate-400">Nessuna scarpa salvata.</p>'; return; }
+      box.innerHTML = window.appState.scarpe.map(s => {
+        const pct = Math.min(100, Math.round((s.km / s.maxKm) * 100));
+        return `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-1.5"><div class="flex justify-between text-xs font-bold text-white"><span>${window.escapeHtml(s.modello)}</span><span class="text-gold-400">${s.km}/${s.maxKm} km (${pct}%)</span></div><div class="w-full h-2 bg-[#1e293b] rounded-full overflow-hidden"><div class="h-full bg-emerald-400" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+      window.aggiornaHome();
+    };
+
+    // AVVISI
+    window.pubblicaAvviso = function () {
+      const testo = document.getElementById('avvisoText').value.trim();
+      if (!testo) return window.showToast('Scrivi un messaggio');
+      window.appState.avvisi.unshift({ autore: window.ruoloUtenteCorrente, testo, data: 'Adesso' });
+      document.getElementById('avvisoText').value = '';
+      document.getElementById('avvisiList').innerHTML = window.appState.avvisi.map(a => `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 text-xs"><div class="flex justify-between mb-1"><strong class="text-gold-400">${window.escapeHtml(a.autore)}</strong><span class="text-slate-500">${a.data}</span></div><p class="text-slate-200">${window.escapeHtml(a.testo)}</p></div>`).join('');
+      window.aggiornaHome();
+      window.showToast('Avviso pubblicato!');
+    };
+
+    // HOME REFRESH
+    window.aggiornaHome = function () {
+      const isCoach = window.ruoloUtenteCorrente === 'Coach';
+      const unread = window.appState.notifications.filter(n => !n.letta).length;
+      const badge = document.getElementById('notifBadge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', !isCoach || unread === 0);
+
+      const banner = document.getElementById('homeNotifBanner');
+      if (isCoach && unread > 0) {
+        banner.classList.remove('hidden');
+        banner.innerHTML = `<button onclick="window.apriModaleNotifiche()" class="w-full text-left p-3 rounded-xl bg-gold-500/20 border border-gold-500 text-gold-400 text-xs font-bold">${unread} nuova notifica test completati! Tocca per aprire →</button>`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      document.getElementById('statAllenamenti').textContent = window.appState.allenamenti.length + 1;
+      const doneT = window.appState.tests.filter(t => t.stato === 'completato').length;
+      document.getElementById('statTest').textContent = `${doneT}/${window.appState.tests.length}`;
+      if (isCoach) {
+        document.getElementById('statThirdVal').textContent = `${window._lastPct || 0}%`;
+        document.getElementById('statThirdLbl').textContent = 'Scheda';
+      } else {
+        document.getElementById('statThirdVal').textContent = window.appState.scarpe.length;
+        document.getElementById('statThirdLbl').textContent = 'Scarpe';
+      }
+      if (window.appState.avvisi[0]) document.getElementById('homeLastAvviso').textContent = window.appState.avvisi[0].testo;
+      if (window.appState.sfide[0]) document.getElementById('homeNextSfida').textContent = window.appState.sfide[0].titolo;
+    };
+
     window.generaCampiDays();
+    window.renderTests();
+    window.renderSfide();
+    window.renderScarpe();
+    window.aggiornaHome();
   </script>
 </body>
 </html>
