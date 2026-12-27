@@ -50,6 +50,38 @@
       margin-top: 8px; padding: 8px 10px; border-radius: 6px;
       background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; font-size: 0.9rem;
     }
+ .esercizio-row {
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: #111827;
+}
+.esercizio-top {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.esercizio-top input { flex: 1; }
+.btn-mini {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-add-ex {
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px dashed #eab308;
+  background: transparent;
+  color: #fde047;
+  cursor: pointer;
+  font-weight: 600;
+}
   </style>
 </head>
 <body>
@@ -278,9 +310,12 @@
       const data = snap.data();
       window.schedaCorrenteId = data.schedaId || 'scheda_attiva';
       document.getElementById('scheda_titolo').value = data.titolo || '';
-      for (let i = 1; i <= 4; i++) document.getElementById(`day${i}`).value = data.allA?.[`day${i}`] || '';
-      for (let i = 5; i <= 8; i++) document.getElementById(`day${i}`).value = data.allB?.[`day${i}`] || '';
-      for (let i = 9; i <= 12; i++) document.getElementById(`day${i}`).value = data.allC?.[`day${i}`] || '';
+      const giorni = data.giorni || {
+  ...(data.allA || {}),
+  ...(data.allB || {}),
+  ...(data.allC || {})
+};
+window.popolaGiorniStrutturati?.(giorni);
     };
 
     window.generaCampiDays();
