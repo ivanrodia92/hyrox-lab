@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0D10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HYROX LAB</title>
+  <style>
+    :root {
+      --bg: #0B0D10;
+      --card: #151921;
+      --card-2: #1E2430;
+      --accent: #FFD600;
+      --accent-dark: #D6B200;
+      --text: #F5F7FA;
+      --muted: #9BA3B4;
+      --danger: #FF5252;
+      --border: #262E3D;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11,13,16,0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-weight: 900; letter-spacing: 1px; font-size: 1.1rem; }
+    .brand span { color: var(--accent); }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 10px; }
+    h3 { font-size: 0.95rem; color: var(--accent); margin-bottom: 8px; }
+    p, .muted { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 0.95rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .btn {
+      width: 100%; border: none; border-radius: 10px; padding: 12px 14px;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 10px;
+      background: var(--accent); color: #0B0D10;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(255,82,82,0.15); color: var(--danger); border: 1px solid rgba(255,82,82,0.35); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.8rem; margin-top: 0; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; background: var(--card-2); color: var(--accent);
+    }
+    .item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-top: 10px;
+    }
+    .item.done { opacity: 0.65; border-color: rgba(74,222,128,0.4); }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #0F131A; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px;
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted); font-size: 0.72rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 8px; cursor: pointer; font-weight: 600;
+    }
+    .nav button.active { color: var(--accent); }
+    .hidden { display: none !important; }
+    #toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #1E2430; border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 16px; border-radius: 10px; font-size: 0.85rem; z-index: 50;
+      max-width: 90%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat { background: var(--card-2); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat strong { display: block; font-size: 1.2rem; color: var(--accent); }
+    .stat span { font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="hidden"></div>
+
+<header>
+  <div class="brand">HYROX <span>LAB</span></div>
+  <div id="userBar" class="row hidden" style="flex:0; gap:8px;">
+    <span id="userLabel" class="muted" style="font-size:0.8rem; white-space:nowrap;"></span>
+    <button class="btn btn-secondary btn-sm" id="logoutBtn">Esci</button>
+  </div>
+</header>
+
+<main id="authView" class="container">
+  <div class="card">
+    <h2>Accedi a HYROX LAB</h2>
+    <p>Sincronizzazione live tra atleta e coach su Firebase.</p>
+
+    <label for="authName">Nome (solo per nuova registrazione)</label>
+    <input id="authName" type="text" placeholder="Es. Ivan Rodia" />
+
+    <label for="authRole">Ruolo (solo per nuova registrazione)</label>
+    <select id="authRole">
+      <option value="Atleta">Atleta</option>
+      <option value="Coach">Coach</option>
+    </select>
+
+    <label for="authEmail">Email</label>
+    <input id="authEmail" type="email" placeholder="nome@email.com" />
+
+    <label for="authPass">Password</label>
+    <input id="authPass" type="password" placeholder="Minimo 6 caratteri" />
+
+    <button class="btn" id="loginBtn">Accedi</button>
+    <button class="btn btn-secondary" id="registerBtn">Crea nuovo account</button>
+    <button class="btn btn-secondary" id="googleBtn">Accedi con Google</button>
+    <p id="authError" style="color:var(--danger); margin-top:10px; font-size:0.85rem;"></p>
+  </div>
+</main>
+
+<main id="appView" class="container hidden">
+  <section id="tab-home" class="tab-panel">
+    <div class="card">
+      <div class="between">
+        <h2>Dashboard</h2>
+        <span id="roleBadge" class="badge">Atleta</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="statWorkouts">0</strong><span>Allenamenti</span></div>
+        <div class="stat"><strong id="statTests">0</strong><span>Test</span></div>
+        <div class="stat"><strong id="statShoes">0</strong><span>Scarpe</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Ultimi avvisi bacheca</h3>
+      <div id="homeAnnouncements" class="muted">Nessun avviso pubblicato.</div>
+    </div>
+    <div class="card">
+      <h3>Prossime sfide / WOD</h3>
+      <div id="homeChallenges" class="muted">Nessuna sfida attiva.</div>
+    </div>
+  </section>
+
+  <section id="tab-workouts" class="tab-panel hidden">
+    <div class="card">
+      <h2>Nuovo allenamento</h2>
+      <label>Titolo</label>
+      <input id="wTitle" placeholder="Es. Piramidale 10km / Wall Balls" />
+      <div class="row">
+        <div>
+          <label>Data</label>
+          <input id="wDate" type="date" />
+        </div>
+        <div>
+          <label>Tipo</label>
+          <select id="wType">
+            <option>Running</option>
+            <option>HYROX</option>
+            <option>Forza</option>
+            <option>Recupero</option>
+          </select>
+        </div>
+      </div>
+      <label>Blocchi / Note</label>
+      <textarea id="wNotes" rows="3" placeholder="Inserisci serie, recuperi o passo target..."></textarea>
+      <button class="btn" id="addWorkoutBtn">Salva allenamento</button>
+    </div>
+    <div class="card">
+      <h3>Elenco allenamenti</h3>
+      <div id="workoutsList" class="muted">Caricamento...</div>
+    </div>
+  </section>
+
+  <section id="tab-tests" class="tab-panel hidden">
+    <div class="card">
+      <h2>Registra Test</h2>
+      <div class="row">
+        <div>
+          <label>Tipo test</label>
+          <input id="tName" placeholder="Es. Test Run / Squat / Wall Balls" />
+        </div>
+        <div>
+          <label>Valore</label>
+          <input id="tValue" type="number" step="0.01" placeholder="Es. 5.5" />
+        </div>
+        <div>
+          <label>Unità</label>
+          <select id="tUnit">
+            <option value="km">km</option>
+            <option value="kg">kg</option>
+            <option value="reps">reps</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" id="addTestBtn">Salva test</button>
+      <div id="testsList" class="muted" style="margin-top:10px;">Caricamento...</div>
+    </div>
+
+    <div class="card">
+      <h2>Simulazione HYROX</h2>
+      <div class="row">
+        <div>
+          <label>Data</label>
+          <input id="sDate" type="date" />
+        </div>
+        <div>
+          <label>Tempo totale</label>
+          <input id="sTime" placeholder="Es. 1:18:40" />
+        </div>
+      </div>
+      <label>Note / Split</label>
+      <textarea id="sNotes" rows="2" placeholder="Es. SkiErg 4:10, Sled Push 2:30..."></textarea>
+      <button class="btn" id="addSimBtn">Salva simulazione</button>
+      <div id="simsList" class="muted" style="margin-top:10px;">Caricamento...</div>
+    </div>
+  </section>
+
+  <section id="tab-shoes" class="tab-panel hidden">
+    <div class="card">
+      <h2>Aggiungi scarpa</h2>
+      <label>Modello</label>
+      <input id="shName" placeholder="Es. Asics Superblast 2 / Adizero Boston 13" />
+      <div class="row">
+        <div>
+          <label>Km attuali</label>
+          <input id="shKm" type="number" step="0.1" value="0" />
+        </div>
+        <div>
+          <label>Soglia max (km)</label>
+          <input id="shMax" type="number" value="700" />
+        </div>
+      </div>
+      <button class="btn" id="addShoeBtn">Salva scarpa</button>
+    </div>
+    <div class="card">
+      <h3>Rotazione scarpe</h3>
+      <div id="shoesList" class="muted">Caricamento...</div>
+    </div>
+  </section>
+
+  <section id="tab-team" class="tab-panel hidden">
+    <div class="card">
+      <h2>Bacheca Coach / Atleta</h2>
+      <label>Nuovo avviso</label>
+      <textarea id="aText" rows="2" placeholder="Scrivi un messaggio o un aggiornamento..."></textarea>
+      <button class="btn" id="addAnnouncementBtn">Pubblica avviso</button>
+      <div id="announcementsList" class="muted" style="margin-top:10px;">Caricamento...</div>
+    </div>
+    <div class="card">
+      <h2>Sfide / WOD di squadra</h2>
+      <label>Titolo sfida</label>
+      <input id="cTitle" placeholder="Es. WOD Sabato in coppia" />
+      <label>Dettagli / Orario</label>
+      <input id="cDetails" placeholder="Es. Ore 09:30 - 4x1km + stazione" />
+      <button class="btn" id="addChallengeBtn">Crea sfida</button>
+      <div id="challengesList" class="muted" style="margin-top:10px;">Caricamento...</div>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomNav" class="nav hidden">
+  <button data-tab="home" class="active"><span>Home</span></button>
+  <button data-tab="workouts"><span>Workout</span></button>
+  <button data-tab="tests"><span>Test</span></button>
+  <button data-tab="shoes"><span>Scarpe</span></button>
+  <button data-tab="team"><span>Team</span></button>
+</nav>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+    createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
+    onSnapshot, serverTimestamp, arrayUnion
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBjjJoQM3jP4JUrf5Q1jqe-0t429My1UaA",
+    authDomain: "hyrox-lab.firebaseapp.com",
+    projectId: "hyrox-lab",
+    storageBucket: "hyrox-lab.firebasestorage.app",
+    messagingSenderId: "229999461772",
+    appId: "1:229999461772:web:8123d67b04cdf9a64c02a9",
+    measurementId: "G-0NB3QFHVPH"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let unsubscribers = [];
+
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    setTimeout(() => t.classList.add("hidden"), 3200);
+  };
+
+  document.querySelectorAll("#bottomNav button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#bottomNav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      $(`tab-${tab}`).classList.remove("hidden");
+    });
+  });
+
+  $("loginBtn").addEventListener("click", async () => {
+    $("authError").textContent = "";
+    try {
+      await signInWithEmailAndPassword(auth, $("authEmail").value.trim(), $("authPass").value);
+    } catch (e) {
+      $("authError").textContent = e.message;
+    }
+  });
+
+  $("registerBtn").addEventListener("click", async () => {
+    $("authError").textContent = "";
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, $("authEmail").value.trim(), $("authPass").value);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name: $("authName").value.trim() || cred.user.email.split("@")[0],
+        email: cred.user.email,
+        role: $("authRole").value,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast("Account creato!");
+    } catch (e) {
+      $("authError").textContent = e.message;
+    }
+  });
+
+  $("googleBtn").addEventListener("click", async () => {
+    $("authError").textContent = "";
+    try {
+      const provider = new GoogleAuthProvider();
+      const cred = await signInWithPopup(auth, provider);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name: cred.user.displayName || cred.user.email,
+        email: cred.user.email,
+        role: "Atleta",
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } catch (e) {
+      $("authError").textContent = "Errore Google Login: verifica che il dominio sia autorizzato in Firebase Authentication.";
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", () => signOut(auth));
+
+  function clearListeners() {
+    unsubscribers.forEach(fn => fn());
+    unsubscribers = [];
+  }
+
+  function startListeners() {
+    clearListeners();
+
+    unsubscribers.push(onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
+      const data = snap.data() || {};
+      $("roleBadge").textContent = data.role || "Atleta";
+      $("userLabel").textContent = data.name || currentUser.email;
+    }));
+
+    unsubscribers.push(onSnapshot(collection(db, "workouts"), (snap) => {
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      $("statWorkouts").textContent = items.length;
+      $("workoutsList").innerHTML = items.length ? items.map(w => `
+        <div class="item ${w.done ? "done" : ""}">
+          <div class="between">
+            <strong>${w.title || "Senza titolo"}</strong>
+            <span class="badge">${w.type || "HYROX"}</span>
+          </div>
+          <div class="muted" style="font-size:0.8rem; margin:4px 0;">${w.date || ""} • ${w.createdBy || ""}</div>
+          <p>${(w.notes || "").replace(/\n/g, "<br>")}</p>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-secondary btn-sm" data-toggle="${w.id}" data-done="${w.done ? "1" : "0"}">
+              ${w.done ? "Riapri" : "Segna completato"}
+            </button>
+            <button class="btn btn-danger btn-sm" data-del-w="${w.id}">Elimina</button>
+          </div>
+        </div>
+      `).join("") : "Nessun allenamento presente.";
+
+      document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = async () => {
+        await updateDoc(doc(db, "workouts", b.dataset.toggle), { done: b.dataset.done !== "1" });
+      });
+      document.querySelectorAll("[data-del-w]").forEach(b => b.onclick = async () => {
+        await deleteDoc(doc(db, "workouts", b.dataset.delW));
+      });
+    }, () => toast("Errore lettura workouts")));
+
+    unsubscribers.push(onSnapshot(collection(db, "tests"), (snap) => {
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      $("statTests").textContent = items.length;
+      $("testsList").innerHTML = items.length ? items.map(t => `
+        <div class="item between">
+          <div><strong>${t.name}</strong><div class="muted" style="font-size:0.8rem;">${t.author || ""}</div></div>
+          <div class="row" style="flex:0;">
+            <span class="badge">${t.value} ${t.unit}</span>
+            <button class="btn btn-danger btn-sm" data-del-t="${t.id}">✕</button>
+          </div>
+        </div>
+      `).join("") : "Nessun test registrato.";
+      document.querySelectorAll("[data-del-t]").forEach(b => b.onclick = () => deleteDoc(doc(db, "tests", b.dataset.delT)));
+    }));
+
+    unsubscribers.push(onSnapshot(collection(db, "simulations"), (snap) => {
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      $("simsList").innerHTML = items.length ? items.map(s => `
+        <div class="item">
+          <div class="between"><strong>${s.date || "Simulazione"}</strong><span class="badge">${s.totalTime}</span></div>
+          <p>${s.notes || ""}</p>
+        </div>
+      `).join("") : "Nessuna simulazione salvata.";
+    }));
+
+    unsubscribers.push(onSnapshot(collection(db, "shoes"), (snap) => {
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      $("statShoes").textContent = items.length;
+      $("shoesList").innerHTML = items.length ? items.map(sh => `
+        <div class="item">
+          <div class="between"><strong>${sh.name}</strong><span class="badge">${Number(sh.km || 0).toFixed(1)} / ${sh.maxKm || 700} km</span></div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-secondary btn-sm" data-addkm="${sh.id}" data-cur="${sh.km || 0}">+5 km</button>
+            <button class="btn btn-secondary btn-sm" data-addkm10="${sh.id}" data-cur="${sh.km || 0}">+10 km</button>
+            <button class="btn btn-danger btn-sm" data-del-sh="${sh.id}">Elimina</button>
+          </div>
+        </div>
+      `).join("") : "Nessuna scarpa aggiunta.";
+      document.querySelectorAll("[data-addkm]").forEach(b => b.onclick = () =>
+        updateDoc(doc(db, "shoes", b.dataset.addkm), { km: Number(b.dataset.cur) + 5 }));
+      document.querySelectorAll("[data-addkm10]").forEach(b => b.onclick = () =>
+        updateDoc(doc(db, "shoes", b.dataset.addkm10), { km: Number(b.dataset.cur) + 10 }));
+      document.querySelectorAll("[data-del-sh]").forEach(b => b.onclick = () =>
+        deleteDoc(doc(db, "shoes", b.dataset.delSh)));
+    }));
+
+    unsubscribers.push(onSnapshot(collection(db, "announcements"), (snap) => {
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const html = items.length ? items.map(a => `
+        <div class="item"><p>${a.text}</p><div class="muted" style="font-size:0.75rem; margin-top:4px;">${a.author || ""}</div></div>
+      `).join("") : "Nessun avviso pubblicato.";
+      $("announcementsList").innerHTML = html;
+      $("homeAnnouncements").innerHTML = items.length ? html : "Nessun avviso pubblicato.";
+    }));
+
+    unsubscribers.push(onSnapshot(collection(db, "challenges"), (snap) => {
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const html = items.length ? items.map(c => `
+        <div class="item">
+          <div class="between"><strong>${c.title}</strong><span class="badge">${(c.participants || []).length} iscritti</span></div>
+          <p>${c.details || ""}</p>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px;" data-join="${c.id}">Partecipo</button>
+        </div>
+      `).join("") : "Nessuna sfida attiva.";
+      $("challengesList").innerHTML = html;
+      $("homeChallenges").innerHTML = items.length ? html : "Nessuna sfida attiva.";
+      document.querySelectorAll("[data-join]").forEach(b => b.onclick = () =>
+        updateDoc(doc(db, "challenges", b.dataset.join), { participants: arrayUnion(currentUser.email) }));
+    }));
+  }
+
+  $("addWorkoutBtn").onclick = async () => {
+    const title = $("wTitle").value.trim();
+    if (!title) return toast("Inserisci un titolo.");
+    await addDoc(collection(db, "workouts"), {
+      title, date: $("wDate").value, type: $("wType").value,
+      notes: $("wNotes").value.trim(), done: false,
+      createdBy: currentUser.email, createdAt: serverTimestamp()
+    });
+    $("wTitle").value = ""; $("wNotes").value = "";
+    toast("Allenamento salvato!");
+  };
+
+  $("addTestBtn").onclick = async () => {
+    const name = $("tName").value.trim(), value = Number($("tValue").value);
+    if (!name || !value) return toast("Compila nome e valore test.");
+    await addDoc(collection(db, "tests"), {
+      name, value, unit: $("tUnit").value,
+      author: currentUser.email, createdAt: serverTimestamp()
+    });
+    $("tName").value = ""; $("tValue").value = "";
+    toast("Test salvato!");
+  };
+
+  $("addSimBtn").onclick = async () => {
+    const totalTime = $("sTime").value.trim();
+    if (!totalTime) return toast("Inserisci il tempo totale.");
+    await addDoc(collection(db, "simulations"), {
+      date: $("sDate").value, totalTime, notes: $("sNotes").value.trim(),
+      author: currentUser.email, createdAt: serverTimestamp()
+    });
+    $("sTime").value = ""; $("sNotes").value = "";
+    toast("Simulazione salvata!");
+  };
+
+  $("addShoeBtn").onclick = async () => {
+    const name = $("shName").value.trim();
+    if (!name) return toast("Inserisci il modello di scarpa.");
+    await addDoc(collection(db, "shoes"), {
+      name, km: Number($("shKm").value || 0), maxKm: Number($("shMax").value || 700),
+      owner: currentUser.email, createdAt: serverTimestamp()
+    });
+    $("shName").value = "";
+    toast("Scarpa aggiunta!");
+  };
+
+  $("addAnnouncementBtn").onclick = async () => {
+    const text = $("aText").value.trim();
+    if (!text) return toast("Scrivi un avviso.");
+    await addDoc(collection(db, "announcements"), {
+      text, author: currentUser.email, createdAt: serverTimestamp()
+    });
+    $("aText").value = "";
+    toast("Avviso pubblicato!");
+  };
+
+  $("addChallengeBtn").onclick = async () => {
+    const title = $("cTitle").value.trim();
+    if (!title) return toast("Inserisci un titolo.");
+    await addDoc(collection(db, "challenges"), {
+      title, details: $("cDetails").value.trim(),
+      participants: [], createdAt: serverTimestamp()
+    });
+    $("cTitle").value = ""; $("cDetails").value = "";
+    toast("Sfida creata!");
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (user) {
+      $("authView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("bottomNav").classList.remove("hidden");
+      $("userBar").classList.remove("hidden");
+      startListeners();
+    } else {
+      clearListeners();
+      $("authView").classList.remove("hidden");
+      $("appView").classList.add("hidden");
+      $("bottomNav").classList.add("hidden");
+      $("userBar").classList.add("hidden");
+    }
+  });
+</script>
+</body>
+</html>
