@@ -88,10 +88,11 @@
     .stat strong { display: block; font-size: 1.2rem; color: var(--accent); }
     .stat span { font-size: 0.72rem; color: var(--muted); }
   </style>
-</head>
+  <link rel="manifest" href="./manifest.json" />
+  </head>
 <body>
 
-<div id="toast" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
 
 <header>
   <div class="brand">HYROX <span>LAB</span></div>
@@ -562,5 +563,13 @@
     }
   });
 </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>
+
