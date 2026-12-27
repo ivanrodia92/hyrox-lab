@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HYROX LAB — Gestione Allenamenti</title>
+  <link rel="manifest" href="/hyrox-lab/manifest.json">
+  <meta name="theme-color" content="#0B0D10">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -1151,6 +1153,11 @@
     window.renderSfide();
     window.renderScarpe();
     window.aggiornaHome();
+  </script>
+<script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/hyrox-lab/sw.js');
+    }
   </script>
 </body>
 </html>
