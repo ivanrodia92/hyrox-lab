@@ -10,16 +10,15 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/hyrox-lab/hyroxlab.jpeg",
+      "src": "/hyrox-lab/hyroxlab.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/hyrox-lab/hyroxlab.jpeg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "/hyrox-lab/hyroxlab.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ]
-  }
