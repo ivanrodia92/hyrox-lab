@@ -317,7 +317,83 @@
 };
 window.popolaGiorniStrutturati?.(giorni);
     };
+window.aggiungiEsercizioDay = function (dayNum, dati = {}) {
+  const box = document.getElementById(`day${dayNum}_esercizi`);
+  if (!box) return;
 
+  const row = document.createElement('div');
+  row.className = 'esercizio-row';
+  row.innerHTML = `
+    <div class="esercizio-top">
+      <input type="text" class="ex-nome" placeholder="Esercizio / blocco (es. SkiErg / Run)" value="${dati.nome || ''}">
+      <button type="button" class="btn-mini ex-del" title="Rimuovi">✕</button>
+    </div>
+    <div class="esercizio-top">
+      <input type="text" class="ex-tempo" placeholder="Tempo (es. 38:15)" value="${dati.tempo || ''}">
+      <input type="text" class="ex-reps" placeholder="Reps / kg (es. 43 reps)" value="${dati.reps || ''}">
+    </div>
+    <textarea class="ex-nota" rows="2" placeholder="Note / serie / recupero...">${dati.nota || ''}</textarea>
+  `;
+  row.querySelector('.ex-del').addEventListener('click', () => row.remove());
+  box.appendChild(row);
+};
+
+window.generaCampiDays = function () {
+  const gruppi = [
+    { containerId: 'allA_days', start: 1, end: 4 },
+    { containerId: 'allB_days', start: 5, end: 8 },
+    { containerId: 'allC_days', start: 9, end: 12 }
+  ];
+
+  gruppi.forEach(({ containerId, start, end }) => {
+    const wrap = document.getElementById(containerId);
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    for (let i = start; i <= end; i++) {
+      const block = document.createElement('div');
+      block.className = 'day-block';
+      block.innerHTML = `
+        <label>DAY ${i}</label>
+        <div id="day${i}_esercizi"></div>
+        <button type="button" class="btn-add-ex" onclick="window.aggiungiEsercizioDay(${i})">+ Aggiungi esercizio / nota</button>
+      `;
+      wrap.appendChild(block);
+      window.aggiungiEsercizioDay(i);
+    }
+  });
+};
+
+window.leggiGiorniStrutturati = function () {
+  const giorni = {};
+  for (let i = 1; i <= 12; i++) {
+    const box = document.getElementById(`day${i}_esercizi`);
+    const rows = box ? [...box.querySelectorAll('.esercizio-row')] : [];
+    giorni[`day${i}`] = rows.map(r => ({
+      nome: r.querySelector('.ex-nome')?.value.trim() || '',
+      tempo: r.querySelector('.ex-tempo')?.value.trim() || '',
+      reps: r.querySelector('.ex-reps')?.value.trim() || '',
+      nota: r.querySelector('.ex-nota')?.value.trim() || ''
+    })).filter(x => x.nome || x.tempo || x.reps || x.nota);
+  }
+  return giorni;
+};
+
+window.popolaGiorniStrutturati = function (giorni = {}) {
+  for (let i = 1; i <= 12; i++) {
+    const box = document.getElementById(`day${i}_esercizi`);
+    if (!box) continue;
+    box.innerHTML = '';
+    const voce = giorni[`day${i}`];
+    if (Array.isArray(voce) && voce.length) {
+      voce.forEach(item => window.aggiungiEsercizioDay(i, item));
+    } else if (typeof voce === 'string' && voce.trim()) {
+      window.aggiungiEsercizioDay(i, { nota: voce });
+    } else {
+      window.aggiungiEsercizioDay(i);
+    }
+  }
+};
     window.generaCampiDays();
   </script>
 </body>
