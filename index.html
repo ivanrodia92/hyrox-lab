@@ -340,9 +340,10 @@ window.aggiungiEsercizioDay = function (dayNum, dati = {}) {
 
 window.generaCampiDays = function () {
   const gruppi = [
-    { containerId: 'allA_days', start: 1, end: 4 },
-    { containerId: 'allB_days', start: 5, end: 8 },
-    { containerId: 'allC_days', start: 9, end: 12 }
+    { containerId: 'allA', start: 1, end: 4 },
+    { containerId: 'allB', start: 5, end: 8 },
+    { containerId: 'allC', start: 9, end: 12 }
+  ];
   ];
 
   gruppi.forEach(({ containerId, start, end }) => {
