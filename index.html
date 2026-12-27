@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HYROX LAB — Gestione Allenamenti</title>
-  <link rel="manifest" href="manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
-    <script>
+  <script>
     tailwind.config = {
       theme: {
         extend: {
@@ -104,10 +103,64 @@
 <body class="min-h-screen bg-[#090e1a] flex justify-center">
 
   <!-- Toast feedback (sostituisce alert) -->
-  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl border border-gold-400 max-w-[92vw] text-center toast-anim"></div>
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl border border-gold-400 max-w-[92vw] text-center toast-anim"></div>
+
+  <!-- Schermata di Login a tutto schermo -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#090e1a] flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px] bg-[#1e293b] border border-slate-700 rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg">H</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">
+          <span class="text-white">HYROX</span> <span class="text-gold-400">LAB</span>
+        </h1>
+        <p class="text-xs text-slate-400">Accedi per continuare nel tuo profilo Coach o Atleta</p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); window.eseguiLogin();" class="space-y-3">
+        <div>
+          <label for="loginEmail" class="block text-[11px] font-bold text-gold-400 mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="es. belf@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-[11px] font-bold text-gold-400 mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Inserisci la password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+          Accedi
+        </button>
+      </form>
+
+      <div class="flex items-center gap-3 text-[11px] text-slate-500">
+        <div class="flex-1 h-px bg-slate-700"></div>
+        <span>oppure</span>
+        <div class="flex-1 h-px bg-slate-700"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" onclick="window.loginConProvider('google')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center gap-2.5 shadow transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.1 0 10 0 12s.6 3.9 1.6 5.6l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+          </svg>
+          Continua con Google (Gmail)
+        </button>
+
+        <button type="button" onclick="window.loginConProvider('facebook')" class="w-full py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-xs flex items-center justify-center gap-2.5 shadow transition">
+          <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z"/>
+          </svg>
+          Continua con Facebook
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- App Container -->
-  <div class="w-full max-w-[540px] min-h-screen bg-[#0f172a] border-x border-slate-800 flex flex-col relative pb-24">
+  <div id="appContainer" class="hidden w-full max-w-[540px] min-h-screen bg-[#0f172a] border-x border-slate-800 flex flex-col relative pb-24">
 
     <!-- Header -->
     <header class="sticky top-0 z-30 px-4 pt-4 pb-3 bg-[#0f172a]/95 backdrop-blur border-b border-slate-700/80">
@@ -123,15 +176,14 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Switch rapido Ruolo per test -->
-          <div class="flex items-center bg-[#1e293b] p-0.5 rounded-lg border border-slate-700">
-            <button id="btnRoleCoach" onclick="window.applicaPermessiRuolo('Coach')" class="px-2 py-1 rounded-md text-[10px] font-bold bg-gold-500 text-slate-950">Coach</button>
-            <button id="btnRoleAtleta" onclick="window.applicaPermessiRuolo('Atleta')" class="px-2 py-1 rounded-md text-[10px] font-bold text-slate-300">Atleta</button>
-          </div>
           <!-- Campanella Notifiche Coach -->
           <button id="btnNotifCoach" onclick="window.apriModaleNotifiche()" class="relative p-2 rounded-lg bg-[#1e293b] border border-slate-700 text-slate-200 hover:border-gold-500/60">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
             <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <!-- Pulsante Logout -->
+          <button onclick="window.eseguiLogout()" class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-rose-500/60 hover:text-rose-400">
+            Esci
           </button>
         </div>
       </div>
@@ -231,7 +283,7 @@
               </div>
             </div>
 
-            <!-- Destinatario scheda (senza Titolo scheda) -->
+            <!-- Destinatario scheda -->
             <div id="destinatarioBox" class="p-3 rounded-xl bg-[#0f172a] border border-gold-500/40">
               <label for="scheda_destinatario" class="block text-[11px] font-bold text-gold-400 mb-1">Destinatario scheda</label>
               <select id="scheda_destinatario" onchange="window.aggiornaTestoPubblica()" class="w-full px-3 py-2 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
@@ -477,6 +529,87 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
 
+    // Email riconosciute come Coach (fallback locale oltre a Firestore)
+    const COACH_EMAILS = ['belf@gmail.com'];
+
+    window.determinaRuoloDaEmail = function (email) {
+      const clean = String(email || '').trim().toLowerCase();
+      if (COACH_EMAILS.includes(clean) || clean.includes('coach')) {
+        return 'Coach';
+      }
+      return 'Atleta';
+    };
+
+    // Login con Email e Password
+    window.eseguiLogin = async function () {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return window.showToast('Inserisci email e password');
+
+      let ruolo = window.determinaRuoloDaEmail(email);
+
+      if (window.firebase?.auth) {
+        try {
+          const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+          if (window.firebase?.firestore && cred.user) {
+            const docSnap = await firebase.firestore().collection('users').doc(cred.user.uid).get();
+            if (docSnap.exists && docSnap.data().role) {
+              ruolo = docSnap.data().role;
+            }
+          }
+        } catch (err) {
+          return window.showToast(err.message || 'Credenziali non valide');
+        }
+      }
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      window.applicaPermessiRuolo(ruolo);
+      window.showToast(`Benvenuto ${email} (${ruolo})`);
+    };
+
+    // Login con Google (Gmail) o Facebook
+    window.loginConProvider = async function (providerName) {
+      const isGoogle = providerName === 'google';
+      let email = isGoogle ? 'belf@gmail.com' : 'atleta@facebook.com';
+      let ruolo = window.determinaRuoloDaEmail(email);
+
+      if (window.firebase?.auth) {
+        try {
+          const provider = isGoogle
+            ? new firebase.auth.GoogleAuthProvider()
+            : new firebase.auth.FacebookAuthProvider();
+          const cred = await firebase.auth().signInWithPopup(provider);
+          email = cred.user?.email || email;
+          ruolo = window.determinaRuoloDaEmail(email);
+          if (window.firebase?.firestore && cred.user) {
+            const docSnap = await firebase.firestore().collection('users').doc(cred.user.uid).get();
+            if (docSnap.exists && docSnap.data().role) {
+              ruolo = docSnap.data().role;
+            }
+          }
+        } catch (err) {
+          return window.showToast(err.message || `Errore accesso con ${providerName}`);
+        }
+      }
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      window.applicaPermessiRuolo(ruolo);
+      window.showToast(`Accesso con ${isGoogle ? 'Google' : 'Facebook'} riuscito (${ruolo})`);
+    };
+
+    // Logout
+    window.eseguiLogout = async function () {
+      if (window.firebase?.auth) {
+        try { await firebase.auth().signOut(); } catch (_) {}
+      }
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      window.showToast('Disconnesso');
+    };
+
     // Navigazione tra le 6 tab
     window.switchAppTab = function (tabId) {
       document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
@@ -532,8 +665,6 @@
     window.applicaPermessiRuolo = function (ruolo) {
       window.ruoloUtenteCorrente = ruolo;
       const isCoach = ruolo === 'Coach';
-      document.getElementById('btnRoleCoach').className = `px-2 py-1 rounded-md text-[10px] font-bold ${isCoach ? 'bg-gold-500 text-slate-950' : 'text-slate-300'}`;
-      document.getElementById('btnRoleAtleta').className = `px-2 py-1 rounded-md text-[10px] font-bold ${!isCoach ? 'bg-gold-500 text-slate-950' : 'text-slate-300'}`;
       document.getElementById('roleStatusLabel').innerHTML = `Accesso: <strong class="text-slate-200">${ruolo}</strong>`;
       document.getElementById('homeRolePill').textContent = ruolo;
       document.getElementById('btnNotifCoach').classList.toggle('hidden', !isCoach);
@@ -891,7 +1022,7 @@
             <div class="flex gap-1.5"><input id="sc_${s.id}" type="text" placeholder="Il tuo risultato" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button onclick="window.inviaScoreSfida(${s.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button></div>`;
         } else if (s.tipo === 'coppia_libera') {
           body = `
-            <div class="space-y-1">${(s.coppie || []).map(c => `<div class="flex justify-between text-xs bg-[#1e293b] px-2.5 py-1.5 rounded-lg"><span><strong>${window.escapeHtml(c.nome)}</strong>: ${c.membri.join(' + ')}</span>${c.membri.length < 2 ? `<button onclick="window.uniscitiCoppia(${s.id},'${c.id}')" class="text-emerald-400 font-bold">Unisciti</button>` : '<span class="text-emerald-400">Completa</span>'}</div>`).join('')}</div>
+            <div class="space-y-1">${(s.coppie || []).map(c => `<div class="flex justify-between text-xs bg-[#1e293b] px-2.5 py-1 rounded-lg"><span><strong>${window.escapeHtml(c.nome)}</strong>: ${c.membri.join(' + ')}</span>${c.membri.length < 2 ? `<button onclick="window.uniscitiCoppia(${s.id},'${c.id}')" class="text-emerald-400 font-bold">Unisciti</button>` : '<span class="text-emerald-400">Completa</span>'}</div>`).join('')}</div>
             <div class="flex gap-1.5"><input id="cp_${s.id}" type="text" placeholder="Nome coppia..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button onclick="window.creaCoppia(${s.id})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">+ Crea</button></div>`;
         } else {
           body = s.sorteggiate
@@ -1020,9 +1151,6 @@
     window.renderSfide();
     window.renderScarpe();
     window.aggiornaHome();
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
   </script>
 </body>
 </html>
