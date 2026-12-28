@@ -7,6 +7,26 @@
   <link rel="manifest" href="/hyrox-lab/manifest.json">
   <meta name="theme-color" content="#0B0D10">
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Firebase SDK (compat v10 per Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjjJoQM3jP4JUrf5Q1jqe-0t429My1UaA",
+      authDomain: "hyrox-lab.firebaseapp.com",
+      projectId: "hyrox-lab",
+      storageBucket: "hyrox-lab.firebasestorage.app",
+      messagingSenderId: "229999461772",
+      appId: "1:229999461772:web:8123d67b04cdf9a64c02a9",
+      measurementId: "G-0NB3QFHVPH"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+  </script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -83,42 +103,55 @@
       margin-top: 4px;
       padding: 8px 12px;
       border-radius: 8px;
-      border: 1px dashed #eab308;
+      border: 1px dashed rgba(234, 179, 8, 0.6);
       background: transparent;
-      color: #fde047;
-      cursor: pointer;
-      font-weight: 600;
+      color: #facc15;
       font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .btn-add-ex:hover { background: rgba(234, 179, 8, 0.1); }
     .banner-archivio {
-      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
-      background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; font-size: 0.85rem;
-    }
-    .toast-anim { animation: fadeSlideDown 0.25s ease-out; }
-    @keyframes fadeSlideDown {
-      from { opacity: 0; transform: translate(-50%, -10px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#090e1a] flex justify-center">
+<body class="min-h-screen flex justify-center bg-[#0f172a] text-slate-100">
 
-  <!-- Toast feedback (sostituisce alert) -->
-  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl border border-gold-400 max-w-[92vw] text-center toast-anim"></div>
+  <!-- Toast di feedback -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl border border-gold-400 max-w-[92vw] text-center"></div>
 
-  <!-- Schermata di Login a tutto schermo -->
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#090e1a] flex items-center justify-center p-4">
+  <!-- Schermata di Login / Registrazione -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#0f172a] flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-[400px] bg-[#1e293b] border border-slate-700 rounded-3xl p-6 shadow-2xl space-y-5">
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-lg">H</div>
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg">
+          H
+        </div>
         <h1 class="text-2xl font-extrabold tracking-tight">
           <span class="text-white">HYROX</span> <span class="text-gold-400">LAB</span>
         </h1>
-        <p class="text-xs text-slate-400">Accedi per continuare nel tuo profilo Coach o Atleta</p>
+        <p class="text-xs text-slate-400">Accedi o registrati per continuare nel tuo profilo Coach o Atleta</p>
       </div>
 
-      <form onsubmit="event.preventDefault(); window.eseguiLogin();" class="space-y-3">
+      <!-- Switch Accedi / Registrati -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0f172a] border border-slate-700">
+        <button id="tabAuthLogin" type="button" onclick="window.setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-gold-500 text-slate-950 transition">
+          Accedi
+        </button>
+        <button id="tabAuthRegister" type="button" onclick="window.setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+          Registrati
+        </button>
+      </div>
+
+      <!-- Form Accedi -->
+      <form id="formLogin" onsubmit="event.preventDefault(); window.eseguiLogin();" class="space-y-3">
         <div>
           <label for="loginEmail" class="block text-[11px] font-bold text-gold-400 mb-1">Email</label>
           <input id="loginEmail" type="email" required placeholder="es. belf@gmail.com"
@@ -131,6 +164,28 @@
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
           Accedi
+        </button>
+      </form>
+
+      <!-- Form Registrati -->
+      <form id="formRegister" onsubmit="event.preventDefault(); window.eseguiRegistrazione();" class="hidden space-y-3">
+        <div>
+          <label for="regName" class="block text-[11px] font-bold text-gold-400 mb-1">Nome</label>
+          <input id="regName" type="text" required placeholder="es. Ivan"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        </div>
+        <div>
+          <label for="regEmail" class="block text-[11px] font-bold text-gold-400 mb-1">Email</label>
+          <input id="regEmail" type="email" required placeholder="es. ivan@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        </div>
+        <div>
+          <label for="regPassword" class="block text-[11px] font-bold text-gold-400 mb-1">Password (min. 6 caratteri)</label>
+          <input id="regPassword" type="password" minlength="6" required placeholder="Crea una password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+          Crea account
         </button>
       </form>
 
@@ -542,63 +597,120 @@
       return 'Atleta';
     };
 
+    // Recupera ruolo reale da Firestore (cerca prima per UID, poi per email)
+    window.leggiRuoloDaFirestore = async function (user) {
+      let ruolo = window.determinaRuoloDaEmail(user?.email);
+      if (window.firebase?.firestore && user) {
+        try {
+          const db = firebase.firestore();
+          const byUid = await db.collection('users').doc(user.uid).get();
+          if (byUid.exists && byUid.data().role) {
+            return byUid.data().role;
+          }
+          if (user.email) {
+            const byEmail = await db.collection('users').where('email', '==', user.email).limit(1).get();
+            if (!byEmail.empty && byEmail.docs[0].data().role) {
+              return byEmail.docs[0].data().role;
+            }
+          }
+        } catch (err) {
+          console.warn('Errore lettura ruolo Firestore:', err);
+        }
+      }
+      return ruolo;
+    };
+
+    // Switch tra Accedi e Registrati
+    window.setAuthMode = function (mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('formRegister').classList.toggle('hidden', isLogin);
+      document.getElementById('tabAuthLogin').className = `py-2 rounded-lg text-xs font-bold transition ${isLogin ? 'bg-gold-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('tabAuthRegister').className = `py-2 rounded-lg text-xs font-bold transition ${!isLogin ? 'bg-gold-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+    };
+
+    // Registrazione nuovo account su Firebase Auth + salvataggio su Firestore
+    window.eseguiRegistrazione = async function () {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      if (!name || !email || password.length < 6) {
+        return window.showToast('Compila tutti i campi (password min. 6 caratteri)');
+      }
+
+      try {
+        const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+        const ruolo = window.determinaRuoloDaEmail(email);
+        if (window.firebase?.firestore && cred.user) {
+          await firebase.firestore().collection('users').doc(cred.user.uid).set({
+            name,
+            email,
+            role: ruolo,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        window.applicaPermessiRuolo(ruolo);
+        window.caricaElencoStorico?.();
+        window.showToast(`Account creato! Benvenuto ${name} (${ruolo})`);
+      } catch (err) {
+        return window.showToast(err.message || 'Errore durante la registrazione');
+      }
+    };
+
     // Login con Email e Password
     window.eseguiLogin = async function () {
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
       if (!email || !password) return window.showToast('Inserisci email e password');
 
-      let ruolo = window.determinaRuoloDaEmail(email);
-
-      if (window.firebase?.auth) {
-        try {
-          const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
-          if (window.firebase?.firestore && cred.user) {
-            const docSnap = await firebase.firestore().collection('users').doc(cred.user.uid).get();
-            if (docSnap.exists && docSnap.data().role) {
-              ruolo = docSnap.data().role;
-            }
-          }
-        } catch (err) {
-          return window.showToast(err.message || 'Credenziali non valide');
-        }
+      try {
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+        const ruolo = await window.leggiRuoloDaFirestore(cred.user);
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        window.applicaPermessiRuolo(ruolo);
+        window.caricaElencoStorico?.();
+        window.showToast(`Benvenuto ${email} (${ruolo})`);
+      } catch (err) {
+        return window.showToast(err.message || 'Credenziali non valide');
       }
-
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appContainer').classList.remove('hidden');
-      window.applicaPermessiRuolo(ruolo);
-      window.showToast(`Benvenuto ${email} (${ruolo})`);
     };
 
-    // Login con Google (Gmail) o Facebook
+    // Login con Google (Gmail) o Facebook (reale via Firebase Auth + Firestore)
     window.loginConProvider = async function (providerName) {
       const isGoogle = providerName === 'google';
-      let email = isGoogle ? 'belf@gmail.com' : 'atleta@facebook.com';
-      let ruolo = window.determinaRuoloDaEmail(email);
+      try {
+        const provider = isGoogle
+          ? new firebase.auth.GoogleAuthProvider()
+          : new firebase.auth.FacebookAuthProvider();
+        const cred = await firebase.auth().signInWithPopup(provider);
+        const user = cred.user;
+        const ruolo = await window.leggiRuoloDaFirestore(user);
 
-      if (window.firebase?.auth) {
-        try {
-          const provider = isGoogle
-            ? new firebase.auth.GoogleAuthProvider()
-            : new firebase.auth.FacebookAuthProvider();
-          const cred = await firebase.auth().signInWithPopup(provider);
-          email = cred.user?.email || email;
-          ruolo = window.determinaRuoloDaEmail(email);
-          if (window.firebase?.firestore && cred.user) {
-            const docSnap = await firebase.firestore().collection('users').doc(cred.user.uid).get();
-            if (docSnap.exists && docSnap.data().role) {
-              ruolo = docSnap.data().role;
-            }
+        // Crea il profilo su Firestore se è il primo accesso con Google/Facebook
+        if (window.firebase?.firestore && user) {
+          const ref = firebase.firestore().collection('users').doc(user.uid);
+          const snap = await ref.get();
+          if (!snap.exists) {
+            await ref.set({
+              name: user.displayName || (user.email ? user.email.split('@')[0] : 'Utente'),
+              email: user.email || '',
+              role: ruolo,
+              updatedAt: new Date().toISOString()
+            });
           }
-        } catch (err) {
-          return window.showToast(err.message || `Errore accesso con ${providerName}`);
         }
-      }
 
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appContainer').classList.remove('hidden');
-      window.applicaPermessiRuolo(ruolo);
-      window.showToast(`Accesso con ${isGoogle ? 'Google' : 'Facebook'} riuscito (${ruolo})`);
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        window.applicaPermessiRuolo(ruolo);
+        window.caricaElencoStorico?.();
+        window.showToast(`Accesso con ${isGoogle ? 'Google' : 'Facebook'} riuscito (${ruolo})`);
+      } catch (err) {
+        return window.showToast(err.message || `Errore accesso con ${providerName}`);
+      }
     };
 
     // Logout
@@ -787,7 +899,7 @@
       window.aggiornaHome();
     };
 
-    // Firebase Save/Load (con fallback locale toast se Firestore non è collegato)
+    // Firebase Save/Load
     window.salvaAllenamentoNormale = async function () {
       const payload = {
         titolo: document.getElementById('norm_titolo').value.trim(),
@@ -1154,9 +1266,11 @@
     window.renderScarpe();
     window.aggiornaHome();
   </script>
-<script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/hyrox-lab/sw.js');
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      navigator.serviceWorker.register('/hyrox-lab/sw.js').catch(err => {
+        console.warn('Registrazione Service Worker saltata:', err);
+      });
     }
   </script>
 </body>
