@@ -556,8 +556,9 @@
     window.schedaCorrenteId = 'scheda_attiva';
     window.ruoloUtenteCorrente = 'Coach';
     window.coachWorkoutScope = 'assign'; // 'assign' | 'personal'
+    window._realtimeStarted = false;
 
-    // Stato locale reattivo (sincronizzato con Firestore quando disponibile)
+    // Stato locale reattivo (sincronizzato in tempo reale con Firestore)
     window.appState = {
       draftTests: [],
       tests: [],
@@ -790,8 +791,43 @@
       document.getElementById('testCoachPanel').classList.toggle('hidden', !isCoach);
       document.getElementById('testsListTitle').textContent = isCoach ? 'Storico test assegnati' : 'I tuoi Test assegnati';
       if (!isCoach) window.switchCoachMode('standard');
+      window.avviaSyncRealtime();
       window.renderTests();
       window.aggiornaHome();
+    };
+
+    // Sincronizzazione in tempo reale con Firestore per Test, Notifiche, Sfide e Avvisi
+    window.avviaSyncRealtime = function () {
+      if (window._realtimeStarted || !window.firebase?.firestore) return;
+      window._realtimeStarted = true;
+      const db = firebase.firestore();
+
+      // 1. Test pre-scheda
+      db.collection('tests').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        window.appState.tests = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+        window.renderTests();
+      }, err => console.warn('Sync tests:', err));
+
+      // 2. Notifiche Coach
+      db.collection('notifications').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        window.appState.notifications = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+        window.aggiornaHome();
+      }, err => console.warn('Sync notifications:', err));
+
+      // 3. Sfide / WOD
+      db.collection('sfide').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        if (!snap.empty) {
+          window.appState.sfide = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+          window.renderSfide();
+        }
+      }, err => console.warn('Sync sfide:', err));
+
+      // 4. Avvisi bacheca
+      db.collection('avvisi').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        window.appState.avvisi = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+        window.renderAvvisi();
+        window.aggiornaHome();
+      }, err => console.warn('Sync avvisi:', err));
     };
 
     // Giorni Strutturati (All-A, All-B, All-C) + Percentuale Completamento
@@ -1020,32 +1056,63 @@
       document.getElementById('testTypeInput').value = '';
       document.getElementById('testNoteInput').value = '';
       window.renderDraftTests();
+      window.showToast(`"${tipo}" aggiunto alla bozza`);
+    };
+
+    window.rimuoviTestBozza = function (id) {
+      window.appState.draftTests = window.appState.draftTests.filter(d => d.id !== id);
+      window.renderDraftTests();
     };
 
     window.renderDraftTests = function () {
       const list = document.getElementById('draftTestsList');
-      const n = window.appState.draftTests.length;
-      document.getElementById('draftCountLbl').textContent = `${n} in coda`;
-      document.getElementById('btnAssignAllTests').textContent = `Assegna tutti i test (${n})`;
-      if (!n) { list.innerHTML = 'Nessun test in bozza.'; return; }
+      const countLbl = document.getElementById('draftCountLbl');
+      const btn = document.getElementById('btnAssignAllTests');
+      const count = window.appState.draftTests.length;
+      if (countLbl) countLbl.textContent = `${count} in coda`;
+      if (btn) btn.textContent = `Assegna tutti i test (${count})`;
+      if (!list) return;
+      if (!count) {
+        list.innerHTML = 'Nessun test in bozza.';
+        return;
+      }
       list.innerHTML = window.appState.draftTests.map(d => `
-        <div class="p-2 rounded-lg bg-[#0f172a] border border-gold-500/40 flex justify-between items-center not-italic text-white">
-          <span><strong>${window.escapeHtml(d.tipo)}</strong> <span class="text-gold-400">(${window.escapeHtml(d.unita)})</span></span>
-          <button onclick="window.appState.draftTests=window.appState.draftTests.filter(x=>x.id!==${d.id});window.renderDraftTests()" class="text-rose-400 font-bold px-2">✕</button>
+        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#0f172a] border border-gold-500/35 not-italic">
+          <div class="text-xs text-white truncate"><strong>${window.escapeHtml(d.tipo)}</strong> <span class="text-gold-400">(${window.escapeHtml(d.unita)})</span></div>
+          <button type="button" onclick="window.rimuoviTestBozza(${d.id})" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold text-xs">✕</button>
         </div>
       `).join('');
     };
 
-    window.assegnaTuttiITest = function () {
+    window.assegnaTuttiITest = async function () {
       if (!window.appState.draftTests.length) return window.showToast('Aggiungi almeno un test');
       const atleta = document.getElementById('testAthlete').value;
       const count = window.appState.draftTests.length;
-      [...window.appState.draftTests].reverse().forEach(d => {
-        window.appState.tests.unshift({ id: Date.now() + Math.floor(Math.random() * 10000), atleta, tipo: d.tipo, unita: d.unita, note: d.note, stato: 'assegnato', risultato: '' });
-      });
+      const batch = [...window.appState.draftTests].reverse();
       window.appState.draftTests = [];
       window.renderDraftTests();
-      window.renderTests();
+
+      if (window.firebase?.firestore) {
+        const db = firebase.firestore();
+        for (const d of batch) {
+          const item = {
+            id: Date.now() + Math.floor(Math.random() * 10000),
+            atleta,
+            tipo: d.tipo,
+            unita: d.unita,
+            note: d.note,
+            stato: 'assegnato',
+            risultato: '',
+            createdAt: new Date().toISOString()
+          };
+          await db.collection('tests').add(item);
+        }
+      } else {
+        batch.forEach(d => {
+          window.appState.tests.unshift({ id: Date.now() + Math.floor(Math.random() * 10000), atleta, tipo: d.tipo, unita: d.unita, note: d.note, stato: 'assegnato', risultato: '' });
+        });
+        window.renderTests();
+      }
       window.showToast(`Assegnati ${count} test a ${atleta}!`);
     };
 
@@ -1061,33 +1128,54 @@
           <div class="flex justify-between items-start gap-2">
             <div>
               <div class="text-xs font-bold text-white">${window.escapeHtml(t.tipo)}</div>
-              <div class="text-[11px] text-slate-400">Atleta: ${window.escapeHtml(t.atleta)} • Unità: <span class="text-gold-400">${window.escapeHtml(t.unita)}</span></div>
+              <div class="text-[11px] text-slate-400">Atleta: ${window.escapeHtml(t.atleta)} • Unità: <strong class="text-gold-400">${window.escapeHtml(t.unita)}</strong></div>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.stato === 'completato' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-gold-500/15 text-gold-400'}">${t.stato === 'completato' ? 'Completato' : 'In attesa'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.stato === 'completato' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-gold-500/15 text-gold-400'}">
+              ${t.stato === 'completato' ? 'Completato' : 'In attesa'}
+            </span>
           </div>
-          ${t.stato === 'completato' ? `<div class="text-xs font-bold text-emerald-400">Risultato: ${window.escapeHtml(t.risultato)} ${window.escapeHtml(t.unita)}</div>` : (!isCoach ? `
-            <div class="flex gap-2">
-              <input id="res_${t.id}" type="text" placeholder="Valore (${window.escapeHtml(t.unita)})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
-              <button onclick="window.inviaRisultatoTest(${t.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button>
-            </div>
-          ` : '')}
+          ${t.note ? `<p class="text-[11px] text-slate-300">${window.escapeHtml(t.note)}</p>` : ''}
+          ${t.stato === 'completato'
+            ? `<div class="text-xs font-bold text-emerald-400">Risultato: ${window.escapeHtml(t.risultato)} ${window.escapeHtml(t.unita)}</div>`
+            : isCoach
+              ? `<div class="text-[11px] text-slate-500 italic">In attesa del risultato...</div>`
+              : `<div class="flex gap-2">
+                   <input id="res_${t.id}" type="text" placeholder="Valore (${window.escapeHtml(t.unita)})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
+                   <button type="button" onclick="window.inviaRisultatoTest(${t.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button>
+                 </div>`
+          }
         </div>
       `).join('');
       window.aggiornaHome();
     };
 
-    window.inviaRisultatoTest = function (id) {
+    window.inviaRisultatoTest = async function (id) {
       const val = document.getElementById(`res_${id}`)?.value.trim();
       if (!val) return window.showToast('Inserisci un risultato');
       const t = window.appState.tests.find(x => x.id === id);
       if (!t) return;
       t.risultato = val;
       t.stato = 'completato';
+
+      if (window.firebase?.firestore && t.docId) {
+        await firebase.firestore().collection('tests').doc(t.docId).update({ risultato: val, stato: 'completato' });
+      }
+
       const delAtleta = window.appState.tests.filter(x => x.atleta === t.atleta);
       const fatti = delAtleta.filter(x => x.stato === 'completato');
       if (fatti.length === delAtleta.length) {
         const riepilogo = fatti.map(x => `${x.tipo}: ${x.risultato} ${x.unita}`).join(' • ');
-        window.appState.notifications.unshift({ id: Date.now(), msg: `${t.atleta} ha completato tutti i test (${fatti.length}/${delAtleta.length}): ${riepilogo}`, letta: false });
+        const notif = {
+          id: Date.now(),
+          msg: `${t.atleta} ha completato tutti i test (${fatti.length}/${delAtleta.length}): ${riepilogo}`,
+          letta: false,
+          createdAt: new Date().toISOString()
+        };
+        if (window.firebase?.firestore) {
+          await firebase.firestore().collection('notifications').add(notif);
+        } else {
+          window.appState.notifications.unshift(notif);
+        }
         window.showToast('Tutti i test completati! Notifica inviata al Coach.');
       } else {
         window.showToast(`Progresso: ${fatti.length}/${delAtleta.length} test completati`);
@@ -1097,95 +1185,147 @@
 
     window.apriModaleNotifiche = function () {
       const list = document.getElementById('notifModalList');
-      list.innerHTML = window.appState.notifications.length
-        ? window.appState.notifications.map(n => `<div class="p-2.5 rounded-lg border ${n.letta ? 'border-slate-700 bg-[#0f172a]' : 'border-gold-500/60 bg-gold-500/10 text-white font-semibold'}">${window.escapeHtml(n.msg)}</div>`).join('')
-        : '<p class="text-slate-400 text-center py-4">Nessuna notifica.</p>';
+      if (!window.appState.notifications.length) {
+        list.innerHTML = '<p class="text-center text-slate-400 py-4">Nessuna notifica.</p>';
+      } else {
+        list.innerHTML = window.appState.notifications.map(n => `
+          <div class="p-2.5 rounded-xl border ${n.letta ? 'bg-[#0f172a] border-slate-700' : 'bg-gold-500/10 border-gold-500/50'}">
+            <p class="${n.letta ? 'text-slate-300' : 'text-white font-semibold'}">${window.escapeHtml(n.msg)}</p>
+          </div>
+        `).join('');
+      }
       document.getElementById('notifModal').classList.remove('hidden');
     };
 
-    window.segnaNotificheLette = function () {
-      window.appState.notifications.forEach(n => n.letta = true);
+    window.segnaNotificheLette = async function () {
+      const db = window.firebase?.firestore ? firebase.firestore() : null;
+      for (const n of window.appState.notifications) {
+        n.letta = true;
+        if (db && n.docId) {
+          try { await db.collection('notifications').doc(n.docId).update({ letta: true }); } catch (_) {}
+        }
+      }
       document.getElementById('notifModal').classList.add('hidden');
       window.aggiornaHome();
     };
 
+    // Helper per salvare una sfida su Firestore
+    window.salvaSfidaFirestore = async function (s) {
+      if (window.firebase?.firestore && s.docId) {
+        const { docId, ...data } = s;
+        await firebase.firestore().collection('sfide').doc(docId).set(data, { merge: true });
+      }
+    };
+
     // SFIDE (3 tipologie) + SIMULAZIONI
-    window.creaSfida = function () {
+    window.creaSfida = async function () {
       const tipo = document.getElementById('sfidaTipo').value;
       const titolo = document.getElementById('sfidaTitle').value.trim();
       const dettagli = document.getElementById('sfidaDetails').value.trim() || 'Dettagli da definire';
       if (!titolo) return window.showToast('Inserisci un titolo');
-      const base = { id: Date.now(), tipo, titolo, dettagli };
+      const base = { id: Date.now(), tipo, titolo, dettagli, createdAt: new Date().toISOString() };
       if (tipo === 'tempo') base.scores = [];
       if (tipo === 'coppia_libera') base.coppie = [];
       if (tipo === 'auto_2h') Object.assign(base, { iscritti: [window.ruoloUtenteCorrente], sorteggiate: false, coppie: [] });
-      window.appState.sfide.unshift(base);
       document.getElementById('sfidaTitle').value = '';
-      window.renderSfide();
+      if (window.firebase?.firestore) {
+        await firebase.firestore().collection('sfide').add(base);
+      } else {
+        window.appState.sfide.unshift(base);
+        window.renderSfide();
+      }
       window.showToast('Sfida pubblicata!');
     };
 
     window.renderSfide = function () {
       const box = document.getElementById('sfideList');
+      if (!box) return;
       box.innerHTML = window.appState.sfide.map(s => {
         const badge = s.tipo === 'tempo' ? '⏱ Tempo / 1 vs Tutti' : (s.tipo === 'coppia_libera' ? '👥 Coppia libera' : '🎲 Auto (-2h)');
         let body = '';
         if (s.tipo === 'tempo') {
           body = `
             <div class="space-y-1">${(s.scores || []).map(sc => `<div class="flex justify-between text-xs bg-[#1e293b] px-2.5 py-1 rounded-lg"><span>${window.escapeHtml(sc.atleta)}</span><strong class="text-gold-400">${window.escapeHtml(sc.val)}</strong></div>`).join('')}</div>
-            <div class="flex gap-1.5"><input id="sc_${s.id}" type="text" placeholder="Il tuo risultato" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button onclick="window.inviaScoreSfida(${s.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button></div>`;
+            <div class="flex gap-1.5"><input id="sc_${s.id}" type="text" placeholder="Il tuo risultato" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button type="button" onclick="window.inviaScoreSfida(${s.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button></div>`;
         } else if (s.tipo === 'coppia_libera') {
           body = `
-            <div class="space-y-1">${(s.coppie || []).map(c => `<div class="flex justify-between text-xs bg-[#1e293b] px-2.5 py-1 rounded-lg"><span><strong>${window.escapeHtml(c.nome)}</strong>: ${c.membri.join(' + ')}</span>${c.membri.length < 2 ? `<button onclick="window.uniscitiCoppia(${s.id},'${c.id}')" class="text-emerald-400 font-bold">Unisciti</button>` : '<span class="text-emerald-400">Completa</span>'}</div>`).join('')}</div>
-            <div class="flex gap-1.5"><input id="cp_${s.id}" type="text" placeholder="Nome coppia..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button onclick="window.creaCoppia(${s.id})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">+ Crea</button></div>`;
+            <div class="space-y-1">${(s.coppie || []).map(c => `<div class="flex justify-between text-xs bg-[#1e293b] px-2.5 py-1 rounded-lg"><span><strong>${window.escapeHtml(c.nome)}</strong>: ${c.membri.join(' + ')}</span>${c.membri.length < 2 ? `<button type="button" onclick="window.uniscitiCoppia(${s.id},'${c.id}')" class="text-emerald-400 font-bold">Unisciti</button>` : '<span class="text-emerald-400">Completa</span>'}</div>`).join('')}</div>
+            <div class="flex gap-1.5"><input id="cp_${s.id}" type="text" placeholder="Nome nuova coppia" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white"><button type="button" onclick="window.creaCoppia(${s.id})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">+ Crea</button></div>`;
         } else {
-          body = s.sorteggiate
-            ? (s.coppie || []).map(c => `<div class="text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-2.5 py-1 rounded-lg font-bold">${window.escapeHtml(c.nome)}: ${c.membri.join(' + ')}</div>`).join('')
-            : `<div class="flex flex-wrap gap-1">${(s.iscritti || []).map(p => `<span class="text-[10px] px-2 py-0.5 rounded bg-[#1e293b] border border-slate-700">${window.escapeHtml(p)}</span>`).join('')}</div>
-               <div class="flex gap-1.5"><button onclick="window.toggleAuto(${s.id})" class="flex-1 py-1.5 rounded-lg bg-gold-500 text-slate-950 text-xs font-bold">Partecipa</button>${window.ruoloUtenteCorrente === 'Coach' ? `<button onclick="window.sorteggiaAuto(${s.id})" class="px-3 py-1.5 rounded-lg bg-purple-500 text-white text-xs font-bold">Sorteggia ora</button>` : ''}</div>`;
+          const isIn = (s.iscritti || []).includes(window.ruoloUtenteCorrente);
+          body = `
+            <div class="flex flex-wrap gap-1">${(s.iscritti || []).map(p => `<span class="text-[10px] px-2 py-0.5 rounded bg-[#1e293b] text-slate-200 border border-slate-700">${window.escapeHtml(p)}</span>`).join('')}</div>
+            ${s.sorteggiate
+              ? `<div class="space-y-1">${(s.coppie || []).map(c => `<div class="text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-2.5 py-1.5 rounded-lg font-bold">${window.escapeHtml(c.nome)}: ${c.membri.join(' + ')}</div>`).join('')}</div>`
+              : `<div class="flex gap-1.5">
+                   <button type="button" onclick="window.toggleAuto(${s.id})" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${isIn ? 'bg-slate-700 text-slate-200' : 'bg-gold-500 text-slate-950'}">${isIn ? '✓ Iscritto (annulla)' : 'Partecipa'}</button>
+                   ${window.ruoloUtenteCorrente === 'Coach' ? `<button type="button" onclick="window.sorteggiaAuto(${s.id})" class="px-3 py-1.5 rounded-lg bg-purple-500 text-white text-xs font-bold">Sorteggia</button>` : ''}
+                 </div>`
+            }`;
         }
-        return `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-2"><div class="flex justify-between gap-2"><strong class="text-sm text-gold-400">${window.escapeHtml(s.titolo)}</strong><span class="text-[10px] font-bold text-slate-300">${badge}</span></div><p class="text-xs text-slate-300">${window.escapeHtml(s.dettagli)}</p>${body}</div>`;
+        return `
+          <div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div class="text-sm font-bold text-gold-400">${window.escapeHtml(s.titolo)}</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1e293b] text-slate-300 border border-slate-700 shrink-0">${badge}</span>
+            </div>
+            <div class="text-xs text-slate-400">${window.escapeHtml(s.dettagli)}</div>
+            ${body}
+          </div>
+        `;
       }).join('');
       window.aggiornaHome();
     };
 
-    window.inviaScoreSfida = function (id) {
+    window.inviaScoreSfida = async function (id) {
       const val = document.getElementById(`sc_${id}`)?.value.trim();
       const s = window.appState.sfide.find(x => x.id === id);
       if (!val || !s) return;
+      s.scores = s.scores || [];
       s.scores.push({ atleta: window.ruoloUtenteCorrente, val });
+      await window.salvaSfidaFirestore(s);
       window.renderSfide();
     };
 
-    window.creaCoppia = function (id) {
+    window.creaCoppia = async function (id) {
       const nome = document.getElementById(`cp_${id}`)?.value.trim();
       const s = window.appState.sfide.find(x => x.id === id);
       if (!nome || !s) return;
+      s.coppie = s.coppie || [];
       s.coppie.push({ id: 'c_' + Date.now(), nome, membri: [window.ruoloUtenteCorrente] });
+      await window.salvaSfidaFirestore(s);
       window.renderSfide();
     };
 
-    window.uniscitiCoppia = function (sid, cid) {
-      const c = window.appState.sfide.find(x => x.id === sid)?.coppie.find(x => x.id === cid);
-      if (c && c.membri.length < 2) { c.membri.push(window.ruoloUtenteCorrente); window.renderSfide(); }
+    window.uniscitiCoppia = async function (sid, cid) {
+      const s = window.appState.sfide.find(x => x.id === sid);
+      const c = s?.coppie?.find(x => x.id === cid);
+      if (c && c.membri.length < 2) {
+        c.membri.push(window.ruoloUtenteCorrente);
+        await window.salvaSfidaFirestore(s);
+        window.renderSfide();
+      }
     };
 
-    window.toggleAuto = function (id) {
+    window.toggleAuto = async function (id) {
       const s = window.appState.sfide.find(x => x.id === id);
       if (!s) return;
       const u = window.ruoloUtenteCorrente;
+      s.iscritti = s.iscritti || [];
       if (s.iscritti.includes(u)) s.iscritti = s.iscritti.filter(p => p !== u);
       else s.iscritti.push(u);
+      await window.salvaSfidaFirestore(s);
       window.renderSfide();
     };
 
-    window.sorteggiaAuto = function (id) {
+    window.sorteggiaAuto = async function (id) {
       const s = window.appState.sfide.find(x => x.id === id);
       if (!s || !s.iscritti.length) return;
       const pool = [...s.iscritti].sort(() => Math.random() - 0.5);
       s.coppie = [];
       for (let i = 0; i < pool.length; i += 2) s.coppie.push({ nome: `Coppia ${Math.floor(i / 2) + 1}`, membri: pool.slice(i, i + 2) });
       s.sorteggiate = true;
+      await window.salvaSfidaFirestore(s);
       window.renderSfide();
       window.showToast('Coppie sorteggiate automaticamente!');
     };
@@ -1220,13 +1360,33 @@
     };
 
     // AVVISI
-    window.pubblicaAvviso = function () {
+    window.renderAvvisi = function () {
+      const el = document.getElementById('avvisiList');
+      if (!el) return;
+      if (!window.appState.avvisi.length) {
+        el.innerHTML = '<p class="text-xs text-slate-400">Nessun avviso pubblicato.</p>';
+        return;
+      }
+      el.innerHTML = window.appState.avvisi.map(a => `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 text-xs"><div class="flex justify-between mb-1"><strong class="text-gold-400">${window.escapeHtml(a.autore)}</strong><span class="text-slate-500">${window.escapeHtml(a.data || '')}</span></div><p class="text-slate-200">${window.escapeHtml(a.testo)}</p></div>`).join('');
+    };
+
+    window.pubblicaAvviso = async function () {
       const testo = document.getElementById('avvisoText').value.trim();
       if (!testo) return window.showToast('Scrivi un messaggio');
-      window.appState.avvisi.unshift({ autore: window.ruoloUtenteCorrente, testo, data: 'Adesso' });
+      const nuovo = {
+        autore: window.ruoloUtenteCorrente,
+        testo,
+        data: new Date().toLocaleDateString('it-IT'),
+        createdAt: new Date().toISOString()
+      };
       document.getElementById('avvisoText').value = '';
-      document.getElementById('avvisiList').innerHTML = window.appState.avvisi.map(a => `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 text-xs"><div class="flex justify-between mb-1"><strong class="text-gold-400">${window.escapeHtml(a.autore)}</strong><span class="text-slate-500">${a.data}</span></div><p class="text-slate-200">${window.escapeHtml(a.testo)}</p></div>`).join('');
-      window.aggiornaHome();
+      if (window.firebase?.firestore) {
+        await firebase.firestore().collection('avvisi').add(nuovo);
+      } else {
+        window.appState.avvisi.unshift(nuovo);
+        window.renderAvvisi();
+        window.aggiornaHome();
+      }
       window.showToast('Avviso pubblicato!');
     };
 
@@ -1264,6 +1424,7 @@
     window.renderTests();
     window.renderSfide();
     window.renderScarpe();
+    window.renderAvvisi();
     window.aggiornaHome();
   </script>
   <script>
