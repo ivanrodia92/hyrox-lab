@@ -153,8 +153,8 @@
       <!-- Form Accedi -->
       <form id="formLogin" onsubmit="event.preventDefault(); window.eseguiLogin();" class="space-y-3">
         <div>
-          <label for="loginEmail" class="block text-[11px] font-bold text-gold-400 mb-1">Email</label>
-          <input id="loginEmail" type="email" required placeholder="es. belf@gmail.com"
+          <label for="loginEmail" class="block text-[11px] font-bold text-gold-400 mb-1">Email o ID</label>
+          <input id="loginEmail" type="text" required placeholder="es. belf@gmail.com o 1111 / 2222"
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
         </div>
         <div>
@@ -237,6 +237,13 @@
           <button id="btnNotifCoach" onclick="window.apriModaleNotifiche()" class="relative p-2 rounded-lg bg-[#1e293b] border border-slate-700 text-slate-200 hover:border-gold-500/60">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
             <span id="notifBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <!-- Rondella Impostazioni -->
+          <button id="btnSettings" onclick="window.apriImpostazioni()" title="Impostazioni" class="p-2 rounded-lg bg-[#1e293b] border border-slate-700 text-slate-200 hover:border-gold-500/60 hover:text-gold-400 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
           </button>
           <!-- Pulsante Logout -->
           <button onclick="window.eseguiLogout()" class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-rose-500/60 hover:text-rose-400">
@@ -521,8 +528,54 @@
       </div>
     </div>
 
+    <!-- Modale Impostazioni -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[440px] bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <h3 class="font-bold text-white">Impostazioni</h3>
+          </div>
+          <button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-[#0f172a] text-slate-300 hover:text-white">✕</button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Account attivo</span>
+            <strong id="settingsAccount" class="text-white">—</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Ruolo</span>
+            <strong id="settingsRole" class="text-gold-400">Coach</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Stato Database</span>
+            <strong id="settingsDbStatus" class="text-emerald-400">Online</strong>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="settingsDisplayName" class="block text-[11px] font-bold text-gold-400">Nome visualizzato</label>
+          <input id="settingsDisplayName" type="text" placeholder="Es. Ivan o Coach Marco" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+          <button onclick="window.salvaImpostazioniProfilo()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition">
+            Salva impostazioni
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-700 flex items-center justify-between text-[11px] text-slate-400">
+          <span>HYROX LAB • PWA v1.0</span>
+          <button onclick="document.getElementById('settingsModal').classList.add('hidden'); window.eseguiLogout();" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-400 font-bold hover:bg-rose-500/25">
+            Esci dall'account
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Bottom Navigation Bar (6 tab: Home, Workout, Test, Sfide, Scarpe, Avvisi) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] bg-[#0f172a]/95 backdrop-blur border-t border-slate-700/80 px-1 pt-2 pb-3 z-40">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] bg-[#0f172a]/95 backdrop-blur border-t border-slate-700/80 px-1 pt-2 pb-3 z-30">
       <div class="grid grid-cols-6 gap-0.5">
         <button data-app-tab="home" onclick="window.switchAppTab('home')" class="app-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-gold-400">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -648,7 +701,7 @@
             email,
             role: ruolo,
             updatedAt: new Date().toISOString()
-          }, { merge: true });
+          });
         }
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appContainer').classList.remove('hidden');
@@ -660,11 +713,27 @@
       }
     };
 
-    // Login con Email e Password
+    // Login con Email/ID e Password (inclusi account prova 1111 e 2222)
     window.eseguiLogin = async function () {
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
-      if (!email || !password) return window.showToast('Inserisci email e password');
+      if (!email || !password) return window.showToast('Inserisci email/ID e password');
+
+      // Account di prova rapidi
+      if (email === '1111' && password === '1111') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        window.applicaPermessiRuolo('Coach');
+        window.caricaElencoStorico?.();
+        return window.showToast('Accesso prova: Coach (1111)');
+      }
+      if (email === '2222' && password === '2222') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        window.applicaPermessiRuolo('Atleta');
+        window.caricaElencoStorico?.();
+        return window.showToast('Accesso prova: Atleta (2222)');
+      }
 
       try {
         const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
@@ -828,6 +897,25 @@
         window.renderAvvisi();
         window.aggiornaHome();
       }, err => console.warn('Sync avvisi:', err));
+
+      // 5. Allenamenti normali / Record PR
+      db.collection('allenamenti').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        window.appState.allenamenti = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+        window.renderAllenamenti();
+        window.aggiornaHome();
+      }, err => console.warn('Sync allenamenti:', err));
+
+      // 6. Simulazioni HYROX
+      db.collection('simulazioni').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        window.appState.simulazioni = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+        window.renderSimulazioni();
+      }, err => console.warn('Sync simulazioni:', err));
+
+      // 7. Scarpe
+      db.collection('scarpe').orderBy('createdAt', 'desc').onSnapshot(snap => {
+        window.appState.scarpe = snap.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+        window.renderScarpe();
+      }, err => console.warn('Sync scarpe:', err));
     };
 
     // Giorni Strutturati (All-A, All-B, All-C) + Percentuale Completamento
@@ -1006,53 +1094,67 @@
     };
 
     window.caricaElencoStorico = async function () {
-      if (!window.firebase?.firestore) return;
-      const db = firebase.firestore();
-      const select = document.getElementById('selectStorico');
-      select.innerHTML = '';
-      const attivaSnap = await db.collection('schede_standard').doc('scheda_attiva').get();
-      if (attivaSnap.exists) {
-        const d = attivaSnap.data();
-        const opt = document.createElement('option');
-        opt.value = 'attiva';
-        opt.textContent = `ATTIVA — ${d.destinatario || 'Ivan'}`;
-        select.appendChild(opt);
+      if (!window.firebase?.firestore || !firebase.auth().currentUser) return;
+      try {
+        const db = firebase.firestore();
+        const select = document.getElementById('selectStorico');
+        select.innerHTML = '';
+        const attivaSnap = await db.collection('schede_standard').doc('scheda_attiva').get();
+        if (attivaSnap.exists) {
+          const d = attivaSnap.data();
+          const opt = document.createElement('option');
+          opt.value = 'attiva';
+          opt.textContent = `ATTIVA — ${d.destinatario || 'Ivan'}`;
+          select.appendChild(opt);
+        }
+        const storicoSnap = await db.collection('schede_storico').orderBy('updatedAt', 'desc').get();
+        storicoSnap.forEach(doc => {
+          const d = doc.data();
+          const opt = document.createElement('option');
+          opt.value = doc.id;
+          const dataStr = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('it-IT') : '';
+          opt.textContent = `ARCHIVIO (${dataStr}) — ${d.destinatario || 'Scheda'}`;
+          select.appendChild(opt);
+        });
+        await window.onCambiaSchedaStorico('attiva');
+      } catch (err) {
+        console.warn('Caricamento storico saltato (permessi o offline):', err);
       }
-      const storicoSnap = await db.collection('schede_storico').orderBy('updatedAt', 'desc').get();
-      storicoSnap.forEach(doc => {
-        const d = doc.data();
-        const opt = document.createElement('option');
-        opt.value = doc.id;
-        const dataStr = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('it-IT') : '';
-        opt.textContent = `ARCHIVIO (${dataStr}) — ${d.destinatario || 'Scheda'}`;
-        select.appendChild(opt);
-      });
-      await window.onCambiaSchedaStorico('attiva');
     };
 
     window.onCambiaSchedaStorico = async function (val) {
-      if (!window.firebase?.firestore) return;
-      const db = firebase.firestore();
-      const isArchivio = val !== 'attiva';
-      document.getElementById('bannerArchivio').style.display = isArchivio ? 'block' : 'none';
-      const snap = isArchivio
-        ? await db.collection('schede_storico').doc(val).get()
-        : await db.collection('schede_standard').doc('scheda_attiva').get();
-      if (!snap.exists) return;
-      const data = snap.data();
-      window.schedaCorrenteId = data.schedaId || 'scheda_attiva';
-      const giorni = data.giorni || { ...(data.allA || {}), ...(data.allB || {}), ...(data.allC || {}) };
-      window.popolaGiorniStrutturati(giorni);
+      if (!window.firebase?.firestore || !firebase.auth().currentUser) return;
+      try {
+        const db = firebase.firestore();
+        const isArchivio = val !== 'attiva';
+        document.getElementById('bannerArchivio').style.display = isArchivio ? 'block' : 'none';
+        const snap = isArchivio
+          ? await db.collection('schede_storico').doc(val).get()
+          : await db.collection('schede_standard').doc('scheda_attiva').get();
+        if (!snap.exists) return;
+        const data = snap.data();
+        window.schedaCorrenteId = data.schedaId || 'scheda_attiva';
+        const giorni = data.giorni || { ...(data.allA || {}), ...(data.allB || {}), ...(data.allC || {}) };
+        window.popolaGiorniStrutturati(giorni);
+      } catch (err) {
+        console.warn('Lettura scheda saltata:', err);
+      }
     };
 
-    // TEST PRE-SCHEDA (bozza multi-test + invio unico + notifica solo al completamento di tutti)
+    // TEST PRE-SCHEDA & NOTIFICHE COACH
     window.aggiungiTestBozza = function () {
-      const tipo = document.getElementById('testTypeInput').value.trim();
+      const tipo = document.getElementById('testTypeInput')?.value.trim();
       if (!tipo) return window.showToast('Scrivi il nome del test');
-      const sel = document.getElementById('testUnitSelect').value;
-      const unita = sel === 'custom' ? (document.getElementById('testUnitCustom').value.trim() || 'unità') : sel;
-      const note = document.getElementById('testNoteInput').value.trim();
-      window.appState.draftTests.push({ id: Date.now() + Math.random(), tipo, unita, note });
+      const unitSelect = document.getElementById('testUnitSelect')?.value || 'km';
+      const customUnit = document.getElementById('testUnitCustom')?.value.trim();
+      const unita = unitSelect === 'custom' ? (customUnit || 'unità') : unitSelect;
+      const note = document.getElementById('testNoteInput')?.value.trim() || '';
+      window.appState.draftTests.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        tipo,
+        unita,
+        note
+      });
       document.getElementById('testTypeInput').value = '';
       document.getElementById('testNoteInput').value = '';
       window.renderDraftTests();
@@ -1068,152 +1170,228 @@
       const list = document.getElementById('draftTestsList');
       const countLbl = document.getElementById('draftCountLbl');
       const btn = document.getElementById('btnAssignAllTests');
-      const count = window.appState.draftTests.length;
-      if (countLbl) countLbl.textContent = `${count} in coda`;
-      if (btn) btn.textContent = `Assegna tutti i test (${count})`;
+      const draft = window.appState.draftTests || [];
+      if (countLbl) countLbl.textContent = `${draft.length} in coda`;
+      if (btn) btn.textContent = `Assegna tutti i test (${draft.length})`;
       if (!list) return;
-      if (!count) {
+      if (!draft.length) {
         list.innerHTML = 'Nessun test in bozza.';
         return;
       }
-      list.innerHTML = window.appState.draftTests.map(d => `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#0f172a] border border-gold-500/35 not-italic">
-          <div class="text-xs text-white truncate"><strong>${window.escapeHtml(d.tipo)}</strong> <span class="text-gold-400">(${window.escapeHtml(d.unita)})</span></div>
-          <button type="button" onclick="window.rimuoviTestBozza(${d.id})" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold text-xs">✕</button>
+      list.innerHTML = draft.map(d => `
+        <div class="p-2 rounded-lg bg-[#0f172a] border border-gold-500/35 flex items-start justify-between gap-2 not-italic">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white">${window.escapeHtml(d.tipo)} <span class="text-gold-400">(${window.escapeHtml(d.unita)})</span></div>
+            ${d.note ? `<div class="text-[11px] text-slate-400 mt-0.5">${window.escapeHtml(d.note)}</div>` : ''}
+          </div>
+          <button type="button" onclick="window.rimuoviTestBozza(${d.id})" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold">✕</button>
         </div>
       `).join('');
     };
 
     window.assegnaTuttiITest = async function () {
-      if (!window.appState.draftTests.length) return window.showToast('Aggiungi almeno un test');
-      const atleta = document.getElementById('testAthlete').value;
-      const count = window.appState.draftTests.length;
-      const batch = [...window.appState.draftTests].reverse();
+      const draft = window.appState.draftTests || [];
+      if (!draft.length) return window.showToast('Aggiungi almeno un test alla bozza');
+      const atleta = document.getElementById('testAthlete')?.value || 'Ivan';
+      const today = new Date().toISOString().slice(0, 10);
+      const count = draft.length;
+
+      for (const d of draft) {
+        const nuovo = {
+          id: Date.now() + Math.floor(Math.random() * 10000),
+          atleta,
+          tipo: d.tipo,
+          unita: d.unita,
+          note: d.note,
+          stato: 'assegnato',
+          risultato: '',
+          assegnatoIl: today,
+          completatoIl: '',
+          createdAt: new Date().toISOString()
+        };
+        if (window.firebase?.firestore && firebase.auth().currentUser) {
+          try {
+            await firebase.firestore().collection('tests').add(nuovo);
+          } catch (err) {
+            console.warn('Salvataggio test Firestore:', err);
+            window.appState.tests.unshift(nuovo);
+          }
+        } else {
+          window.appState.tests.unshift(nuovo);
+        }
+      }
+
       window.appState.draftTests = [];
       window.renderDraftTests();
-
-      if (window.firebase?.firestore) {
-        const db = firebase.firestore();
-        for (const d of batch) {
-          const item = {
-            id: Date.now() + Math.floor(Math.random() * 10000),
-            atleta,
-            tipo: d.tipo,
-            unita: d.unita,
-            note: d.note,
-            stato: 'assegnato',
-            risultato: '',
-            createdAt: new Date().toISOString()
-          };
-          await db.collection('tests').add(item);
-        }
-      } else {
-        batch.forEach(d => {
-          window.appState.tests.unshift({ id: Date.now() + Math.floor(Math.random() * 10000), atleta, tipo: d.tipo, unita: d.unita, note: d.note, stato: 'assegnato', risultato: '' });
-        });
-        window.renderTests();
-      }
-      window.showToast(`Assegnati ${count} test a ${atleta}!`);
+      window.renderTests();
+      window.showToast(`Pacchetto di ${count} test assegnato a ${atleta}!`);
     };
 
     window.renderTests = function () {
       const box = document.getElementById('testsAssignedList');
+      if (!box) return;
       const isCoach = window.ruoloUtenteCorrente === 'Coach';
-      if (!window.appState.tests.length) {
+      const lista = window.appState.tests || [];
+      if (!lista.length) {
         box.innerHTML = '<p class="text-xs text-slate-400">Nessun test assegnato.</p>';
+        window.aggiornaHome();
         return;
       }
-      box.innerHTML = window.appState.tests.map(t => `
-        <div class="p-3 rounded-xl bg-[#0f172a] border ${t.stato === 'completato' ? 'border-emerald-500/40' : 'border-slate-700'} space-y-2">
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <div class="text-xs font-bold text-white">${window.escapeHtml(t.tipo)}</div>
-              <div class="text-[11px] text-slate-400">Atleta: ${window.escapeHtml(t.atleta)} • Unità: <strong class="text-gold-400">${window.escapeHtml(t.unita)}</strong></div>
+      box.innerHTML = lista.map(t => {
+        const done = t.stato === 'completato';
+        return `
+          <div class="p-3 rounded-xl bg-[#0f172a] border ${done ? 'border-emerald-500/40' : 'border-slate-700'} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">${window.escapeHtml(t.tipo)}</div>
+                <div class="text-[11px] text-slate-400">Atleta: <strong class="text-slate-200">${window.escapeHtml(t.atleta)}</strong> • Unità: <strong class="text-gold-400">${window.escapeHtml(t.unita)}</strong></div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${done ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-gold-500/15 text-gold-400 border border-gold-500/30'}">
+                ${done ? 'Completato' : 'In attesa'}
+              </span>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.stato === 'completato' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-gold-500/15 text-gold-400'}">
-              ${t.stato === 'completato' ? 'Completato' : 'In attesa'}
-            </span>
+            ${t.note ? `<p class="text-[11px] text-slate-300 bg-[#1e293b] rounded-lg px-2.5 py-1.5 border border-slate-700/60">${window.escapeHtml(t.note)}</p>` : ''}
+            ${done
+              ? `<div class="text-xs font-bold text-emerald-400">✓ Risultato: ${window.escapeHtml(t.risultato)} ${window.escapeHtml(t.unita)}</div>`
+              : (!isCoach
+                  ? `<div class="flex gap-2">
+                       <input id="res_test_${t.id}" type="text" placeholder="Valore (${window.escapeHtml(t.unita)})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
+                       <button type="button" onclick="window.inviaRisultatoTest(${t.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button>
+                     </div>`
+                  : `<div class="text-[11px] text-slate-500 italic">In attesa del risultato (${window.escapeHtml(t.unita)})...</div>`
+                )
+            }
           </div>
-          ${t.note ? `<p class="text-[11px] text-slate-300">${window.escapeHtml(t.note)}</p>` : ''}
-          ${t.stato === 'completato'
-            ? `<div class="text-xs font-bold text-emerald-400">Risultato: ${window.escapeHtml(t.risultato)} ${window.escapeHtml(t.unita)}</div>`
-            : isCoach
-              ? `<div class="text-[11px] text-slate-500 italic">In attesa del risultato...</div>`
-              : `<div class="flex gap-2">
-                   <input id="res_${t.id}" type="text" placeholder="Valore (${window.escapeHtml(t.unita)})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
-                   <button type="button" onclick="window.inviaRisultatoTest(${t.id})" class="px-3 py-1.5 rounded-lg bg-gold-500 text-slate-950 font-bold text-xs">Invia</button>
-                 </div>`
-          }
-        </div>
-      `).join('');
+        `;
+      }).join('');
       window.aggiornaHome();
     };
 
-    window.inviaRisultatoTest = async function (id) {
-      const val = document.getElementById(`res_${id}`)?.value.trim();
-      if (!val) return window.showToast('Inserisci un risultato');
-      const t = window.appState.tests.find(x => x.id === id);
-      if (!t) return;
-      t.risultato = val;
-      t.stato = 'completato';
+    window.inviaRisultatoTest = async function (testId) {
+      const input = document.getElementById(`res_test_${testId}`);
+      const val = input ? input.value.trim() : '';
+      if (!val) return window.showToast('Inserisci un risultato valido');
+      const test = window.appState.tests.find(t => t.id === testId);
+      if (!test) return;
 
-      if (window.firebase?.firestore && t.docId) {
-        await firebase.firestore().collection('tests').doc(t.docId).update({ risultato: val, stato: 'completato' });
+      test.risultato = val;
+      test.stato = 'completato';
+      test.completatoIl = new Date().toISOString().slice(0, 10);
+
+      if (window.firebase?.firestore && firebase.auth().currentUser && test.docId) {
+        try {
+          await firebase.firestore().collection('tests').doc(test.docId).update({
+            risultato: val,
+            stato: 'completato',
+            completatoIl: test.completatoIl
+          });
+        } catch (err) {
+          console.warn('Aggiornamento test Firestore:', err);
+        }
       }
 
-      const delAtleta = window.appState.tests.filter(x => x.atleta === t.atleta);
-      const fatti = delAtleta.filter(x => x.stato === 'completato');
-      if (fatti.length === delAtleta.length) {
-        const riepilogo = fatti.map(x => `${x.tipo}: ${x.risultato} ${x.unita}`).join(' • ');
+      const delAtleta = window.appState.tests.filter(t => t.atleta === test.atleta);
+      const fatti = delAtleta.filter(t => t.stato === 'completato');
+      if (fatti.length === delAtleta.length && delAtleta.length > 0) {
+        const riepilogo = fatti.map(t => `${t.tipo}: ${t.risultato} ${t.unita}`).join(' • ');
         const notif = {
           id: Date.now(),
-          msg: `${t.atleta} ha completato tutti i test (${fatti.length}/${delAtleta.length}): ${riepilogo}`,
+          messaggio: `${test.atleta} ha completato tutti i test (${fatti.length}/${delAtleta.length}): ${riepilogo}`,
+          data: new Date().toLocaleString('it-IT'),
           letta: false,
           createdAt: new Date().toISOString()
         };
-        if (window.firebase?.firestore) {
-          await firebase.firestore().collection('notifications').add(notif);
+        if (window.firebase?.firestore && firebase.auth().currentUser) {
+          try {
+            await firebase.firestore().collection('notifications').add(notif);
+          } catch (err) {
+            window.appState.notifications.unshift(notif);
+          }
         } else {
           window.appState.notifications.unshift(notif);
         }
-        window.showToast('Tutti i test completati! Notifica inviata al Coach.');
+        window.showToast('Tutti i test completati! Notifica inviata al coach.');
       } else {
-        window.showToast(`Progresso: ${fatti.length}/${delAtleta.length} test completati`);
+        window.showToast(`Progresso: ${fatti.length} su ${delAtleta.length} test completati`);
       }
       window.renderTests();
     };
 
     window.apriModaleNotifiche = function () {
+      const modal = document.getElementById('notifModal');
       const list = document.getElementById('notifModalList');
+      if (!modal || !list) return;
       if (!window.appState.notifications.length) {
-        list.innerHTML = '<p class="text-center text-slate-400 py-4">Nessuna notifica.</p>';
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Nessuna notifica al momento.</p>';
       } else {
         list.innerHTML = window.appState.notifications.map(n => `
           <div class="p-2.5 rounded-xl border ${n.letta ? 'bg-[#0f172a] border-slate-700' : 'bg-gold-500/10 border-gold-500/50'}">
-            <p class="${n.letta ? 'text-slate-300' : 'text-white font-semibold'}">${window.escapeHtml(n.msg)}</p>
+            <div class="text-xs ${n.letta ? 'text-slate-300' : 'text-white font-bold'}">${window.escapeHtml(n.messaggio)}</div>
+            <div class="text-[10px] text-slate-400 mt-1">${window.escapeHtml(n.data || '')}</div>
           </div>
         `).join('');
       }
-      document.getElementById('notifModal').classList.remove('hidden');
+      modal.classList.remove('hidden');
     };
 
     window.segnaNotificheLette = async function () {
-      const db = window.firebase?.firestore ? firebase.firestore() : null;
       for (const n of window.appState.notifications) {
         n.letta = true;
-        if (db && n.docId) {
-          try { await db.collection('notifications').doc(n.docId).update({ letta: true }); } catch (_) {}
+        if (window.firebase?.firestore && firebase.auth().currentUser && n.docId) {
+          try {
+            await firebase.firestore().collection('notifications').doc(n.docId).update({ letta: true });
+          } catch (_) {}
         }
       }
-      document.getElementById('notifModal').classList.add('hidden');
+      document.getElementById('notifModal')?.classList.add('hidden');
       window.aggiornaHome();
+      window.showToast('Tutte le notifiche segnate come lette');
     };
 
-    // Helper per salvare una sfida su Firestore
-    window.salvaSfidaFirestore = async function (s) {
-      if (window.firebase?.firestore && s.docId) {
-        const { docId, ...data } = s;
-        await firebase.firestore().collection('sfide').doc(docId).set(data, { merge: true });
+    // Gestione Modale Impostazioni (rondella in alto)
+    window.apriImpostazioni = function () {
+      const modal = document.getElementById('settingsModal');
+      if (!modal) return;
+      const user = window.firebase?.auth?.().currentUser;
+      document.getElementById('settingsAccount').textContent = user?.email || (window.ruoloUtenteCorrente === 'Coach' ? 'Account prova (1111)' : 'Account prova (2222)');
+      document.getElementById('settingsRole').textContent = window.ruoloUtenteCorrente;
+      const dbStatus = document.getElementById('settingsDbStatus');
+      if (user) {
+        dbStatus.textContent = 'Connesso (Firebase)';
+        dbStatus.className = 'text-emerald-400';
+      } else {
+        dbStatus.textContent = 'Modalità prova locale';
+        dbStatus.className = 'text-amber-400';
+      }
+      const savedName = localStorage.getItem('hyrox_display_name') || user?.displayName || '';
+      document.getElementById('settingsDisplayName').value = savedName;
+      modal.classList.remove('hidden');
+    };
+
+    window.salvaImpostazioniProfilo = async function () {
+      const name = document.getElementById('settingsDisplayName')?.value.trim();
+      if (!name) return window.showToast('Inserisci un nome valido');
+      localStorage.setItem('hyrox_display_name', name);
+      const user = window.firebase?.auth?.().currentUser;
+      if (window.firebase?.firestore && user) {
+        try {
+          await firebase.firestore().collection('users').doc(user.uid).set({ name, updatedAt: new Date().toISOString() }, { merge: true });
+        } catch (err) {
+          console.warn('Aggiornamento nome Firestore:', err);
+        }
+      }
+      document.getElementById('settingsModal')?.classList.add('hidden');
+      window.showToast(`Impostazioni salvate (${name})`);
+    };
+
+    window.salvaSfidaFirestore = async function (sfida) {
+      if (window.firebase?.firestore && firebase.auth().currentUser && sfida?.docId) {
+        try {
+          const { docId, ...data } = sfida;
+          await firebase.firestore().collection('sfide').doc(docId).set(data, { merge: true });
+        } catch (err) {
+          console.warn('Aggiornamento sfida Firestore:', err);
+        }
       }
     };
 
@@ -1330,23 +1508,65 @@
       window.showToast('Coppie sorteggiate automaticamente!');
     };
 
-    window.salvaSimulazione = function () {
+    window.renderSimulazioni = function () {
+      const el = document.getElementById('simulazioniList');
+      if (!el) return;
+      if (!window.appState.simulazioni.length) {
+        el.innerHTML = '<p class="text-xs text-slate-400">Nessuna simulazione salvata.</p>';
+        return;
+      }
+      el.innerHTML = window.appState.simulazioni.map(x => `<div class="p-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs flex justify-between"><span>${window.escapeHtml(x.data)} — ${window.escapeHtml(x.note)}</span><strong class="text-gold-400">${window.escapeHtml(x.tempo)}</strong></div>`).join('');
+    };
+
+    window.salvaSimulazione = async function () {
       const tempo = document.getElementById('simTempo').value.trim();
       if (!tempo) return window.showToast('Inserisci il tempo totale');
-      window.appState.simulazioni.unshift({ data: document.getElementById('simData').value, tempo, note: document.getElementById('simNote').value.trim() || '—' });
-      document.getElementById('simulazioniList').innerHTML = window.appState.simulazioni.map(x => `<div class="p-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs flex justify-between"><span>${window.escapeHtml(x.data)} — ${window.escapeHtml(x.note)}</span><strong class="text-gold-400">${window.escapeHtml(x.tempo)}</strong></div>`).join('');
+      const sim = {
+        data: document.getElementById('simData').value,
+        tempo,
+        note: document.getElementById('simNote').value.trim() || '—',
+        createdAt: new Date().toISOString()
+      };
+      document.getElementById('simTempo').value = '';
+      document.getElementById('simNote').value = '';
+      if (window.firebase?.firestore && firebase.auth().currentUser) {
+        try {
+          await firebase.firestore().collection('simulazioni').add(sim);
+        } catch (err) {
+          console.warn('Salvataggio simulazione Firestore:', err);
+          window.appState.simulazioni.unshift(sim);
+          window.renderSimulazioni();
+        }
+      } else {
+        window.appState.simulazioni.unshift(sim);
+        window.renderSimulazioni();
+      }
       window.showToast('Simulazione salvata!');
     };
 
     // SCARPE
-    window.aggiungiScarpa = function () {
+    window.aggiungiScarpa = async function () {
       const modello = document.getElementById('shoeModel').value.trim();
       if (!modello) return window.showToast('Inserisci il modello');
       const km = parseInt(document.getElementById('shoeKm').value || '0', 10);
       const maxKm = parseInt(document.getElementById('shoeMax').value || '500', 10) || 500;
-      window.appState.scarpe.unshift({ id: Date.now(), modello, km, maxKm });
+      const nuova = { id: Date.now(), modello, km, maxKm, createdAt: new Date().toISOString() };
       document.getElementById('shoeModel').value = '';
-      window.renderScarpe();
+      document.getElementById('shoeKm').value = '';
+      document.getElementById('shoeMax').value = '';
+      if (window.firebase?.firestore && firebase.auth().currentUser) {
+        try {
+          await firebase.firestore().collection('scarpe').add(nuova);
+        } catch (err) {
+          console.warn('Salvataggio scarpa Firestore:', err);
+          window.appState.scarpe.unshift(nuova);
+          window.renderScarpe();
+        }
+      } else {
+        window.appState.scarpe.unshift(nuova);
+        window.renderScarpe();
+      }
+      window.showToast('Scarpa salvata!');
     };
 
     window.renderScarpe = function () {
@@ -1423,6 +1643,7 @@
     window.generaCampiDays();
     window.renderTests();
     window.renderSfide();
+    window.renderSimulazioni();
     window.renderScarpe();
     window.renderAvvisi();
     window.aggiornaHome();
