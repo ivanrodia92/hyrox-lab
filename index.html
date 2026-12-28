@@ -287,8 +287,7 @@
               <span id="homePctText" class="text-gold-400 font-bold">0% (0/12)</span>
             </div>
             <div class="w-full h-2.5 bg-[#0f172a] rounded-full overflow-hidden border border-slate-700">
-              <div id="homePctBar" class="h-full bg-gradient-to-r from-gold-500 to-emerald-400 transition-all duration-300" style="width:0%"></div>
-            </div>
+            <div id="homePctBar" class="h-full bg-gradient-to-r from-gold-500 to-emerald-400 transition-all duration-300" style="width:0%"></div>
           </div>
         </div>
 
@@ -401,10 +400,64 @@
             </div>
           </div>
         </div>
+
+        <!-- 1. Timer WOD Integrato -->
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">⏱ Timer WOD</h3>
+            <span id="timerStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0f172a] text-slate-400 border border-slate-700">Pronto</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#0f172a] border border-slate-700">
+            <button type="button" id="tModeStopwatch" onclick="window.setTimerMode('stopwatch')" class="py-1.5 rounded-lg text-[10px] font-bold bg-gold-500 text-slate-950">Stopwatch</button>
+            <button type="button" id="tModeForTime" onclick="window.setTimerMode('fortime')" class="py-1.5 rounded-lg text-[10px] font-bold text-slate-300">For Time</button>
+            <button type="button" id="tModeAmrap" onclick="window.setTimerMode('amrap')" class="py-1.5 rounded-lg text-[10px] font-bold text-slate-300">AMRAP</button>
+            <button type="button" id="tModeEmom" onclick="window.setTimerMode('emom')" class="py-1.5 rounded-lg text-[10px] font-bold text-slate-300">EMOM</button>
+          </div>
+          <div id="timerConfigRow" class="hidden grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Minuti</label>
+              <input id="timerMinutes" type="number" min="1" max="120" value="10" class="w-full px-3 py-1.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs text-white">
+            </div>
+            <div id="timerRoundInfo" class="flex items-end pb-1.5 text-[11px] text-gold-400 font-bold">Round: 1</div>
+          </div>
+          <div id="timerDisplay" class="text-center text-4xl font-extrabold font-mono tracking-wider text-gold-400 py-3 rounded-xl bg-[#0f172a] border border-slate-700">00:00</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="btnTimerStart" onclick="window.toggleTimer()" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Start</button>
+            <button type="button" onclick="window.resetTimer()" class="py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-slate-200 font-bold text-xs">Reset</button>
+            <button type="button" onclick="window.copiaTempoTimer()" class="py-2.5 rounded-xl bg-gold-500/20 border border-gold-500/50 text-gold-400 font-bold text-xs">Copia tempo</button>
+          </div>
+        </div>
+
+        <!-- 4. Calcolatore Ritmo Gara HYROX -->
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
+          <h3 class="text-base font-bold text-white">🎯 Calcolatore Ritmo Gara HYROX</h3>
+          <div class="flex gap-2">
+            <input id="paceTargetInput" type="text" value="1:15:00" placeholder="Obiettivo (es. 1:15:00)" class="flex-1 px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white">
+            <button type="button" onclick="window.calcolaRitmoHyrox()" class="px-4 py-2 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">Calcola</button>
+          </div>
+          <div id="paceResultBox" class="space-y-1.5 text-xs"></div>
+        </div>
       </section>
 
       <!-- 3. TEST PRE-SCHEDA -->
       <section id="view-test" class="app-view hidden space-y-4">
+        <!-- Calcolatore Ritmo Gara HYROX (posizionato in cima a Test) -->
+        <div class="bg-[#1e293b] border border-gold-500/40 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">Calcolatore Ritmo Gara HYROX</h2>
+            <span class="px-2 py-0.5 rounded-full bg-gold-500/15 text-gold-400 border border-gold-500/30 text-[10px] font-bold">Target Pace</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Inserisci il tuo tempo obiettivo (es. <strong class="text-slate-200">1:15:00</strong>) per calcolare il passo medio degli 8×1km Run e i tempi target per ciascuna delle 8 stazioni.</p>
+          <div class="flex gap-2">
+            <input id="paceTargetInput" type="text" placeholder="Es. 1:15:00" value="1:15:00"
+              class="flex-1 px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+            <button type="button" onclick="window.calcolaRitmoGara()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition">
+              Calcola
+            </button>
+          </div>
+          <div id="paceResultBox" class="hidden space-y-2 pt-1"></div>
+        </div>
+
         <div id="testCoachPanel" class="bg-[#1e293b] border border-slate-700 rounded-2xl p-4 space-y-3">
           <div>
             <h2 class="text-lg font-bold text-white">Assegna Pacchetto Test Pre-Scheda</h2>
@@ -485,6 +538,14 @@
           </div>
           <textarea id="simNote" rows="2" placeholder="Note / Split..." class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white"></textarea>
           <button onclick="window.salvaSimulazione()" class="w-full py-2.5 rounded-xl bg-gold-500 text-slate-950 font-bold text-xs">Salva simulazione</button>
+          <!-- 2. Grafico Progressi Simulazioni -->
+          <div id="simChartWrap" class="hidden p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-1.5">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span class="text-gold-400">Andamento tempi (più basso = meglio)</span>
+              <span id="simChartBest" class="text-emerald-400"></span>
+            </div>
+            <div id="simChartSvg" class="w-full"></div>
+          </div>
           <div id="simulazioniList" class="space-y-2"></div>
         </div>
       </section>
@@ -563,6 +624,17 @@
           <button onclick="window.salvaImpostazioniProfilo()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition">
             Salva impostazioni
           </button>
+        </div>
+
+        <!-- 5. Pannello Coach: Lista Atleti & Ruoli -->
+        <div id="coachUsersPanel" class="hidden pt-2 border-t border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-gold-400">Gestione Atleti / Coach (Firestore)</span>
+            <button type="button" onclick="window.caricaListaUtentiCoach()" class="text-[10px] text-slate-300 underline hover:text-gold-400">Aggiorna</button>
+          </div>
+          <div id="coachUsersList" class="max-h-40 overflow-y-auto space-y-1.5 text-xs text-slate-300">
+            <p class="text-[11px] text-slate-400">Tocca "Aggiorna" per caricare gli utenti.</p>
+          </div>
         </div>
 
         <div class="pt-2 border-t border-slate-700 flex items-center justify-between text-[11px] text-slate-400">
@@ -1046,10 +1118,13 @@
       const el = document.getElementById('elencoAllenamenti');
       if (!el) return;
       if (!window.appState.allenamenti.length) { el.textContent = 'Nessun allenamento presente.'; return; }
-      el.innerHTML = window.appState.allenamenti.map(a => `
-        <div class="p-2.5 rounded-lg bg-[#1e293b] border border-slate-700 mb-2">
-          <div class="flex justify-between text-xs font-bold text-white"><span>${window.escapeHtml(a.titolo)}</span><span class="text-gold-400">${window.escapeHtml(a.data)}</span></div>
-          <div class="text-[11px] text-slate-400 mt-0.5">${window.escapeHtml(a.note || a.tipo)}</div>
+      el.innerHTML = window.appState.allenamenti.map((a, idx) => `
+        <div class="p-2.5 rounded-lg bg-[#1e293b] border border-slate-700 mb-2 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white">${window.escapeHtml(a.titolo)} <span class="text-gold-400 font-semibold ml-1">${window.escapeHtml(a.data)}</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${window.escapeHtml(a.note || a.tipo)}</div>
+          </div>
+          <button type="button" onclick="window.eliminaElemento('allenamenti', ${idx})" title="Elimina" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold shrink-0">✕</button>
         </div>
       `).join('');
     };
@@ -1365,7 +1440,78 @@
       }
       const savedName = localStorage.getItem('hyrox_display_name') || user?.displayName || '';
       document.getElementById('settingsDisplayName').value = savedName;
+      const coachPanel = document.getElementById('coachUsersPanel');
+      if (coachPanel) {
+        const isCoach = window.ruoloUtenteCorrente === 'Coach';
+        coachPanel.classList.toggle('hidden', !isCoach);
+        if (isCoach) window.caricaListaUtentiCoach();
+      }
       modal.classList.remove('hidden');
+    };
+
+    // 5. Pannello Coach: Lista Utenti e cambio ruolo
+    window.caricaListaUtentiCoach = async function () {
+      const box = document.getElementById('coachUsersList');
+      if (!box) return;
+      if (!window.firebase?.firestore || !firebase.auth().currentUser) {
+        box.innerHTML = '<p class="text-[11px] text-amber-400">Modalità prova: accedi con un account reale per gestire gli utenti su Firestore.</p>';
+        return;
+      }
+      box.innerHTML = '<p class="text-[11px] text-slate-400">Caricamento...</p>';
+      try {
+        const snap = await firebase.firestore().collection('users').get();
+        if (snap.empty) {
+          box.innerHTML = '<p class="text-[11px] text-slate-400">Nessun utente trovato.</p>';
+          return;
+        }
+        box.innerHTML = snap.docs.map(doc => {
+          const u = doc.data();
+          const role = u.role || 'Atleta';
+          const nextRole = role === 'Coach' ? 'Atleta' : 'Coach';
+          return `
+            <div class="p-2 rounded-lg bg-[#0f172a] border border-slate-700 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${window.escapeHtml(u.name || u.email || 'Utente')}</div>
+                <div class="text-[10px] text-slate-400 truncate">${window.escapeHtml(u.email || '')}</div>
+              </div>
+              <button type="button" onclick="window.cambiaRuoloUtente('${doc.id}', '${nextRole}')" class="px-2 py-1 rounded-md text-[10px] font-bold shrink-0 ${role === 'Coach' ? 'bg-gold-500/20 text-gold-400 border border-gold-500/40' : 'bg-slate-700 text-slate-200'}">${role} → ${nextRole}</button>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = '<p class="text-[11px] text-rose-400">Permessi insufficienti per leggere la lista utenti.</p>';
+      }
+    };
+
+    window.cambiaRuoloUtente = async function (uid, nuovoRuolo) {
+      try {
+        await firebase.firestore().collection('users').doc(uid).update({ role: nuovoRuolo });
+        window.showToast(`Ruolo aggiornato a ${nuovoRuolo}!`);
+        window.caricaListaUtentiCoach();
+      } catch (err) {
+        window.showToast('Errore aggiornamento ruolo');
+      }
+    };
+
+    // 6. Eliminazione generica (Firestore + stato locale)
+    window.eliminaElemento = async function (collezione, idx) {
+      const item = window.appState[collezione]?.[idx];
+      if (!item) return;
+      if (window.firebase?.firestore && firebase.auth().currentUser && item.docId) {
+        try {
+          await firebase.firestore().collection(collezione).doc(item.docId).delete();
+        } catch (err) {
+          console.warn('Errore eliminazione Firestore:', err);
+        }
+      }
+      window.appState[collezione].splice(idx, 1);
+      if (collezione === 'allenamenti') window.renderAllenamenti();
+      if (collezione === 'sfide') window.renderSfide();
+      if (collezione === 'simulazioni') window.renderSimulazioni();
+      if (collezione === 'scarpe') window.renderScarpe();
+      if (collezione === 'avvisi') window.renderAvvisi();
+      window.aggiornaHome();
+      window.showToast('Elemento eliminato');
     };
 
     window.salvaImpostazioniProfilo = async function () {
@@ -1418,7 +1564,7 @@
     window.renderSfide = function () {
       const box = document.getElementById('sfideList');
       if (!box) return;
-      box.innerHTML = window.appState.sfide.map(s => {
+      box.innerHTML = window.appState.sfide.map((s, sIdx) => {
         const badge = s.tipo === 'tempo' ? '⏱ Tempo / 1 vs Tutti' : (s.tipo === 'coppia_libera' ? '👥 Coppia libera' : '🎲 Auto (-2h)');
         let body = '';
         if (s.tipo === 'tempo') {
@@ -1445,7 +1591,10 @@
           <div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-2">
             <div class="flex justify-between items-start gap-2">
               <div class="text-sm font-bold text-gold-400">${window.escapeHtml(s.titolo)}</div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1e293b] text-slate-300 border border-slate-700 shrink-0">${badge}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1e293b] text-slate-300 border border-slate-700">${badge}</span>
+                <button type="button" onclick="window.eliminaElemento('sfide', ${sIdx})" title="Elimina" class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold">✕</button>
+              </div>
             </div>
             <div class="text-xs text-slate-400">${window.escapeHtml(s.dettagli)}</div>
             ${body}
@@ -1510,12 +1659,57 @@
 
     window.renderSimulazioni = function () {
       const el = document.getElementById('simulazioniList');
+      const chartWrap = document.getElementById('simChartWrap');
+      const chartSvg = document.getElementById('simChartSvg');
+      const chartBest = document.getElementById('simChartBest');
       if (!el) return;
-      if (!window.appState.simulazioni.length) {
+      const list = window.appState.simulazioni || [];
+      if (!list.length) {
         el.innerHTML = '<p class="text-xs text-slate-400">Nessuna simulazione salvata.</p>';
+        if (chartWrap) chartWrap.classList.add('hidden');
         return;
       }
-      el.innerHTML = window.appState.simulazioni.map(x => `<div class="p-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs flex justify-between"><span>${window.escapeHtml(x.data)} — ${window.escapeHtml(x.note)}</span><strong class="text-gold-400">${window.escapeHtml(x.tempo)}</strong></div>`).join('');
+      el.innerHTML = list.map((x, idx) => `
+        <div class="p-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs flex items-center justify-between gap-2">
+          <span class="min-w-0 truncate">${window.escapeHtml(x.data)} — ${window.escapeHtml(x.note)}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <strong class="text-gold-400">${window.escapeHtml(x.tempo)}</strong>
+            <button type="button" onclick="window.eliminaElemento('simulazioni', ${idx})" title="Elimina" class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      // 2. Grafico SVG tempi simulazioni
+      if (chartWrap && chartSvg) {
+        const parseSec = (str) => {
+          const parts = String(str || '').trim().split(':').map(Number);
+          if (parts.some(isNaN)) return null;
+          if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+          if (parts.length === 2) return parts[0] * 60 + parts[1];
+          return parts[0] || null;
+        };
+        const points = [...list].reverse().map(x => ({ sec: parseSec(x.tempo), label: x.tempo })).filter(p => p.sec && p.sec > 0);
+        if (points.length >= 2) {
+          chartWrap.classList.remove('hidden');
+          const minS = Math.min(...points.map(p => p.sec));
+          const maxS = Math.max(...points.map(p => p.sec));
+          const range = Math.max(60, maxS - minS);
+          const bestPt = points.find(p => p.sec === minS);
+          if (chartBest && bestPt) chartBest.textContent = `Best: ${bestPt.label}`;
+          const coords = points.map((p, i) => {
+            const x = 16 + (i / (points.length - 1)) * 268;
+            const y = 14 + ((p.sec - minS) / range) * 52;
+            return { x, y, label: p.label };
+          });
+          const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+          chartSvg.innerHTML = `<svg viewBox="0 0 300 80" class="w-full h-20">
+            <polyline fill="none" stroke="#eab308" stroke-width="2.5" stroke-linejoin="round" points="${poly}" />
+            ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#10b981" />`).join('')}
+          </svg>`;
+        } else {
+          chartWrap.classList.add('hidden');
+        }
+      }
     };
 
     window.salvaSimulazione = async function () {
@@ -1572,11 +1766,45 @@
     window.renderScarpe = function () {
       const box = document.getElementById('scarpeList');
       if (!window.appState.scarpe.length) { box.innerHTML = '<p class="text-xs text-slate-400">Nessuna scarpa salvata.</p>'; return; }
-      box.innerHTML = window.appState.scarpe.map(s => {
+      box.innerHTML = window.appState.scarpe.map((s, idx) => {
         const pct = Math.min(100, Math.round((s.km / s.maxKm) * 100));
-        return `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-1.5"><div class="flex justify-between text-xs font-bold text-white"><span>${window.escapeHtml(s.modello)}</span><span class="text-gold-400">${s.km}/${s.maxKm} km (${pct}%)</span></div><div class="w-full h-2 bg-[#1e293b] rounded-full overflow-hidden"><div class="h-full bg-emerald-400" style="width:${pct}%"></div></div></div>`;
+        return `
+          <div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-2">
+            <div class="flex justify-between items-center text-xs font-bold text-white gap-2">
+              <span class="truncate">${window.escapeHtml(s.modello)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-gold-400">${s.km}/${s.maxKm} km (${pct}%)</span>
+                <button type="button" onclick="window.eliminaElemento('scarpe', ${idx})" title="Elimina" class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold">✕</button>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-[#1e293b] rounded-full overflow-hidden">
+              <div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-emerald-400'}" style="width:${pct}%"></div>
+            </div>
+            <div class="flex gap-1.5 pt-0.5">
+              <input id="addkm_${idx}" type="number" min="1" placeholder="+ km" class="w-20 px-2.5 py-1 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white">
+              <button type="button" onclick="window.aggiungiKmScarpa(${idx})" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white">Aggiungi km</button>
+            </div>
+          </div>
+        `;
       }).join('');
       window.aggiornaHome();
+    };
+
+    // 3. + km rapido sulle Scarpe
+    window.aggiungiKmScarpa = async function (idx) {
+      const s = window.appState.scarpe[idx];
+      const delta = parseInt(document.getElementById(`addkm_${idx}`)?.value || '0', 10);
+      if (!s || isNaN(delta) || delta <= 0) return window.showToast('Inserisci km validi');
+      s.km = (Number(s.km) || 0) + delta;
+      if (window.firebase?.firestore && firebase.auth().currentUser && s.docId) {
+        try {
+          await firebase.firestore().collection('scarpe').doc(s.docId).update({ km: s.km });
+        } catch (err) {
+          console.warn('Errore aggiornamento km scarpa:', err);
+        }
+      }
+      window.renderScarpe();
+      window.showToast(`+${delta} km aggiunti su ${s.modello}`);
     };
 
     // AVVISI
@@ -1587,27 +1815,109 @@
         el.innerHTML = '<p class="text-xs text-slate-400">Nessun avviso pubblicato.</p>';
         return;
       }
-      el.innerHTML = window.appState.avvisi.map(a => `<div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 text-xs"><div class="flex justify-between mb-1"><strong class="text-gold-400">${window.escapeHtml(a.autore)}</strong><span class="text-slate-500">${window.escapeHtml(a.data || '')}</span></div><p class="text-slate-200">${window.escapeHtml(a.testo)}</p></div>`).join('');
+      el.innerHTML = window.appState.avvisi.map((a, idx) => `
+        <div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 text-xs">
+          <div class="flex justify-between items-center mb-1">
+            <strong class="text-gold-400">${window.escapeHtml(a.autore)}</strong>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-500">${window.escapeHtml(a.data || '')}</span>
+              <button type="button" onclick="window.eliminaElemento('avvisi', ${idx})" title="Elimina" class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold">✕</button>
+            </div>
+          </div>
+          <p class="text-slate-200">${window.escapeHtml(a.testo)}</p>
+        </div>
+      `).join('');
     };
 
     window.pubblicaAvviso = async function () {
-      const testo = document.getElementById('avvisoText').value.trim();
-      if (!testo) return window.showToast('Scrivi un messaggio');
+      const input = document.getElementById('avvisoText');
+      const testo = input ? input.value.trim() : '';
+      if (!testo) return window.showToast('Scrivi un messaggio prima di pubblicare');
       const nuovo = {
         autore: window.ruoloUtenteCorrente,
         testo,
         data: new Date().toLocaleDateString('it-IT'),
         createdAt: new Date().toISOString()
       };
-      document.getElementById('avvisoText').value = '';
-      if (window.firebase?.firestore) {
-        await firebase.firestore().collection('avvisi').add(nuovo);
+      if (input) input.value = '';
+      if (window.firebase?.firestore && firebase.auth().currentUser) {
+        try {
+          await firebase.firestore().collection('avvisi').add(nuovo);
+        } catch (err) {
+          console.warn('Salvataggio avviso Firestore:', err);
+          window.appState.avvisi.unshift(nuovo);
+          window.renderAvvisi();
+          window.aggiornaHome();
+        }
       } else {
         window.appState.avvisi.unshift(nuovo);
         window.renderAvvisi();
         window.aggiornaHome();
       }
       window.showToast('Avviso pubblicato!');
+    };
+
+    // Calcolatore Ritmo Gara HYROX (8×1km Run + 8 Stazioni)
+    window.calcolaRitmoGara = function () {
+      const raw = (document.getElementById('paceTargetInput')?.value || '').trim();
+      const box = document.getElementById('paceResultBox');
+      if (!box) return;
+      const parts = raw.split(':').map(n => parseInt(n, 10));
+      let totalSec = 0;
+      if (parts.length === 3 && parts.every(n => !isNaN(n))) {
+        totalSec = parts[0] * 3600 + parts[1] * 60 + parts[2];
+      } else if (parts.length === 2 && parts.every(n => !isNaN(n))) {
+        totalSec = parts[0] * 60 + parts[1];
+      } else {
+        return window.showToast('Formato non valido. Usa hh:mm:ss (es. 1:15:00)');
+      }
+      if (totalSec < 1800) return window.showToast('Inserisci un tempo realistico (min. 30:00)');
+
+      const fmt = (sec) => {
+        const s = Math.max(0, Math.round(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${String(r).padStart(2, '0')}`;
+      };
+
+      // Stima standard HYROX: ~52% corsa (8x1km), ~42% 8 stazioni, ~6% Roxzone
+      const runTotal = totalSec * 0.52;
+      const runPerKm = runTotal / 8;
+      const stazioniSec = totalSec * 0.42;
+      const roxzoneSec = totalSec * 0.06;
+
+      const stazioni = [
+        { nome: '1. SkiErg (1000m)', pct: 0.12 },
+        { nome: '2. Sled Push (50m)', pct: 0.10 },
+        { nome: '3. Sled Pull (50m)', pct: 0.13 },
+        { nome: '4. Burpee Broad Jump (80m)', pct: 0.14 },
+        { nome: '5. Rowing (1000m)', pct: 0.12 },
+        { nome: '6. Farmers Carry (200m)', pct: 0.09 },
+        { nome: '7. Sandbag Lunges (100m)', pct: 0.15 },
+        { nome: '8. Wall Balls (100 reps)', pct: 0.15 }
+      ];
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-xl bg-[#0f172a] border border-gold-500/40 text-center">
+            <div class="text-[10px] text-slate-400">Passo 8×1km Run</div>
+            <div class="text-base font-extrabold text-gold-400">${fmt(runPerKm)} /km</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-center">
+            <div class="text-[10px] text-slate-400">Roxzone (totale)</div>
+            <div class="text-base font-extrabold text-emerald-400">${fmt(roxzoneSec)}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          ${stazioni.map(st => `
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#0f172a] border border-slate-700/80 flex items-center justify-between text-[11px]">
+              <span class="text-slate-300 truncate pr-1">${st.nome}</span>
+              <strong class="text-white shrink-0">${fmt(stazioniSec * st.pct)}</strong>
+            </div>
+          `).join('')}
+        </div>
+      `;
     };
 
     // HOME REFRESH
@@ -1640,6 +1950,151 @@
       if (window.appState.sfide[0]) document.getElementById('homeNextSfida').textContent = window.appState.sfide[0].titolo;
     };
 
+    // 1. LOGICA TIMER WOD (Stopwatch, For Time, AMRAP, EMOM) + Beep Web Audio
+    window._timer = { mode: 'stopwatch', running: false, sec: 0, total: 600, interval: null };
+
+    window.playTimerBeep = function (freq = 880, dur = 0.15) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        osc.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    };
+
+    window.formatTimer = function (s) {
+      const m = Math.floor(Math.max(0, s) / 60);
+      const sec = Math.max(0, s) % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    };
+
+    window.setTimerMode = function (mode) {
+      window.resetTimer();
+      window._timer.mode = mode;
+      const map = { stopwatch: 'tModeStopwatch', fortime: 'tModeForTime', amrap: 'tModeAmrap', emom: 'tModeEmom' };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.className = `py-1.5 rounded-lg text-[10px] font-bold ${k === mode ? 'bg-gold-500 text-slate-950' : 'text-slate-300'}`;
+      });
+      document.getElementById('timerConfigRow')?.classList.toggle('hidden', mode === 'stopwatch');
+      const rInfo = document.getElementById('timerRoundInfo');
+      if (rInfo) rInfo.textContent = mode === 'emom' ? 'Minuto: 1' : (mode === 'amrap' ? 'Count down' : 'Time cap');
+      window.updateTimerDisplay();
+    };
+
+    window.updateTimerDisplay = function () {
+      const d = document.getElementById('timerDisplay');
+      if (d) d.textContent = window.formatTimer(window._timer.sec);
+    };
+
+    window.toggleTimer = function () {
+      const t = window._timer;
+      const btn = document.getElementById('btnTimerStart');
+      const badge = document.getElementById('timerStatusBadge');
+      if (t.running) {
+        clearInterval(t.interval);
+        t.running = false;
+        if (btn) btn.textContent = 'Riprendi';
+        if (badge) badge.textContent = 'Pausa';
+        return;
+      }
+      if (t.sec === 0 && (t.mode === 'amrap' || t.mode === 'emom')) {
+        const mins = Math.max(1, parseInt(document.getElementById('timerMinutes')?.value || '10', 10));
+        t.total = mins * 60;
+        t.sec = t.total;
+      }
+      window.playTimerBeep(660, 0.12);
+      t.running = true;
+      if (btn) btn.textContent = 'Pausa';
+      if (badge) badge.textContent = 'In corso';
+      t.interval = setInterval(() => {
+        if (t.mode === 'stopwatch' || t.mode === 'fortime') {
+          t.sec++;
+          const cap = Math.max(1, parseInt(document.getElementById('timerMinutes')?.value || '10', 10)) * 60;
+          if (t.mode === 'fortime' && t.sec >= cap) {
+            window.playTimerBeep(1040, 0.4);
+            clearInterval(t.interval);
+            t.running = false;
+            if (btn) btn.textContent = 'Start';
+            if (badge) badge.textContent = 'TIME CAP!';
+            window.showToast('Time Cap raggiunto!');
+          }
+        } else {
+          t.sec--;
+          if (t.mode === 'emom' && t.sec > 0 && t.sec % 60 === 0) {
+            window.playTimerBeep(880, 0.2);
+            const rInfo = document.getElementById('timerRoundInfo');
+            if (rInfo) rInfo.textContent = `Minuto: ${Math.floor((t.total - t.sec) / 60) + 1}`;
+          }
+          if (t.sec <= 0) {
+            t.sec = 0;
+            window.playTimerBeep(1040, 0.45);
+            clearInterval(t.interval);
+            t.running = false;
+            if (btn) btn.textContent = 'Start';
+            if (badge) badge.textContent = 'Finito!';
+            window.showToast('Timer terminato!');
+          }
+        }
+        window.updateTimerDisplay();
+      }, 1000);
+    };
+
+    window.resetTimer = function () {
+      clearInterval(window._timer.interval);
+      window._timer.running = false;
+      window._timer.sec = 0;
+      const btn = document.getElementById('btnTimerStart');
+      const badge = document.getElementById('timerStatusBadge');
+      if (btn) btn.textContent = 'Start';
+      if (badge) badge.textContent = 'Pronto';
+      window.updateTimerDisplay();
+    };
+
+    window.copiaTempoTimer = function () {
+      const txt = window.formatTimer(window._timer.sec);
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      window.showToast(`Tempo ${txt} copiato!`);
+    };
+
+    // 4. CALCOLATORE RITMO GARA HYROX
+    window.calcolaRitmoHyrox = function () {
+      const raw = (document.getElementById('paceTargetInput')?.value || '1:15:00').trim();
+      const parts = raw.split(':').map(Number);
+      let totalSec = 0;
+      if (parts.length === 3 && !parts.some(isNaN)) totalSec = parts[0] * 3600 + parts[1] * 60 + parts[2];
+      else if (parts.length === 2 && !parts.some(isNaN)) totalSec = parts[0] * 60 + parts[1];
+      else return window.showToast('Usa formato h:mm:ss (es. 1:15:00)');
+
+      const runSec = Math.round(totalSec * 0.50);
+      const stationsSec = Math.round(totalSec * 0.44);
+      const roxSec = totalSec - runSec - stationsSec;
+      const pacePerKm = Math.round(runSec / 8);
+      const avgStation = Math.round(stationsSec / 8);
+
+      const box = document.getElementById('paceResultBox');
+      if (box) {
+        box.innerHTML = `
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="p-2 rounded-lg bg-[#0f172a] border border-slate-700"><div class="text-gold-400 font-extrabold">${window.formatTimer(pacePerKm)}/km</div><div class="text-[10px] text-slate-400">8 × 1km Run</div></div>
+            <div class="p-2 rounded-lg bg-[#0f172a] border border-slate-700"><div class="text-emerald-400 font-extrabold">${window.formatTimer(avgStation)}</div><div class="text-[10px] text-slate-400">Media stazione</div></div>
+            <div class="p-2 rounded-lg bg-[#0f172a] border border-slate-700"><div class="text-sky-400 font-extrabold">${window.formatTimer(roxSec)}</div><div class="text-[10px] text-slate-400">Roxzone tot.</div></div>
+          </div>
+        `;
+      }
+    };
+
     window.generaCampiDays();
     window.renderTests();
     window.renderSfide();
@@ -1647,6 +2102,7 @@
     window.renderScarpe();
     window.renderAvvisi();
     window.aggiornaHome();
+    window.calcolaRitmoGara();
   </script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
