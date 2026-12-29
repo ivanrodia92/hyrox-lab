@@ -1158,103 +1158,105 @@
     window.inizializzaVistaDopoLogin = function () {
       const isCoach = window.ruoloUtenteCorrente === 'Coach';
       document.getElementById('headerRoleBadge').textContent = window.ruoloUtenteCorrente;
-      window.popolaSelectStorico = function () {
-        const sel = document.getElementById('storicoSchedeSelect');
-        if (!sel) return;
-        sel.innerHTML = `<option value="active" ${window.selectedArchiveId === 'active' ? 'selected' : ''}>Allenamento personale attivo</option>` +
-          window.appState.storicoSchede.map(a => `<option value="${window.escapeHtml(a.id)}" ${window.selectedArchiveId === a.id ? 'selected' : ''}>${window.escapeHtml(a.label)}</option>`).join('');
-      };
+      document.getElementById('headerUserName').textContent = window.getCurrentDisplayName();
+      document.getElementById('coachSchedaPanel')?.classList.toggle('hidden', !isCoach);
+      document.getElementById('testCoachPanel')?.classList.toggle('hidden', !isCoach);
+      document.getElementById('coachEventRulesPanel')?.classList.toggle('hidden', !isCoach);
+      document.getElementById('coachUsersPanel')?.classList.toggle('hidden', !isCoach);
 
-      window.toggleSchedeArchivedView = function () {
-        window._showArchivedSchede = !window._showArchivedSchede;
-        window.renderStoricoSchedeFolders();
-      };
+      const todayIso = window.toInputDate(Date.now());
+      if (document.getElementById('simDate')) document.getElementById('simDate').value = todayIso;
+      if (document.getElementById('allDate')) document.getElementById('allDate').value = todayIso;
+      if (document.getElementById('sfidaDataOra')) {
+        document.getElementById('sfidaDataOra').value = window.toInputDatetimeLocal(Date.now() + 2 * 24 * 60 * 60 * 1000);
+      }
 
-      window.toggleSchedaArchiveFolder = function (archiveId) {
-        if (!window._openSchedaArchiveFolders) window._openSchedaArchiveFolders = {};
-        window._openSchedaArchiveFolders[archiveId] = !window._openSchedaArchiveFolders[archiveId];
-        window.renderStoricoSchedeFolders();
-      };
+      window.popolaSelectAtleti();
+      window.popolaSelectStorico();
+      window.renderProssimaGara();
+      window.renderScheda();
+      window.renderTestsAssigned();
+      window.calcolaRitmoGara();
+      window.renderPesiHyrox();
+      window.aggiornaTestoRegolaSfide();
+      window.aggiornaStatoPermessoNotifiche();
+      window.renderSfide();
+      window.renderSimulazioni();
+      window.renderAllenamenti();
+      window.renderScarpe();
+      window.renderAvvisi();
+      window.renderNotifiche();
+      window.renderHomeEventReminderBanner();
+      window.aggiornaHomeStats();
+      window.switchAppTab('home');
+      window.avviaMonitorPromemoriaEventi();
+    };
 
-      window.apriSchedaDaCartella = function (archiveId) {
-        window.selectedArchiveId = archiveId;
-        window.coachEditMode = 'readonly';
-        window.popolaSelectStorico();
-        window.renderScheda();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
+    window.switchAppTab = function (tabName) {
+      document.querySelectorAll('.app-tab').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('tab-fade');
+        void target.offsetWidth;
+        target.classList.add('tab-fade');
+      }
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-gold-400', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-      window.renderStoricoSchedeFolders = function () {
-        const wrap = document.getElementById('storicoSchedeFoldersWrap');
-        if (!wrap) return;
-        const list = window.appState.storicoSchede || [];
-        if (!list.length) {
-          wrap.innerHTML = '';
-          return;
-        }
-        const isOpen = Boolean(window._showArchivedSchede);
-        if (!window._openSchedaArchiveFolders) window._openSchedaArchiveFolders = {};
+    window.apriExtraSubTab = function (sub) {
+      window.switchAppTab('extra');
+      document.querySelectorAll('.extra-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`extra-${sub}`)?.classList.remove('hidden');
+      document.querySelectorAll('.esub-btn').forEach(b => {
+        const active = b.dataset.esub === sub;
+        b.className = active
+          ? 'esub-btn py-2 rounded-xl text-[10px] font-bold bg-gold-500 text-slate-950'
+          : 'esub-btn py-2 rounded-xl text-[10px] font-bold text-slate-400 hover:text-white';
+      });
+    };
 
-        wrap.innerHTML = `
-          <div class="pt-3 mt-1 border-t border-slate-700/80 space-y-2">
-            <button type="button" onclick="window.toggleSchedeArchivedView()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#1e293b] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-between transition">
-              <span>📁 Storico schede archiviate (${list.length} ${list.length === 1 ? 'cartella' : 'cartelle'})</span>
-              <span class="text-gold-400 text-[11px]">${isOpen ? '▲ Nascondi' : '▼ Mostra'}</span>
-            </button>
-            ${isOpen ? `
-              <div class="space-y-2">
-                ${list.map(arch => {
-                  const fOpen = Boolean(window._openSchedaArchiveFolders[arch.id]);
-                  const dateLbl = arch.createdAt
-                    ? new Date(arch.createdAt).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' })
-                    : 'Archivio';
-                  const days = Array.isArray(arch.days) ? arch.days : [];
-                  const isActiveSelected = window.selectedArchiveId === arch.id;
-                  return `
-                    <div class="rounded-2xl bg-[#1e293b] border ${isActiveSelected ? 'border-gold-500/60' : 'border-slate-700/80'} overflow-hidden">
-                      <button type="button" onclick="window.toggleSchedaArchiveFolder('${window.escapeHtml(arch.id)}')" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-800/70 transition">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <span class="text-base" aria-hidden="true">${fOpen ? '📂' : '📁'}</span>
-                          <div class="min-w-0">
-                            <div class="text-xs font-bold text-white truncate">${window.escapeHtml(dateLbl)} — ${window.escapeHtml(arch.label || 'Scheda precedente')}</div>
-                            <div class="text-[10px] text-slate-400">${days.length} giorni salvati${isActiveSelected ? ' • <span class="text-gold-400 font-bold">In consultazione</span>' : ''}</div>
-                          </div>
-                        </div>
-                        <span class="text-[11px] font-bold text-gold-400 shrink-0">${fOpen ? '▲' : '▼'}</span>
-                      </button>
-                      ${fOpen ? `
-                        <div class="px-3.5 pb-3 pt-2 border-t border-slate-800 space-y-2">
-                          <div class="grid grid-cols-1 gap-1.5">
-                            ${days.map(d => `
-                              <div class="p-2.5 rounded-xl bg-[#0f172a] border border-slate-800 text-[11px]">
-                                <div class="flex items-center gap-1.5">
-                                  <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-black text-white">DAY ${d.day}</span>
-                                  <span class="text-[9px] font-bold text-gold-400">${window.escapeHtml(d.tipo)}</span>
-                                  <strong class="text-slate-100 truncate">${window.escapeHtml(d.titolo)}</strong>
-                                </div>
-                                <div class="text-slate-400 mt-0.5 leading-snug">${window.escapeHtml(d.desc)}</div>
-                              </div>
-                            `).join('')}
-                          </div>
-                          ${isActiveSelected ? `
-                            <button type="button" onclick="window.apriSchedaDaCartella('active')" class="w-full py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-[11px] transition">
-                              ↩ Torna alla scheda attiva
-                            </button>
-                          ` : `
-                            <button type="button" onclick="window.apriSchedaDaCartella('${window.escapeHtml(arch.id)}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-gold-300 font-bold text-[11px] transition">
-                              👁 Apri questa scheda in alto
-                            </button>
-                          `}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      };
+    window.toggleRaceEditor = function () {
+      const panel = document.getElementById('raceEditorPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      const uid = window.getCurrentOwnerId();
+      const info = window.appState.raceInfoByUid[uid] || { name: 'HYROX Milano — Open Men', date: '' };
+      if (document.getElementById('raceNameInput')) document.getElementById('raceNameInput').value = info.name || '';
+      if (document.getElementById('raceDateInput')) document.getElementById('raceDateInput').value = info.date || '';
+    };
+
+    window.renderProssimaGara = function () {
+      const uid = window.getCurrentOwnerId();
+      const info = window.appState.raceInfoByUid[uid] || { name: 'HYROX Milano — Open Men', date: '' };
+      document.getElementById('raceTitleDisplay').textContent = info.name || 'Imposta gara';
+      if (info.date) {
+        const targetMs = new Date(`${info.date}T00:00:00`).getTime();
+        const diffDays = Math.ceil((targetMs - Date.now()) / 86400000);
+        document.getElementById('raceDaysLeft').textContent = diffDays >= 0 ? String(diffDays) : '0';
+        document.getElementById('raceDateDisplay').textContent = new Date(targetMs).toLocaleDateString('it-IT', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+      } else {
+        document.getElementById('raceDaysLeft').textContent = '--';
+        document.getElementById('raceDateDisplay').textContent = 'Imposta data e categoria';
+      }
+    };
+
+    window.salvaProssimaGara = function () {
+      const uid = window.getCurrentOwnerId();
+      const name = document.getElementById('raceNameInput')?.value.trim() || 'HYROX Gara';
+      const date = document.getElementById('raceDateInput')?.value || '';
+      window.appState.raceInfoByUid[uid] = { name, date };
       document.getElementById('raceEditorPanel')?.classList.add('hidden');
       window.renderProssimaGara();
       window.showToast('Gara obiettivo aggiornata!');
