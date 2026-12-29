@@ -228,7 +228,11 @@
           </button>
 
           <div id="raceEditorPanel" class="hidden pt-2 border-t border-slate-700/70 space-y-2">
-            <input id="raceNameInput" type="text" placeholder="Es. HYROX Torino — Open" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+            <div>
+              <label for="racePresetSelect" class="block text-[10px] font-bold text-gold-400 mb-1">Scegli una gara HYROX (prossimi 6 mesi)</label>
+              <select id="racePresetSelect" onchange="window.applicaGaraPreset(this.value)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-gold-500/40 text-xs text-white focus:outline-none focus:border-gold-500"></select>
+            </div>
+            <input id="raceNameInput" type="text" placeholder="Es. HYROX Verona — Open Men" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
             <input id="raceDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
             <button type="button" onclick="window.salvaProssimaGara()" class="w-full py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition">
               Salva gara
@@ -943,29 +947,55 @@
         { uid: 'ath_giulia', name: 'Giulia', email: 'giulia@hyroxlab.it', role: 'Atleta' }
       ],
       raceInfoByUid: {
-        coach_alex: { name: 'HYROX Milano — Pro Men', date: window.toInputDate(raceDefaultMs) },
-        ath_ivan: { name: 'HYROX Milano — Open Men', date: window.toInputDate(raceDefaultMs) },
-        ath_marco: { name: 'HYROX Torino — Doubles Men', date: window.toInputDate(raceDefaultMs + 28 * 86400000) },
-        ath_giulia: { name: 'HYROX Roma — Open Women', date: window.toInputDate(raceDefaultMs + 60 * 86400000) }
+        coach_alex: { name: 'HYROX Verona (Italia)', date: '2027-01-28' },
+        ath_ivan: { name: 'HYROX Verona (Italia)', date: '2027-01-28' },
+        ath_marco: { name: 'HYROX Bari (Italia)', date: '2027-04-02' },
+        ath_giulia: { name: 'HYROX Rimini (Italia)', date: '2027-05-27' }
       },
-      eventSettings: {
-        bookingLockMode: 'lock_before',
-        bookingLockMinutes: 90,
-        reminderLeadMinutes: 90
-      },
+      upcomingHyroxRaces: [
+        // Italia
+        { label: '🇮🇹 HYROX Verona — 28–31 Gen 2027', name: 'HYROX Verona (Italia)', date: '2027-01-28', region: 'Italia' },
+        { label: '🇮🇹 HYROX Bari — 2–4 Apr 2027', name: 'HYROX Bari (Italia)', date: '2027-04-02', region: 'Italia' },
+        { label: '🇮🇹 HYROX Rimini — 27–30 Mag 2027', name: 'HYROX Rimini (Italia)', date: '2027-05-27', region: 'Italia' },
+        // Europa (Gennaio - Maggio 2027)
+        { label: '🇬🇧 HYROX Manchester — 20–31 Gen 2027', name: 'HYROX Manchester (UK)', date: '2027-01-20', region: 'Europa' },
+        { label: '🇳🇱 HYROX Amsterdam — 22–31 Gen 2027', name: 'HYROX Amsterdam (Olanda)', date: '2027-01-22', region: 'Europa' },
+        { label: '🇫🇷 HYROX Tolosa — 3–7 Feb 2027', name: 'HYROX Tolosa (Francia)', date: '2027-02-03', region: 'Europa' },
+        { label: '🇪🇸 HYROX Bilbao — 5–7 Feb 2027', name: 'HYROX Bilbao (Spagna)', date: '2027-02-05', region: 'Europa' },
+        { label: '🇨🇭 HYROX Basilea — 12–14 Feb 2027', name: 'HYROX Basilea (Svizzera)', date: '2027-02-12', region: 'Europa' },
+        { label: '🇦🇹 HYROX Vienna — 19–21 Feb 2027', name: 'HYROX Vienna (Austria)', date: '2027-02-19', region: 'Europa' },
+        { label: '🇵🇱 HYROX Katowice — 19–21 Feb 2027', name: 'HYROX Katowice (Polonia)', date: '2027-02-19', region: 'Europa' },
+        { label: '🇧🇪 HYROX Mechelen — 3–7 Mar 2027', name: 'HYROX Mechelen (Belgio)', date: '2027-03-03', region: 'Europa' },
+        { label: '🇬🇧 HYROX Glasgow — 10–14 Mar 2027', name: 'HYROX Glasgow (Scozia)', date: '2027-03-10', region: 'Europa' },
+        { label: '🇪🇸 HYROX Madrid — 17–21 Mar 2027', name: 'HYROX Madrid (Spagna)', date: '2027-03-17', region: 'Europa' },
+        { label: '🇩🇰 HYROX Copenaghen — 25–28 Mar 2027', name: 'HYROX Copenaghen (Danimarca)', date: '2027-03-25', region: 'Europa' },
+        { label: '🇳🇱 HYROX Rotterdam — 1–4 Apr 2027', name: 'HYROX Rotterdam (Olanda)', date: '2027-04-01', region: 'Europa' },
+        { label: '🇵🇱 HYROX Varsavia — 7–11 Apr 2027', name: 'HYROX Varsavia (Polonia)', date: '2027-04-07', region: 'Europa' },
+        { label: '🇩🇪 HYROX Colonia — 8–11 Apr 2027', name: 'HYROX Colonia (Germania)', date: '2027-04-08', region: 'Europa' },
+        { label: '🇫🇷 HYROX Parigi Grand Palais — 8–12 Apr 2027', name: 'HYROX Parigi (Francia)', date: '2027-04-08', region: 'Europa' },
+        { label: '🇪🇸 HYROX Málaga — 15–18 Apr 2027', name: 'HYROX Málaga (Spagna)', date: '2027-04-15', region: 'Europa' },
+        { label: '🇫🇮 HYROX Helsinki — 16–18 Apr 2027', name: 'HYROX Helsinki (Finlandia)', date: '2027-04-16', region: 'Europa' },
+        { label: '🇬🇧 HYROX Londra Olympia — 24 Apr–2 Mag 2027', name: 'HYROX Londra (UK)', date: '2027-04-24', region: 'Europa' },
+        { label: '🇵🇱 HYROX Cracovia — 7–9 Mag 2027', name: 'HYROX Cracovia (Polonia)', date: '2027-05-07', region: 'Europa' },
+        { label: '🇫🇷 HYROX Lione — 12–16 Mag 2027', name: 'HYROX Lione (Francia)', date: '2027-05-12', region: 'Europa' },
+        { label: '🇬🇧 HYROX Cardiff — 20–29 Mag 2027', name: 'HYROX Cardiff (Galles)', date: '2027-05-20', region: 'Europa' },
+        { label: '🇱🇻 HYROX Riga — 28–30 Mag 2027', name: 'HYROX Riga (Lettonia)', date: '2027-05-28', region: 'Europa' },
+        // Mondiali
+        { label: '🏆 World Championships Hong Kong — 10–13 Giu 2027', name: 'HYROX World Championships (Hong Kong)', date: '2027-06-10', region: 'Mondiali' }
+      ],
       schedeAttive: [
-        { day: 1, tipo: 'All-A', titolo: 'Engine + Sled Push', desc: '4×1 km @ threshold (90" rec) + 4×25 m Sled Push 152 kg' },
-        { day: 2, tipo: 'All-B', titolo: 'Forza Gambe & Pull', desc: 'Back Squat 5×5 + Sled Pull 4×25 m 103 kg + Core' },
-        { day: 3, tipo: 'All-C', titolo: 'Compromised Running', desc: '3×(1 km Run + 30 Wall Balls + 20 m Burpee Broad Jump)' },
-        { day: 4, tipo: 'All-A', titolo: 'Erg Pace Control', desc: 'SkiErg 2000 m + Row 2000 m a ritmo gara -5 sec/500m' },
-        { day: 5, tipo: 'All-B', titolo: 'Grip & Carries', desc: 'Farmers Carry 5×100 m (2×24 kg) + Sandbag Lunges 4×25 m' },
-        { day: 6, tipo: 'All-C', titolo: 'Half HYROX Sim', desc: '4×1 km Run + prime 4 stazioni consecutive al ritmo target' },
-        { day: 7, tipo: 'All-A', titolo: 'Corsa Z2 Recupero', desc: '50 min corsa aerobica costante + mobilità anca/caviglia' },
-        { day: 8, tipo: 'All-B', titolo: 'Potenza & Wall Balls', desc: 'EMOM 16′: 15 Wall Balls / 12 Cal Ski / 10 Burpees / Rest' },
-        { day: 9, tipo: 'All-C', titolo: 'Brick Run & Lunges', desc: '5×(800 m Run + 20 m Sandbag Lunges 20 kg)' },
-        { day: 10, tipo: 'All-A', titolo: 'Threshold Intervals', desc: '6×1 km @ ritmo gara -10 sec/km (rec 60" jog)' },
-        { day: 11, tipo: 'All-B', titolo: 'Sled Combo', desc: 'Sled Push 50 m + Sled Pull 50 m × 3 round senza pause lunghe' },
-        { day: 12, tipo: 'All-C', titolo: 'Deload & Tecnica', desc: '30 min facile + tecnica transizioni Roxzone e respirazione' }
+        { day: 1, tipo: 'All-A', titolo: 'Compromised Running 8×1 km', desc: '1 km Run @ ritmo gara + 250 m SkiErg. Recupero 90" camminando.' },
+        { day: 2, tipo: 'All-B', titolo: 'Forza Gambe & Sled Push', desc: 'Back Squat 5×5 @ 75% + 6×25 m Sled Push peso gara.' },
+        { day: 3, tipo: 'All-C', titolo: 'HYROX Engine Circuit', desc: '4 round: 500 m Row + 20 Burpee Broad Jump + 25 Wall Balls.' },
+        { day: 4, tipo: 'All-A', titolo: 'Progressivo Soglia 6 km', desc: '2 km Z2 + 3 km Z3/Z4 ritmo mezza + 1 km defaticamento.' },
+        { day: 5, tipo: 'All-B', titolo: 'Sled Pull & Grip Endurance', desc: '6×25 m Sled Pull + 4×100 m Farmers Carry pesante.' },
+        { day: 6, tipo: 'All-C', titolo: 'Half HYROX Simulation', desc: '4×1 km Run alternati a SkiErg, Sled Push, Row e Wall Balls.' },
+        { day: 7, tipo: 'All-A', titolo: 'Intervalli Brevi VO2 Max', desc: '10×400 m forte (ritmo 5k) / recupero 60" jog leggero.' },
+        { day: 8, tipo: 'All-B', titolo: 'Core, Lunges & Stabilità', desc: '4×50 m Sandbag Lunges + Plank 3×60" + Dead Bug.' },
+        { day: 9, tipo: 'All-C', titolo: 'EMOM 24\' Erg & Wall Balls', desc: 'Min 1: 15/12 cal Ski • Min 2: 15 WB • Min 3: 15/12 cal Row.' },
+        { day: 10, tipo: 'All-A', titolo: 'Easy Run Rigenerante 7 km', desc: 'Corsa aerobica in Z2 costante per recupero attivo.' },
+        { day: 11, tipo: 'All-B', titolo: 'Richiamo Forza Esplosiva', desc: 'Deadlift 4×4 @ 80% + Box Jump 4×5 + Push-up esplosivi.' },
+        { day: 12, tipo: 'All-C', titolo: 'Mini-Simulazione Pre-Test', desc: '1 km Run + 1000 m Row + 100 m Lunges + 50 Wall Balls (for time).' }
       ],
       storicoSchede: [
         {
@@ -1228,9 +1258,31 @@
       if (!panel) return;
       panel.classList.toggle('hidden');
       const uid = window.getCurrentOwnerId();
-      const info = window.appState.raceInfoByUid[uid] || { name: 'HYROX Milano — Open Men', date: '' };
+      const info = window.appState.raceInfoByUid[uid] || { name: 'HYROX Verona (Italia)', date: '2027-01-28' };
+      window.popolaSelectGareHyrox();
       if (document.getElementById('raceNameInput')) document.getElementById('raceNameInput').value = info.name || '';
       if (document.getElementById('raceDateInput')) document.getElementById('raceDateInput').value = info.date || '';
+    };
+
+    window.popolaSelectGareHyrox = function () {
+      const sel = document.getElementById('racePresetSelect');
+      if (!sel) return;
+      const races = window.appState.upcomingHyroxRaces || [];
+      const it = races.filter(r => r.region === 'Italia');
+      const eu = races.filter(r => r.region === 'Europa');
+      const wo = races.filter(r => r.region === 'Mondiali');
+      sel.innerHTML =
+        '<option value="">— Seleziona dal calendario ufficiale 2027 —</option>' +
+        `<optgroup label="🇮🇹 Italia">${it.map(r => `<option value="${window.escapeHtml(r.date)}|${window.escapeHtml(r.name)}">${window.escapeHtml(r.label)}</option>`).join('')}</optgroup>` +
+        `<optgroup label="🇪🇺 Europa">${eu.map(r => `<option value="${window.escapeHtml(r.date)}|${window.escapeHtml(r.name)}">${window.escapeHtml(r.label)}</option>`).join('')}</optgroup>` +
+        `<optgroup label="🏆 Mondiali">${wo.map(r => `<option value="${window.escapeHtml(r.date)}|${window.escapeHtml(r.name)}">${window.escapeHtml(r.label)}</option>`).join('')}</optgroup>`;
+    };
+
+    window.applicaGaraPreset = function (val) {
+      if (!val) return;
+      const [date, name] = val.split('|');
+      if (document.getElementById('raceNameInput')) document.getElementById('raceNameInput').value = name || '';
+      if (document.getElementById('raceDateInput')) document.getElementById('raceDateInput').value = date || '';
     };
 
     window.renderProssimaGara = function () {
