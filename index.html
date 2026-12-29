@@ -2387,6 +2387,19 @@
     window.renderAvvisi();
     window.aggiornaHome();
     window.calcolaRitmoGara();
+
+    // Persistenza sessione: mantiene l'utente loggato anche dopo il refresh della pagina
+    if (window.firebase?.auth) {
+      firebase.auth().onAuthStateChanged(async (user) => {
+        if (user) {
+          const ruolo = await window.leggiRuoloDaFirestore(user);
+          document.getElementById('loginScreen')?.classList.add('hidden');
+          document.getElementById('appContainer')?.classList.remove('hidden');
+          window.applicaPermessiRuolo(ruolo);
+          window.caricaElencoStorico?.();
+        }
+      });
+    }
   </script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
