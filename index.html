@@ -980,7 +980,7 @@
       document.querySelectorAll('#allA input.ex-nome, #allB input.ex-nome, #allC input.ex-nome, #allA input.ex-tempo, #allB input.ex-tempo, #allC input.ex-tempo, #allA input.ex-reps, #allB input.ex-reps, #allC input.ex-reps').forEach(inp => {
         inp.disabled = ro;
       });
-      document.querySelectorAll('.btn-add-ex, .ex-del').forEach(btn => {
+      document.querySelectorAll('.btn-add-ex, .ex-del, .btn-foto-day').forEach(btn => {
         btn.style.display = ro ? 'none' : '';
       });
       for (let i = 1; i <= 12; i++) {
@@ -1251,7 +1251,7 @@
             <label>
               <span class="flex items-center gap-2">
                 <span>DAY ${i}</span>
-                <button type="button" onclick="document.getElementById('day${i}_file').click()" title="Allega screenshot Garmin" class="px-2 py-0.5 rounded-md bg-gold-500/15 border border-gold-500/40 text-gold-400 text-[10px] font-bold hover:bg-gold-500/25">📷 Foto</button>
+                <button type="button" onclick="document.getElementById('day${i}_file').click()" title="Allega screenshot Garmin" class="btn-foto-day px-2 py-0.5 rounded-md bg-gold-500/15 border border-gold-500/40 text-gold-400 text-[10px] font-bold hover:bg-gold-500/25">📷 Foto</button>
                 <input id="day${i}_file" type="file" accept="image/*" class="hidden" onchange="window.allegaFotoDay(${i}, this)">
               </span>
               <span id="day${i}_badge" class="text-[10px] text-slate-400 font-semibold">Da fare</span>
