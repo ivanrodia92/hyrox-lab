@@ -1317,6 +1317,97 @@
         window.appState.storicoSchede.map(a => `<option value="${a.id}" ${window.selectedArchiveId === a.id ? 'selected' : ''}>${window.escapeHtml(a.label)}</option>`).join('');
     };
 
+    window.toggleSchedeArchivedView = function () {
+      window._showArchivedSchede = !window._showArchivedSchede;
+      window.renderStoricoSchedeFolders();
+    };
+
+    window.toggleSchedaArchiveFolder = function (archiveId) {
+      if (!window._openSchedaArchiveFolders) window._openSchedaArchiveFolders = {};
+      window._openSchedaArchiveFolders[archiveId] = !window._openSchedaArchiveFolders[archiveId];
+      window.renderStoricoSchedeFolders();
+    };
+
+    window.apriSchedaDaCartella = function (archiveId) {
+      window.selectedArchiveId = archiveId;
+      window.coachEditMode = 'readonly';
+      window.popolaSelectStorico();
+      window.renderScheda();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.renderStoricoSchedeFolders = function () {
+      const wrap = document.getElementById('storicoSchedeFoldersWrap');
+      if (!wrap) return;
+      const list = window.appState.storicoSchede || [];
+      if (!list.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      const isOpen = Boolean(window._showArchivedSchede);
+      if (!window._openSchedaArchiveFolders) window._openSchedaArchiveFolders = {};
+
+      wrap.innerHTML = `
+        <div class="pt-3 mt-1 border-t border-slate-700/80 space-y-2">
+          <button type="button" onclick="window.toggleSchedeArchivedView()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#1e293b] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-between transition">
+            <span>📁 Storico schede archiviate (${list.length} ${list.length === 1 ? 'cartella' : 'cartelle'})</span>
+            <span class="text-gold-400 text-[11px]">${isOpen ? '▲ Nascondi' : '▼ Mostra'}</span>
+          </button>
+          ${isOpen ? `
+            <div class="space-y-2">
+              ${list.map(arch => {
+                const fOpen = Boolean(window._openSchedaArchiveFolders[arch.id]);
+                const dateLbl = arch.createdAt
+                  ? new Date(arch.createdAt).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                  : 'Archivio';
+                const days = Array.isArray(arch.days) ? arch.days : [];
+                const isActiveSelected = window.selectedArchiveId === arch.id;
+                return `
+                  <div class="rounded-2xl bg-[#1e293b] border ${isActiveSelected ? 'border-gold-500/60' : 'border-slate-700/80'} overflow-hidden">
+                    <button type="button" onclick="window.toggleSchedaArchiveFolder('${window.escapeHtml(arch.id)}')" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-800/70 transition">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-base" aria-hidden="true">${fOpen ? '📂' : '📁'}</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-white truncate">${window.escapeHtml(dateLbl)} — ${window.escapeHtml(arch.label || 'Scheda precedente')}</div>
+                          <div class="text-[10px] text-slate-400">${days.length} giorni salvati${isActiveSelected ? ' • <span class="text-gold-400 font-bold">In consultazione</span>' : ''}</div>
+                        </div>
+                      </div>
+                      <span class="text-[11px] font-bold text-gold-400 shrink-0">${fOpen ? '▲' : '▼'}</span>
+                    </button>
+                    ${fOpen ? `
+                      <div class="px-3.5 pb-3 pt-2 border-t border-slate-800 space-y-2">
+                        <div class="grid grid-cols-1 gap-1.5">
+                          ${days.map(d => `
+                            <div class="p-2.5 rounded-xl bg-[#0f172a] border border-slate-800 text-[11px]">
+                              <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-black text-white">DAY ${d.day}</span>
+                                <span class="text-[9px] font-bold text-gold-400">${window.escapeHtml(d.tipo)}</span>
+                                <strong class="text-slate-100 truncate">${window.escapeHtml(d.titolo)}</strong>
+                              </div>
+                              <div class="text-slate-400 mt-0.5 leading-snug">${window.escapeHtml(d.desc)}</div>
+                            </div>
+                          `).join('')}
+                        </div>
+                        ${isActiveSelected ? `
+                          <button type="button" onclick="window.apriSchedaDaCartella('active')" class="w-full py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-[11px] transition">
+                            ↩ Torna alla scheda attiva
+                          </button>
+                        ` : `
+                          <button type="button" onclick="window.apriSchedaDaCartella('${window.escapeHtml(arch.id)}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-gold-300 font-bold text-[11px] transition">
+                            👁 Apri questa scheda in alto
+                          </button>
+                        `}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
     window.cambiaAtletaVisualizzato = function () {
       window.viewedAthleteUid = document.getElementById('schedaAthleteSelect')?.value || 'ath_ivan';
       const tSel = document.getElementById('testAthleteSelect');
