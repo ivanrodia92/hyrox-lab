@@ -3,11 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>HYROX LAB — Anteprima Interattiva</title>
+  <title>HYROX LAB</title>
+
+  <!-- ===================================================================== -->
+  <!-- COLLEGAMENTI PWA (GIÀ PRONTI PER GITHUB PAGES & PWABUILDER)           -->
+  <!-- ===================================================================== -->
+  <link rel="manifest" href="/hyrox-lab/manifest.json">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HYROX LAB">
+  <link rel="apple-touch-icon" href="/hyrox-lab/icon-192.png">
+
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -29,7 +41,14 @@
       }
     };
   </script>
+
+  <!-- Firebase SDK (versione compat: Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
   <style>
+    /* Base tipografica e sfondo dark/gold HYROX LAB */
     html, body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #060a14;
@@ -45,7 +64,7 @@
       background-attachment: fixed;
     }
 
-    /* Scrollbar sottile e discreta */
+    /* Scrollbar sottile */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -58,10 +77,12 @@
       border-radius: 999px;
     }
 
+    /* Cifre allineate per cronometro, countdown e split */
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
+    /* Spazio sicuro per barra di navigazione su iOS/Android con notch */
     .safe-bottom {
       padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
@@ -77,65 +98,54 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-gold-500/30 selection:text-gold-300">
 
-  <!-- Toast Container (sostituisce alert()) -->
-  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 w-[92%] max-w-[440px] pointer-events-none"></div>
+  <!-- Contenitore Toast (sostituisce sempre alert()) -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[95] flex flex-col items-center gap-2 w-[92%] max-w-[440px] pointer-events-none"></div>
+
+  <!-- Schermata di attesa verifica sessione Firebase -->
+  <div id="authBootLoader" class="hidden fixed inset-0 z-[90] bg-[#060a14] flex flex-col items-center justify-center gap-3 p-4">
+    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/25 animate-pulse">
+      <svg class="w-7 h-7 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+    </div>
+    <p class="text-xs font-semibold text-slate-400">Verifica sessione HYROX LAB…</p>
+  </div>
 
   <!-- ===================================================================== -->
-  <!-- SCHERMATA DI ACCESSO                                                   -->
+  <!-- SCHERMATA DI ACCESSO (DEMO 1111/2222 + EMAIL + GOOGLE + FACEBOOK)     -->
   <!-- ===================================================================== -->
   <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-[420px] bg-[#111827]/95 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
       <!-- Brand Header -->
       <div class="text-center space-y-2">
         <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/25">
-          <!-- Icona inline SVG HYROX LAB -->
           <svg class="w-8 h-8 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
         </div>
         <h1 class="text-2xl font-black tracking-tight text-white">HYROX <span class="text-gold-400">LAB</span></h1>
-        <p class="text-xs text-slate-400">Anteprima interattiva completa • Coach &amp; Atleti</p>
+        <p class="text-xs text-slate-400">Allenamento personale, test e sfide • Coach &amp; Atleti</p>
       </div>
 
-      <!-- Accesso rapido Demo -->
-      <div class="space-y-2">
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Accesso rapido con codice demo</label>
-        <div class="flex gap-2">
-          <input id="loginPinInput" type="text" inputmode="numeric" maxlength="4" placeholder="1111 (Coach) o 2222 (Atleta)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
-          <button type="button" onclick="window.accediConCodice()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition shrink-0">
-            Entra
-          </button>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="window.accediDemoDiretto('Coach')" class="py-2.5 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-gold-300 font-bold text-xs transition flex items-center justify-center gap-1.5">
-            <span>🎓</span> Coach (1111)
-          </button>
-          <button type="button" onclick="window.accediDemoDiretto('Atleta')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition flex items-center justify-center gap-1.5">
-            <span>🏃</span> Atleta (2222)
-          </button>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-3 text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
-        <span class="h-px flex-1 bg-slate-800"></span>
-        <span>oppure account cloud</span>
-        <span class="h-px flex-1 bg-slate-800"></span>
-      </div>
-
-      <!-- Modulo Email/Password + Social (UI completa collegata a Firebase in index.html) -->
+      <!-- Accesso rapido con Account Cloud (Firebase Auth) -->
       <div class="space-y-2.5">
-        <input id="loginEmail" type="email" placeholder="Email (es. ivan@hyroxlab.it)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
-        <input id="loginPassword" type="password" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Accesso account cloud</label>
+        <input id="loginName" type="text" placeholder="Nome (solo per nuova registrazione)" class="hidden w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="Email (es. nome@email.it)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password (min. 6 caratteri)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+
         <div class="flex items-center justify-between gap-2 text-[11px]">
-          <button type="button" onclick="window.simulaResetPassword()" class="text-gold-400 hover:underline font-medium">Password dimenticata?</button>
-          <span class="text-slate-500">Sync Cloud: <code class="text-slate-400">index.html</code></span>
+          <button type="button" onclick="window.resetPasswordEmail()" class="text-gold-400 hover:underline font-medium">Password dimenticata?</button>
+          <button id="toggleAuthModeBtn" type="button" onclick="window.toggleModalitaAuth()" class="text-slate-300 hover:text-white font-semibold underline underline-offset-2">Registrati</button>
         </div>
-        <button type="button" onclick="window.simulaLoginSocial('Email')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition">
+
+        <button id="btnEmailAuth" type="button" onclick="window.inviaFormEmailAuth()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-xs transition shadow-md shadow-amber-500/20">
           Accedi con Email e Password
         </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="window.simulaLoginSocial('Google')" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs transition flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button type="button" onclick="window.loginConGoogle()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.3 0-.7-.1-1.4-.2-2.1H12z"/>
               <path fill="#34A853" d="M6.5 14.3l-.8.6-2.5 1.9C4.8 20 8.1 22 12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2l-.8.4z"/>
               <path fill="#4A90E2" d="M3.2 7.2C2.4 8.7 2 10.3 2 12s.4 3.3 1.2 4.8l3.3-2.5c-.2-.7-.3-1.5-.3-2.3s.1-1.6.3-2.3L3.2 7.2z"/>
@@ -143,11 +153,35 @@
             </svg>
             Google
           </button>
-          <button type="button" onclick="window.simulaLoginSocial('Facebook')" class="py-2.5 px-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <button type="button" onclick="window.loginConFacebook()" class="py-2.5 px-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>
             </svg>
             Facebook
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
+        <span class="h-px flex-1 bg-slate-800"></span>
+        <span>oppure codice locale</span>
+        <span class="h-px flex-1 bg-slate-800"></span>
+      </div>
+
+      <!-- Accesso Demo / Offline locale (codici 1111 / 2222) -->
+      <div class="space-y-2">
+        <div class="flex gap-2">
+          <input id="loginPinInput" type="text" inputmode="numeric" maxlength="4" placeholder="1111 (Coach) o 2222 (Atleta)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-500">
+          <button type="button" onclick="window.accediConCodice()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs transition shrink-0">
+            Entra
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="window.accediDemoDiretto('Coach')" class="py-2 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-gold-300 font-bold text-xs transition flex items-center justify-center gap-1.5">
+            <span aria-hidden="true">🎓</span> Coach (1111)
+          </button>
+          <button type="button" onclick="window.accediDemoDiretto('Atleta')" class="py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition flex items-center justify-center gap-1.5">
+            <span aria-hidden="true">🏃</span> Atleta (2222)
           </button>
         </div>
       </div>
@@ -171,14 +205,15 @@
           <div class="flex items-center gap-1.5">
             <span class="font-black text-sm tracking-tight text-white truncate">HYROX <span class="text-gold-400">LAB</span></span>
             <span id="headerRoleBadge" class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-gold-500/15 text-gold-400 border border-gold-500/30 shrink-0">Coach</span>
+            <span id="syncStatusDot" title="Stato connessione" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
           </div>
-          <div id="headerUserName" class="text-[11px] text-slate-400 truncate">Coach Alex</div>
+          <div id="headerUserName" class="text-[11px] text-slate-400 truncate">Utente</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Switch rapido ruolo per testare Coach vs Atleta -->
-        <button type="button" onclick="window.toggleRuoloRapido()" title="Cambia rapidamente Coach / Atleta" class="p-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1">
+        <!-- Switch rapido ruolo (visibile solo in modalità codice locale 1111/2222) -->
+        <button id="btnQuickRoleSwitch" type="button" onclick="window.toggleRuoloRapido()" title="Cambia rapidamente Coach / Atleta (modalità locale)" class="hidden p-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1">
           <span aria-hidden="true">⇄</span>
           <span class="hidden sm:inline text-[10px]">Ruolo</span>
         </button>
@@ -196,7 +231,7 @@
       </div>
     </header>
 
-    <!-- Area Contenuto Tab -->
+    <!-- Area Contenuto Principale -->
     <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
 
       <!-- ================= TAB 1: HOME ================= -->
@@ -209,8 +244,8 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Prossima Gara</span>
-              <h2 id="raceTitleDisplay" class="text-base font-extrabold text-white mt-0.5">HYROX Milano — Open Men</h2>
-              <p id="raceDateDisplay" class="text-[11px] text-slate-400">Imposta data e categoria</p>
+              <h2 id="raceTitleDisplay" class="text-base font-extrabold text-white mt-0.5">Imposta la tua prossima gara</h2>
+              <p id="raceDateDisplay" class="text-[11px] text-slate-400">Nessuna data impostata</p>
             </div>
             <div class="text-right shrink-0">
               <div id="raceDaysLeft" class="text-3xl font-black text-gold-400 tabular-nums leading-none">--</div>
@@ -223,7 +258,7 @@
           </button>
 
           <div id="raceEditorPanel" class="hidden pt-2 border-t border-slate-700/70 space-y-2">
-            <input id="raceNameInput" type="text" placeholder="Es. HYROX Torino — Open" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+            <input id="raceNameInput" type="text" placeholder="Es. HYROX Milano — Open Men" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
             <input id="raceDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
             <button type="button" onclick="window.salvaProssimaGara()" class="w-full py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition">
               Salva gara
@@ -358,9 +393,9 @@
         <div id="giorniList" class="space-y-3"></div>
       </section>
 
-      <!-- ================= TAB 3: TEST (IN CIMA!) + CALCOLATORE + PESI ================= -->
+      <!-- ================= TAB 3: TEST (SEMPRE IN CIMA) + RITMO + PESI ================= -->
       <section id="tab-test" class="app-tab hidden space-y-4">
-        <!-- 1. TEST ASSEGNATI DAL COACH — SEMPRE IN CIMA ALLA PAGINA -->
+        <!-- 1. TEST ASSEGNATI DAL COACH -->
         <div class="rounded-2xl bg-[#1e293b] border border-gold-500/40 p-4 space-y-3 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -388,7 +423,7 @@
           <div id="testsAssignedList" class="space-y-2.5"></div>
         </div>
 
-        <!-- 2. CALCOLATORE RITMO GARA -->
+        <!-- 2. CALCOLATORE RITMO GARA HYROX -->
         <div class="rounded-2xl bg-[#1e293b] border border-slate-700/80 p-4 space-y-3">
           <h2 class="text-base font-bold text-white">⚡ Calcolatore Ritmo Gara HYROX</h2>
           <p class="text-[11px] text-slate-400">Inserisci il tempo obiettivo (es. <code class="text-slate-200">1:15:00</code>) per ottenere il passo sugli 8×1 km e sulle 8 stazioni.</p>
@@ -431,7 +466,6 @@
             </button>
           </div>
 
-          <!-- Selezione Modalità -->
           <div class="grid grid-cols-4 gap-1.5">
             <button type="button" onclick="window.setTimerMode('stopwatch')" data-tmode="stopwatch" class="tmode-btn py-2 rounded-xl text-[10px] font-bold bg-gold-500 text-slate-950">Stopwatch</button>
             <button type="button" onclick="window.setTimerMode('fortime')" data-tmode="fortime" class="tmode-btn py-2 rounded-xl text-[10px] font-bold bg-[#0f172a] border border-slate-700 text-slate-300">For Time</button>
@@ -439,7 +473,6 @@
             <button type="button" onclick="window.setTimerMode('emom')" data-tmode="emom" class="tmode-btn py-2 rounded-xl text-[10px] font-bold bg-[#0f172a] border border-slate-700 text-slate-300">EMOM</button>
           </div>
 
-          <!-- Configurazione parametri Timer -->
           <div id="timerConfigRow" class="hidden grid grid-cols-2 gap-2 text-left">
             <div>
               <label id="timerParam1Label" for="timerParam1" class="block text-[10px] text-slate-400 font-semibold mb-1">Durata (minuti)</label>
@@ -451,14 +484,12 @@
             </div>
           </div>
 
-          <!-- Display Principale -->
           <div class="rounded-2xl bg-[#0f172a] border border-slate-700/80 py-8 px-4 space-y-2">
             <div id="timerPhaseBadge" class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-800 text-slate-300">PRONTO</div>
             <div id="timerDisplay" class="text-6xl font-black tracking-tight text-white tabular-nums leading-none">00:00</div>
             <div id="timerSubInfo" class="text-xs font-semibold text-gold-400">Modalità Stopwatch</div>
           </div>
 
-          <!-- Pulsanti Controllo -->
           <div class="grid grid-cols-2 gap-2">
             <button id="btnTimerToggle" type="button" onclick="window.toggleTimerRun()" class="py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition shadow-lg shadow-emerald-500/20">
               ▶ Start
@@ -491,7 +522,6 @@
           </div>
           <p id="sfidePolicyDesc" class="text-[11px] text-slate-400 leading-snug"></p>
 
-          <!-- Form Creazione Evento / Sfida -->
           <div class="space-y-2 pb-3 border-b border-slate-700">
             <select id="sfidaTipo" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
               <option value="evento">📅 Evento / Classe su prenotazione</option>
@@ -508,14 +538,12 @@
             <button type="button" onclick="window.creaSfida()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition">+ Crea / Pubblica evento</button>
           </div>
 
-          <!-- Lista Eventi & Sfide -->
           <div id="sfideList" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- ================= TAB 6: EXTRA (SIMULAZIONI, ALLENAMENTI, SCARPE, AVVISI) ================= -->
+      <!-- ================= TAB 6: EXTRA (SIMULAZIONI, EXTRA/PR, SCARPE, AVVISI) ================= -->
       <section id="tab-extra" class="app-tab hidden space-y-4">
-        <!-- Sub-tabs Extra -->
         <div class="grid grid-cols-4 gap-1.5 bg-[#111827] p-1 rounded-2xl border border-slate-800">
           <button type="button" onclick="window.apriExtraSubTab('simulazioni')" data-esub="simulazioni" class="esub-btn py-2 rounded-xl text-[10px] font-bold bg-gold-500 text-slate-950">Simulazioni</button>
           <button type="button" onclick="window.apriExtraSubTab('allenamenti')" data-esub="allenamenti" class="esub-btn py-2 rounded-xl text-[10px] font-bold text-slate-400 hover:text-white">Extra / PR</button>
@@ -632,11 +660,15 @@
       <div class="space-y-2.5 text-xs">
         <div class="flex justify-between p-2.5 rounded-xl bg-[#0f172a] border border-slate-700">
           <span class="text-slate-400">Account</span>
-          <strong id="settingsAccount" class="text-white">-</strong>
+          <strong id="settingsAccount" class="text-white truncate max-w-[220px]">-</strong>
         </div>
         <div class="flex justify-between p-2.5 rounded-xl bg-[#0f172a] border border-slate-700">
           <span class="text-slate-400">Ruolo</span>
           <strong id="settingsRole" class="text-gold-400">-</strong>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-[#0f172a] border border-slate-700">
+          <span class="text-slate-400">Sincronizzazione</span>
+          <strong id="settingsSyncMode" class="text-emerald-400">-</strong>
         </div>
         <div>
           <label for="settingsDisplayName" class="block text-[10px] text-slate-400 font-semibold mb-1">Nome visualizzato</label>
@@ -698,7 +730,7 @@
       </div>
 
       <button type="button" onclick="window.eseguiLogout()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs transition">
-        Esci dall'anteprima
+        Esci dall'account
       </button>
     </div>
   </div>
@@ -733,7 +765,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LIGHTBOX SCREENSHOT GARMIN (CON FRECCE E SWIPE TOUCH)                  -->
+  <!-- LIGHTBOX SCREENSHOT GARMIN (CON FRECCE, TASTIERA E SWIPE TOUCH)        -->
   <!-- ===================================================================== -->
   <div id="lightboxModal" class="hidden fixed inset-0 z-[80] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-[460px] flex items-center justify-between mb-3">
@@ -749,12 +781,58 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LOGICA APPLICAZIONE (IN-MEMORY, ZERO localStorage, ZERO alert())       -->
+  <!-- LOGICA APPLICAZIONE: FIREBASE CLOUD + FALLBACK LOCALE SICURO           -->
   <!-- ===================================================================== -->
   <script>
-    // -----------------------------------------------------------------------
-    // Utility di sicurezza e formattazione
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 1. INCOLLA QUI IL TUO firebaseConfig (DA FIREBASE CONSOLE)
+    //    Impostazioni progetto -> Le tue app -> App Web -> firebaseConfig
+    // =======================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "hyrox-lab.firebaseapp.com",
+      projectId: "hyrox-lab",
+      storageBucket: "hyrox-lab.firebasestorage.app",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    // Verifica se le chiavi Firebase reali sono state incollate
+    window.isFirebaseConfigured = function () {
+      return Boolean(
+        FIREBASE_CONFIG &&
+        typeof FIREBASE_CONFIG.apiKey === 'string' &&
+        FIREBASE_CONFIG.apiKey.trim().length > 10 &&
+        typeof FIREBASE_CONFIG.appId === 'string' &&
+        FIREBASE_CONFIG.appId.trim().length > 5 &&
+        typeof window.firebase !== 'undefined'
+      );
+    };
+
+    window.firebaseReady = false;
+    window.db = null;
+    window.auth = null;
+    window.firebaseUser = null;
+    window._unsubList = [];
+    window._isRegisterMode = false;
+
+    try {
+      if (window.isFirebaseConfigured()) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        window.auth = firebase.auth();
+        window.db = firebase.firestore();
+        window.firebaseReady = true;
+      }
+    } catch (err) {
+      console.warn('[HYROX LAB] Inizializzazione Firebase non riuscita:', err);
+      window.firebaseReady = false;
+    }
+
+    // =======================================================================
+    // 2. UTILITY DI SICUREZZA, FORMATTAZIONE, TOAST, CONFERMA E AUDIO
+    // =======================================================================
     window.escapeHtml = function (str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -783,13 +861,11 @@
     };
 
     window.formatOraHHMM = function (ms) {
-      const d = new Date(ms);
-      return d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+      return new Date(ms).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
     };
 
     window.formatDataOraIt = function (ms) {
-      const d = new Date(ms);
-      return d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return new Date(ms).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     };
 
     window.formatDurataMinuti = function (mins) {
@@ -820,7 +896,7 @@
       return `${pad(m)}:${pad(r)}`;
     };
 
-    // Copia negli appunti compatibile con iframe sandboxed
+    // Copia sicura compatibile anche con iframe sandboxed e WebView APK
     window.copiaTestoSicuro = function (text, successMsg = 'Copiato negli appunti!') {
       try {
         const ta = document.createElement('textarea');
@@ -834,17 +910,13 @@
         ta.setSelectionRange(0, text.length);
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        if (ok) {
-          window.showToast(successMsg);
-        } else {
-          window.showToast('Copia non disponibile in questo browser.');
-        }
+        window.showToast(ok ? successMsg : 'Copia non disponibile in questo browser.');
       } catch (err) {
         window.showToast('Impossibile copiare automaticamente.');
       }
     };
 
-    // Toast in-app (mai alert())
+    // Toast in-app (nessun alert())
     window.showToast = function (msg) {
       const wrap = document.getElementById('toastContainer');
       if (!wrap) return;
@@ -856,10 +928,10 @@
         el.style.transition = 'opacity 0.25s ease';
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 260);
-      }, 3200);
+      }, 3400);
     };
 
-    // Modale conferma personalizzato (mai confirm())
+    // Modale conferma personalizzato (nessun confirm())
     window._confirmCallback = null;
     window.apriConferma = function (msg, onOk) {
       document.getElementById('confirmText').textContent = msg;
@@ -880,7 +952,7 @@
       document.getElementById(id)?.classList.add('hidden');
     };
 
-    // Audio sintetizzato con Web Audio API (nessun URL audio esterno)
+    // Audio sintetizzato con Web Audio API (nessun file audio esterno)
     window.audioCtx = null;
     window.timerSoundEnabled = true;
     window.playTimerBeep = function (freq = 880, durationMs = 150) {
@@ -901,252 +973,570 @@
         osc.start();
         osc.stop(window.audioCtx.currentTime + durationMs / 1000);
       } catch (err) {
-        // Silenzioso se audio non permesso dal browser
+        // Silenzioso se audio non autorizzato
       }
     };
 
-    // -----------------------------------------------------------------------
-    // Stato Applicazione in memoria (precompilato con dati realistici)
-    // -----------------------------------------------------------------------
-    const nowInit = Date.now();
-    const soonEventMs = nowInit + 75 * 60 * 1000; // tra 1h 15m -> mostra subito il banner & blocco -1h30m!
-    const futureEventMs = nowInit + 3 * 24 * 60 * 60 * 1000; // tra 3 giorni -> libero per provare prenotazione/disdetta!
-    const raceDefaultMs = nowInit + 48 * 24 * 60 * 60 * 1000;
+    // Compressione foto client-side in JPEG leggero per restare sotto 1 MB su Firestore
+    window.comprimiImmagineGarmin = function (file, maxW = 760, quality = 0.62) {
+      return new Promise((resolve, reject) => {
+        try {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Lettura file fallita'));
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Immagine non valida'));
+            img.onload = () => {
+              const ratio = img.width > maxW ? (maxW / img.width) : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(img.width * ratio));
+              canvas.height = Math.max(1, Math.round(img.height * ratio));
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    };
 
-    window.ruoloUtenteCorrente = 'Coach';
-    window.coachEditMode = 'readonly'; // 'readonly' | 'edit_active' | 'new_draft'
+    // Storage locale sicuro (usato solo per modalità offline/demo 1111/2222 e cache promemoria)
+    window.LOCAL_STATE_KEY = 'hyrox_lab_local_state_v2';
+    window.EVENT_REMINDER_SENT_KEY = 'hyrox_event_reminders_sent_v1';
+    window.EVENT_REMINDER_LIST_KEY = 'hyrox_event_reminders_list_v1';
+
+    window.safeLocalGet = function (key, fallback = null) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    };
+    window.safeLocalSet = function (key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        // Ignora quota o blocchi storage
+      }
+    };
+
+    // =======================================================================
+    // 3. STATO APPLICAZIONE E DATI PREDEFINITI
+    // =======================================================================
+    const DEFAULT_SCHEDA_DAYS = [
+      { day: 1, tipo: 'All-A', titolo: 'Engine + Sled Push', desc: '4×1 km @ threshold (90" rec) + 4×25 m Sled Push 152 kg' },
+      { day: 2, tipo: 'All-B', titolo: 'Forza Gambe & Pull', desc: 'Back Squat 5×5 + Sled Pull 4×25 m 103 kg + Core' },
+      { day: 3, tipo: 'All-C', titolo: 'Compromised Running', desc: '3×(1 km Run + 30 Wall Balls + 20 m Burpee Broad Jump)' },
+      { day: 4, tipo: 'All-A', titolo: 'Erg Pace Control', desc: 'SkiErg 2000 m + Row 2000 m a ritmo gara -5 sec/500m' },
+      { day: 5, tipo: 'All-B', titolo: 'Grip & Carries', desc: 'Farmers Carry 5×100 m (2×24 kg) + Sandbag Lunges 4×25 m' },
+      { day: 6, tipo: 'All-C', titolo: 'Half HYROX Sim', desc: '4×1 km Run + prime 4 stazioni consecutive al ritmo target' },
+      { day: 7, tipo: 'All-A', titolo: 'Corsa Z2 Recupero', desc: '50 min corsa aerobica costante + mobilità anca/caviglia' },
+      { day: 8, tipo: 'All-B', titolo: 'Potenza & Wall Balls', desc: 'EMOM 16′: 15 Wall Balls / 12 Cal Ski / 10 Burpees / Rest' },
+      { day: 9, tipo: 'All-C', titolo: 'Brick Run & Lunges', desc: '5×(800 m Run + 20 m Sandbag Lunges 20 kg)' },
+      { day: 10, tipo: 'All-A', titolo: 'Threshold Intervals', desc: '6×1 km @ ritmo gara -10 sec/km (rec 60" jog)' },
+      { day: 11, tipo: 'All-B', titolo: 'Sled Combo', desc: 'Sled Push 50 m + Sled Pull 50 m × 3 round senza pause lunghe' },
+      { day: 12, tipo: 'All-C', titolo: 'Deload & Tecnica', desc: '30 min facile + tecnica transizioni Roxzone e respirazione' }
+    ];
+
+    window.creaStatoDemoIniziale = function () {
+      const nowInit = Date.now();
+      return {
+        users: [
+          { uid: 'coach_demo', name: 'Coach Alex', email: 'coach@hyroxlab.it', role: 'Coach' },
+          { uid: 'ath_ivan', name: 'Ivan', email: 'ivan@hyroxlab.it', role: 'Atleta' },
+          { uid: 'ath_marco', name: 'Marco', email: 'marco@hyroxlab.it', role: 'Atleta' },
+          { uid: 'ath_giulia', name: 'Giulia', email: 'giulia@hyroxlab.it', role: 'Atleta' }
+        ],
+        raceInfoByUid: {
+          coach_demo: { name: 'HYROX Milano — Pro Men', date: window.toInputDate(nowInit + 48 * 86400000) },
+          ath_ivan: { name: 'HYROX Milano — Open Men', date: window.toInputDate(nowInit + 48 * 86400000) }
+        },
+        eventSettings: { bookingLockMode: 'lock_before', bookingLockMinutes: 90, reminderLeadMinutes: 90 },
+        schedeAttive: JSON.parse(JSON.stringify(DEFAULT_SCHEDA_DAYS)),
+        storicoSchede: [],
+        logAtleti: {
+          ath_ivan: {
+            1: { done: true, result: '38:42', photos: [] },
+            2: { done: true, result: '5×5 @ 100kg', photos: [] }
+          }
+        },
+        privateNotesByUid: {
+          ath_ivan: { 1: 'Nota privata visibile solo a Ivan.' }
+        },
+        tests: [
+          { docId: 't_1', athleteUid: 'ath_ivan', athleteName: 'Ivan', title: 'SkiErg 1000m (for time)', result: '', completed: false, createdAt: nowInit - 2 * 86400000 },
+          { docId: 't_2', athleteUid: 'ath_ivan', athleteName: 'Ivan', title: '5 km Run Test (flat)', result: '20:48', completed: true, createdAt: nowInit - 5 * 86400000 },
+          { docId: 't_3', athleteUid: 'ath_giulia', athleteName: 'Giulia', title: 'RowErg 2000m', result: '', completed: false, createdAt: nowInit - 86400000 }
+        ],
+        notifications: [
+          { docId: 'n_1', ownerId: 'coach_demo', type: 'test', athleteUid: 'ath_ivan', testo: '✅ Ivan ha completato "5 km Run Test (flat)" — Risultato: 20:48', letta: false, createdAt: nowInit - 3600000 }
+        ],
+        sfide: [
+          {
+            docId: 'sf_soon',
+            tipo: 'evento',
+            titolo: 'Sabato Box — Partner WOD Imminente',
+            dettagli: 'Sala B • Porta fascia cardio e scarpe da grip',
+            dataOra: window.toInputDatetimeLocal(nowInit + 75 * 60 * 1000),
+            partecipanti: ['Ivan', 'Giulia'],
+            partecipantiUid: ['ath_ivan', 'ath_giulia'],
+            coppie: [],
+            risultati: [],
+            ownerId: 'coach_demo',
+            autore: 'Coach Alex',
+            createdAt: nowInit - 86400000
+          }
+        ],
+        simulazioni: [
+          { docId: 'sim_1', ownerId: 'ath_ivan', ownerName: 'Ivan', date: '2026-10-05', time: '1:24:10', note: 'Partito troppo forte' },
+          { docId: 'sim_2', ownerId: 'ath_ivan', ownerName: 'Ivan', date: '2026-11-08', time: '1:19:45', note: 'Buon ritmo sui Wall Balls' },
+          { docId: 'sim_3', ownerId: 'ath_ivan', ownerName: 'Ivan', date: '2026-12-12', time: '1:16:20', note: 'Transizioni pulite!' }
+        ],
+        allenamenti: [
+          { docId: 'all_1', ownerId: 'ath_ivan', ownerName: 'Ivan', title: '10 km Progression Run', tipo: 'Run', date: '2026-12-26', note: 'Ultimo km a 4:05' }
+        ],
+        scarpe: [
+          { docId: 'sh_1', ownerId: 'ath_ivan', model: 'Puma Deviate Nitro 3', km: 280, maxKm: 600 },
+          { docId: 'sh_2', ownerId: 'coach_demo', model: 'Hoka Mach X2', km: 195, maxKm: 600 }
+        ],
+        avvisi: [
+          { docId: 'av_1', ownerId: 'coach_demo', autore: 'Coach Alex', ruolo: 'Coach', testo: 'Benvenuti su HYROX LAB! Aggiornate sempre tempi e screenshot Garmin dopo ogni DAY.', createdAt: nowInit - 3600000 }
+        ]
+      };
+    };
+
+    window.ruoloUtenteCorrente = 'Atleta';
+    window.coachEditMode = 'readonly';
     window.schedaFilter = 'ALL';
     window.selectedArchiveId = 'active';
-    window.viewedAthleteUid = 'ath_ivan';
+    window.viewedAthleteUid = '';
     window.draftTestItems = [];
+    window.draftDaysBuffer = null;
     window.pesiDivision = 'Open';
     window.pesiCategory = 'Uomo';
     window.EVENT_REMINDER_LEAD_MS = 90 * 60 * 1000;
     window._reminderIntervalId = null;
-    window._sentRemindersMap = {};
     window._lastLockSignature = undefined;
+    window._logDebounceMap = {};
+    window._noteDebounceMap = {};
 
     window.appState = {
       currentUser: null,
-      users: [
-        { uid: 'coach_alex', name: 'Coach Alex', email: 'coach@hyroxlab.it', role: 'Coach' },
-        { uid: 'ath_ivan', name: 'Ivan', email: 'ivan@hyroxlab.it', role: 'Atleta' },
-        { uid: 'ath_marco', name: 'Marco', email: 'marco@hyroxlab.it', role: 'Atleta' },
-        { uid: 'ath_giulia', name: 'Giulia', email: 'giulia@hyroxlab.it', role: 'Atleta' }
-      ],
-      raceInfoByUid: {
-        coach_alex: { name: 'HYROX Milano — Pro Men', date: window.toInputDate(raceDefaultMs) },
-        ath_ivan: { name: 'HYROX Milano — Open Men', date: window.toInputDate(raceDefaultMs) },
-        ath_marco: { name: 'HYROX Torino — Doubles Men', date: window.toInputDate(raceDefaultMs + 28 * 86400000) },
-        ath_giulia: { name: 'HYROX Roma — Open Women', date: window.toInputDate(raceDefaultMs + 60 * 86400000) }
-      },
-      eventSettings: {
-        bookingLockMode: 'lock_before',
-        bookingLockMinutes: 90,
-        reminderLeadMinutes: 90
-      },
-      schedeAttive: [
-        { day: 1, tipo: 'All-A', titolo: 'Engine + Sled Push', desc: '4×1 km @ threshold (90" rec) + 4×25 m Sled Push 152 kg' },
-        { day: 2, tipo: 'All-B', titolo: 'Forza Gambe & Pull', desc: 'Back Squat 5×5 + Sled Pull 4×25 m 103 kg + Core' },
-        { day: 3, tipo: 'All-C', titolo: 'Compromised Running', desc: '3×(1 km Run + 30 Wall Balls + 20 m Burpee Broad Jump)' },
-        { day: 4, tipo: 'All-A', titolo: 'Erg Pace Control', desc: 'SkiErg 2000 m + Row 2000 m a ritmo gara -5 sec/500m' },
-        { day: 5, tipo: 'All-B', titolo: 'Grip & Carries', desc: 'Farmers Carry 5×100 m (2×24 kg) + Sandbag Lunges 4×25 m' },
-        { day: 6, tipo: 'All-C', titolo: 'Half HYROX Sim', desc: '4×1 km Run + prime 4 stazioni consecutive al ritmo target' },
-        { day: 7, tipo: 'All-A', titolo: 'Corsa Z2 Recupero', desc: '50 min corsa aerobica costante + mobilità anca/caviglia' },
-        { day: 8, tipo: 'All-B', titolo: 'Potenza & Wall Balls', desc: 'EMOM 16′: 15 Wall Balls / 12 Cal Ski / 10 Burpees / Rest' },
-        { day: 9, tipo: 'All-C', titolo: 'Brick Run & Lunges', desc: '5×(800 m Run + 20 m Sandbag Lunges 20 kg)' },
-        { day: 10, tipo: 'All-A', titolo: 'Threshold Intervals', desc: '6×1 km @ ritmo gara -10 sec/km (rec 60" jog)' },
-        { day: 11, tipo: 'All-B', titolo: 'Sled Combo', desc: 'Sled Push 50 m + Sled Pull 50 m × 3 round senza pause lunghe' },
-        { day: 12, tipo: 'All-C', titolo: 'Deload & Tecnica', desc: '30 min facile + tecnica transizioni Roxzone e respirazione' }
-      ],
-      storicoSchede: [
-        {
-          id: 'arch_nov',
-          label: 'ARCHIVIO (15/11/2026) — Ciclo Base',
-          days: [
-            { day: 1, tipo: 'All-A', titolo: 'Base Aerobica 8×400m', desc: 'Intervalli brevi per costruire velocità di crociera.' },
-            { day: 2, tipo: 'All-B', titolo: 'Tecnica Sled & Erg', desc: 'Focus posizione spinta e tirata su 4×12.5m.' },
-            { day: 3, tipo: 'All-C', titolo: 'Circuit HYROX Light', desc: '3 round: 500m Row + 20 Lunges + 20 Wall Balls.' }
-          ]
-        }
-      ],
-      // Log per atleta: note strettamente private (nascoste al Coach!)
-      logAtleti: {
-        ath_ivan: {
-          1: {
-            done: true,
-            result: '38:42',
-            note: 'Gambe un po’ pesanti sul 3° km, dormito 6h.',
-            photos: [
-              'https://placehold.co/480x800/0f172a/fbbf24?text=GARMIN+DAY+1%0A38%3A42+%E2%80%A2+4%3A18%2Fkm%0AFC+Media+168+bpm',
-              'https://placehold.co/480x800/111827/34d399?text=GARMIN+SPLITS%0AKM1+4%3A12+%7C+KM2+4%3A16%0AKM3+4%3A22+%7C+KM4+4%3A20'
-            ]
-          },
-          2: { done: true, result: '5×5 @ 100kg', note: 'Ottima presa sulla corda.', photos: [] },
-          3: { done: true, result: '24:15', note: '', photos: [] },
-          4: { done: false, result: '', note: '', photos: [] }
-        },
-        ath_marco: {
-          1: { done: true, result: '40:10', note: 'Nota segreta di Marco', photos: [] }
-        },
-        ath_giulia: {
-          1: { done: true, result: '39:55', note: 'Ottime sensazioni', photos: [] }
-        }
-      },
-      tests: [
-        {
-          docId: 't_1',
-          athleteUid: 'ath_ivan',
-          athleteName: 'Ivan',
-          title: 'SkiErg 1000m (for time)',
-          result: '',
-          completed: false,
-          assignedBy: 'Coach Alex',
-          createdAt: nowInit - 2 * 86400000
-        },
-        {
-          docId: 't_2',
-          athleteUid: 'ath_ivan',
-          athleteName: 'Ivan',
-          title: '5 km Run Test (flat)',
-          result: '20:48',
-          completed: true,
-          assignedBy: 'Coach Alex',
-          createdAt: nowInit - 5 * 86400000
-        },
-        {
-          docId: 't_3',
-          athleteUid: 'ath_giulia',
-          athleteName: 'Giulia',
-          title: 'RowErg 2000m',
-          result: '',
-          completed: false,
-          assignedBy: 'Coach Alex',
-          createdAt: nowInit - 86400000
-        }
-      ],
-      notifications: [
-        {
-          id: 'n_test_1',
-          ownerId: 'coach_alex',
-          type: 'test',
-          athleteUid: 'ath_ivan',
-          testo: '✅ Ivan ha completato il test "5 km Run Test (flat)" — Risultato: 20:48',
-          letta: false,
-          createdAt: nowInit - 3600000
-        }
-      ],
-      eventReminders: [],
-      sfide: [
-        {
-          docId: 'sf_soon',
-          tipo: 'evento',
-          titolo: 'Sabato Box — Partner WOD Imminente',
-          dettagli: 'Sala B • Porta fascia cardio e scarpe da grip',
-          dataOra: window.toInputDatetimeLocal(soonEventMs),
-          partecipanti: ['Ivan', 'Giulia'],
-          partecipantiUid: ['ath_ivan', 'ath_giulia'],
-          coppie: [],
-          risultati: [],
-          ownerId: 'coach_alex',
-          autore: 'Coach Alex',
-          createdAt: nowInit - 86400000
-        },
-        {
-          docId: 'sf_future',
-          tipo: 'auto_2h',
-          titolo: 'Simulazione Classe + Sorteggio Coppie',
-          dettagli: 'Area Sled • Disdetta libera entro il limite impostato dal Coach',
-          dataOra: window.toInputDatetimeLocal(futureEventMs),
-          partecipanti: ['Ivan', 'Marco', 'Giulia'],
-          partecipantiUid: ['ath_ivan', 'ath_marco', 'ath_giulia'],
-          coppie: [],
-          risultati: [{ nome: 'Coach Alex', score: '1:14:20' }],
-          ownerId: 'coach_alex',
-          autore: 'Coach Alex',
-          createdAt: nowInit - 43200000
-        }
-      ],
-      simulazioni: [
-        { docId: 'sim_1', ownerId: 'ath_ivan', ownerName: 'Ivan', date: '2026-10-05', time: '1:24:10', note: 'Nota privata: partito troppo forte' },
-        { docId: 'sim_2', ownerId: 'ath_ivan', ownerName: 'Ivan', date: '2026-11-08', time: '1:19:45', note: 'Buon controllo sui Wall Balls' },
-        { docId: 'sim_3', ownerId: 'ath_ivan', ownerName: 'Ivan', date: '2026-12-12', time: '1:16:20', note: 'Transizioni pulite!' },
-        { docId: 'sim_4', ownerId: 'coach_alex', ownerName: 'Coach Alex', date: '2026-12-01', time: '1:11:50', note: 'Test pre-gara' }
-      ],
-      allenamenti: [
-        { docId: 'all_1', ownerId: 'ath_ivan', ownerName: 'Ivan', title: '10 km Progression Run', tipo: 'Run', date: '2026-12-26', note: 'Chiuso ultimo km a 4:05' },
-        { docId: 'all_2', ownerId: 'ath_ivan', ownerName: 'Ivan', title: 'Deadlift 1RM', tipo: 'PR', date: '2026-12-20', note: 'Nuovo personale: 165 kg' }
-      ],
-      scarpe: [
-        { docId: 'sh_1', ownerId: 'ath_ivan', model: 'Puma Deviate Nitro 3', km: 280, maxKm: 600 },
-        { docId: 'sh_2', ownerId: 'ath_ivan', model: 'Saucony Endorphin Pro 4', km: 510, maxKm: 600 },
-        { docId: 'sh_3', ownerId: 'coach_alex', model: 'Hoka Mach X2', km: 195, maxKm: 600 }
-      ],
-      avvisi: [
-        { docId: 'av_1', autore: 'Coach Alex', ruolo: 'Coach', testo: 'Ricordate: le regole di blocco prenotazioni si gestiscono ora nelle Impostazioni Coach.', createdAt: nowInit - 5400000 },
-        { docId: 'av_2', autore: 'Coach Alex', ruolo: 'Coach', testo: 'Nuovo allenamento personale online! Caricate fino a 6 screenshot Garmin per ogni DAY.', createdAt: nowInit - 86400000 }
-      ]
+      users: [],
+      raceInfoByUid: {},
+      eventSettings: { bookingLockMode: 'lock_before', bookingLockMinutes: 90, reminderLeadMinutes: 90 },
+      schedeAttive: JSON.parse(JSON.stringify(DEFAULT_SCHEDA_DAYS)),
+      storicoSchede: [],
+      logAtleti: {},
+      privateNotesByUid: {},
+      tests: [],
+      notifications: [],
+      eventReminders: window.safeLocalGet(window.EVENT_REMINDER_LIST_KEY, []),
+      sfide: [],
+      simulazioni: [],
+      allenamenti: [],
+      scarpe: [],
+      avvisi: []
     };
 
-    // -----------------------------------------------------------------------
-    // Gestione Utente / Accesso Demo
-    // -----------------------------------------------------------------------
-    window.getCurrentOwnerId = () => window.appState.currentUser?.uid || 'ath_ivan';
+    window.isFirebaseUserActive = function () {
+      return Boolean(window.firebaseReady && window.firebaseUser && window.db);
+    };
+    window.getCurrentOwnerId = () => window.appState.currentUser?.uid || '';
     window.getCurrentDisplayName = () => window.appState.currentUser?.name || 'Atleta';
-    window.getCurrentEmailLabel = () => window.appState.currentUser?.email || 'demo@hyroxlab.it';
+    window.getCurrentEmailLabel = () => window.appState.currentUser?.email || 'modalità locale';
 
-    window.accediConCodice = function () {
-      const code = document.getElementById('loginPinInput')?.value.trim();
-      if (code === '1111') {
-        window.accediDemoDiretto('Coach');
-      } else if (code === '2222') {
-        window.accediDemoDiretto('Atleta');
-      } else {
-        window.showToast('Codice non valido. Usa 1111 (Coach) oppure 2222 (Atleta).');
+    window.saveLocalState = function () {
+      if (window.isFirebaseUserActive()) return;
+      const snapshot = {
+        users: window.appState.users,
+        raceInfoByUid: window.appState.raceInfoByUid,
+        eventSettings: window.appState.eventSettings,
+        schedeAttive: window.appState.schedeAttive,
+        storicoSchede: window.appState.storicoSchede,
+        logAtleti: window.appState.logAtleti,
+        privateNotesByUid: window.appState.privateNotesByUid,
+        tests: window.appState.tests,
+        notifications: window.appState.notifications,
+        sfide: window.appState.sfide,
+        simulazioni: window.appState.simulazioni,
+        allenamenti: window.appState.allenamenti,
+        scarpe: window.appState.scarpe,
+        avvisi: window.appState.avvisi
+      };
+      window.safeLocalSet(window.LOCAL_STATE_KEY, snapshot);
+    };
+
+    window.caricaLocalStateInMemoria = function () {
+      const saved = window.safeLocalGet(window.LOCAL_STATE_KEY, null);
+      const base = window.creaStatoDemoIniziale();
+      const src = saved && Array.isArray(saved.schedeAttive) ? { ...base, ...saved } : base;
+      Object.keys(base).forEach(k => {
+        window.appState[k] = src[k] ?? base[k];
+      });
+    };
+
+    // =======================================================================
+    // 4. AUTENTICAZIONE (FIREBASE EMAIL / GOOGLE / FACEBOOK + DEMO 1111/2222)
+    // =======================================================================
+    window.toggleModalitaAuth = function () {
+      window._isRegisterMode = !window._isRegisterMode;
+      document.getElementById('loginName')?.classList.toggle('hidden', !window._isRegisterMode);
+      document.getElementById('btnEmailAuth').textContent = window._isRegisterMode
+        ? 'Crea account Atleta'
+        : 'Accedi con Email e Password';
+      document.getElementById('toggleAuthModeBtn').textContent = window._isRegisterMode
+        ? 'Hai già un account? Accedi'
+        : 'Registrati';
+    };
+
+    window.avvisoConfigurazioneMancante = function () {
+      window.showToast('Incolla prima le chiavi di firebaseConfig in cima allo script per attivare il login cloud. Nel frattempo puoi entrare con 1111 o 2222.');
+    };
+
+    window.inviaFormEmailAuth = async function () {
+      if (!window.firebaseReady || !window.auth) return window.avvisoConfigurazioneMancante();
+      const email = document.getElementById('loginEmail')?.value.trim() || '';
+      const pass = document.getElementById('loginPassword')?.value || '';
+      const name = document.getElementById('loginName')?.value.trim() || '';
+      if (!email || !pass) return window.showToast('Inserisci email e password.');
+      if (window._isRegisterMode && pass.length < 6) {
+        return window.showToast('La password deve avere almeno 6 caratteri.');
+      }
+
+      try {
+        if (window._isRegisterMode) {
+          const cred = await window.auth.createUserWithEmailAndPassword(email, pass);
+          const displayName = name || email.split('@')[0];
+          await cred.user.updateProfile({ displayName });
+          await window.db.collection('users').doc(cred.user.uid).set({
+            uid: cred.user.uid,
+            name: displayName,
+            email,
+            role: 'Atleta',
+            createdAt: Date.now()
+          }, { merge: true });
+          window.showToast('Account creato! Accesso in corso…');
+        } else {
+          await window.auth.signInWithEmailAndPassword(email, pass);
+          window.showToast('Accesso eseguito!');
+        }
+      } catch (err) {
+        console.warn('Errore auth email:', err);
+        const msg = err?.code === 'auth/invalid-credential' || err?.code === 'auth/wrong-password'
+          ? 'Email o password non corretti.'
+          : (err?.code === 'auth/email-already-in-use'
+              ? 'Email già registrata: passa alla modalità Accedi.'
+              : 'Errore di accesso: ' + (err?.message || 'riprova.'));
+        window.showToast(msg);
       }
     };
 
-    window.accediDemoDiretto = function (ruolo) {
-      const user = ruolo === 'Coach'
-        ? window.appState.users[0]
-        : window.appState.users[1];
-      window.appState.currentUser = { ...user };
-      window.ruoloUtenteCorrente = user.role;
+    window.resetPasswordEmail = async function () {
+      if (!window.firebaseReady || !window.auth) return window.avvisoConfigurazioneMancante();
+      const email = document.getElementById('loginEmail')?.value.trim() || '';
+      if (!email) return window.showToast('Inserisci prima la tua email nel campo sopra.');
+      try {
+        await window.auth.sendPasswordResetEmail(email);
+        window.showToast(`Email di recupero password inviata a ${email}!`);
+      } catch (err) {
+        console.warn('Errore reset password:', err);
+        window.showToast('Impossibile inviare il link di recupero. Controlla l’email.');
+      }
+    };
+
+    window.loginConGoogle = async function () {
+      if (!window.firebaseReady || !window.auth) return window.avvisoConfigurazioneMancante();
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await window.auth.signInWithPopup(provider);
+      } catch (err) {
+        console.warn('Errore Google login:', err);
+        if (err?.code !== 'auth/popup-closed-by-user') {
+          window.showToast('Accesso Google non riuscito: verifica popup e domini autorizzati su Firebase.');
+        }
+      }
+    };
+
+    window.loginConFacebook = async function () {
+      if (!window.firebaseReady || !window.auth) return window.avvisoConfigurazioneMancante();
+      try {
+        const provider = new firebase.auth.FacebookAuthProvider();
+        await window.auth.signInWithPopup(provider);
+      } catch (err) {
+        console.warn('Errore Facebook login:', err);
+        if (err?.code === 'auth/account-exists-with-different-credential') {
+          window.showToast('Questa email è già collegata a un altro metodo (es. Google o Email/Password).');
+        } else if (err?.code !== 'auth/popup-closed-by-user') {
+          window.showToast('Accesso Facebook non riuscito: controlla l’URI di reindirizzamento su Meta.');
+        }
+      }
+    };
+
+    window.gestisciUtenteFirebase = async function (user) {
+      window.firebaseUser = user;
+      const docRef = window.db.collection('users').doc(user.uid);
+      let profile = {
+        uid: user.uid,
+        name: user.displayName || (user.email ? user.email.split('@')[0] : 'Atleta'),
+        email: user.email || '',
+        role: 'Atleta'
+      };
+      try {
+        const snap = await docRef.get();
+        if (snap.exists) {
+          profile = { ...profile, ...snap.data(), uid: user.uid };
+        } else {
+          await docRef.set({ ...profile, createdAt: Date.now() }, { merge: true });
+        }
+      } catch (err) {
+        console.warn('Lettura profilo Firestore:', err);
+      }
+
+      window.appState.currentUser = profile;
+      window.ruoloUtenteCorrente = profile.role === 'Coach' ? 'Coach' : 'Atleta';
+      window.appState.raceInfoByUid[user.uid] = {
+        name: profile.raceName || '',
+        date: profile.raceDate || ''
+      };
       window.coachEditMode = 'readonly';
       window.selectedArchiveId = 'active';
+      document.getElementById('btnQuickRoleSwitch')?.classList.add('hidden');
+      document.getElementById('loginScreen')?.classList.add('hidden');
+      document.getElementById('appContainer')?.classList.remove('hidden');
+
+      window.attivaSincronizzazioneCloud();
+      window.inizializzaVistaDopoLogin();
+    };
+
+    window.accediConCodice = function () {
+      const code = document.getElementById('loginPinInput')?.value.trim();
+      if (code === '1111') return window.accediDemoDiretto('Coach');
+      if (code === '2222') return window.accediDemoDiretto('Atleta');
+      window.showToast('Codice non valido. Usa 1111 (Coach) oppure 2222 (Atleta).');
+    };
+
+    window.accediDemoDiretto = function (ruolo) {
+      window.fermaListenerCloud();
+      window.firebaseUser = null;
+      window.caricaLocalStateInMemoria();
+      const chosen = ruolo === 'Coach'
+        ? (window.appState.users.find(u => u.role === 'Coach') || { uid: 'coach_demo', name: 'Coach Alex', email: 'coach@hyroxlab.it', role: 'Coach' })
+        : (window.appState.users.find(u => u.role === 'Atleta') || { uid: 'ath_ivan', name: 'Ivan', email: 'ivan@hyroxlab.it', role: 'Atleta' });
+      window.appState.currentUser = { ...chosen };
+      window.ruoloUtenteCorrente = chosen.role;
+      window.coachEditMode = 'readonly';
+      window.selectedArchiveId = 'active';
+      document.getElementById('btnQuickRoleSwitch')?.classList.remove('hidden');
       document.getElementById('loginScreen')?.classList.add('hidden');
       document.getElementById('appContainer')?.classList.remove('hidden');
       window.inizializzaVistaDopoLogin();
-      window.showToast(`Accesso eseguito come ${user.role}: ${user.name}`);
+      window.showToast(`Accesso locale come ${chosen.role}: ${chosen.name}`);
     };
 
     window.toggleRuoloRapido = function () {
+      if (window.isFirebaseUserActive()) return;
       const next = window.ruoloUtenteCorrente === 'Coach' ? 'Atleta' : 'Coach';
       window.accediDemoDiretto(next);
     };
 
-    window.eseguiLogout = function () {
+    window.eseguiLogout = async function () {
       window.fermaMonitorPromemoriaEventi();
+      window.fermaListenerCloud();
       window.chiudiModale('settingsModal');
+      if (window.isFirebaseUserActive() && window.auth) {
+        try {
+          await window.auth.signOut();
+        } catch (err) {
+          console.warn('Errore logout:', err);
+        }
+      }
+      window.firebaseUser = null;
       window.appState.currentUser = null;
       document.getElementById('appContainer')?.classList.add('hidden');
       document.getElementById('loginScreen')?.classList.remove('hidden');
-      window.showToast('Disconnesso dall’anteprima.');
+      window.showToast('Sessione chiusa.');
     };
 
-    window.simulaLoginSocial = function (provider) {
-      window.showToast(`In anteprima locale usa 1111 (Coach) o 2222 (Atleta). Il login ${provider} reale è attivo su index.html online.`);
+    // =======================================================================
+    // 5. SINCRONIZZAZIONE FIRESTORE IN TEMPO REALE
+    // =======================================================================
+    window.fermaListenerCloud = function () {
+      (window._unsubList || []).forEach(unsub => {
+        try { if (typeof unsub === 'function') unsub(); } catch (err) {}
+      });
+      window._unsubList = [];
+      const dot = document.getElementById('syncStatusDot');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
     };
 
-    window.simulaResetPassword = function () {
-      const email = document.getElementById('loginEmail')?.value.trim();
-      if (!email) return window.showToast('Inserisci prima la tua email nel campo sopra.');
-      window.showToast(`In produzione Firebase invia il link di reset a ${email}.`);
+    window.attivaSincronizzazioneCloud = function () {
+      window.fermaListenerCloud();
+      if (!window.isFirebaseUserActive()) return;
+
+      const db = window.db;
+      const myUid = window.getCurrentOwnerId();
+      const dot = document.getElementById('syncStatusDot');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+
+      // Utenti registrati (dinamici nei menu del Coach)
+      window._unsubList.push(
+        db.collection('users').onSnapshot(snap => {
+          window.appState.users = snap.docs
+            .map(d => ({ uid: d.id, ...d.data() }))
+            .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+          const me = window.appState.users.find(u => u.uid === myUid);
+          if (me) {
+            window.appState.raceInfoByUid[myUid] = { name: me.raceName || '', date: me.raceDate || '' };
+            window.renderProssimaGara();
+          }
+          window.popolaSelectAtleti();
+          window.renderCoachUsersList();
+          window.renderScheda();
+          window.renderTestsAssigned();
+        }, err => console.warn('Sync users:', err))
+      );
+
+      // Scheda attiva
+      window._unsubList.push(
+        db.collection('schede_standard').doc('scheda_attiva').onSnapshot(doc => {
+          if (doc.exists && Array.isArray(doc.data()?.days) && doc.data().days.length) {
+            window.appState.schedeAttive = doc.data().days;
+          } else {
+            window.appState.schedeAttive = JSON.parse(JSON.stringify(DEFAULT_SCHEDA_DAYS));
+          }
+          window.renderScheda();
+          window.aggiornaHomeStats();
+        }, err => console.warn('Sync scheda_attiva:', err))
+      );
+
+      // Archivio schede precedenti
+      window._unsubList.push(
+        db.collection('schede_storico').onSnapshot(snap => {
+          window.appState.storicoSchede = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          window.popolaSelectStorico();
+        }, err => console.warn('Sync storico:', err))
+      );
+
+      // Log allenamenti (risultati, done, foto Garmin — separati dalle note private!)
+      window._unsubList.push(
+        db.collection('log_atleti').onSnapshot(snap => {
+          const map = {};
+          snap.docs.forEach(d => {
+            const data = d.data() || {};
+            if (data.athleteUid && data.days) {
+              map[data.athleteUid] = data.days;
+            }
+          });
+          window.appState.logAtleti = map;
+          window.renderScheda();
+          window.aggiornaHomeStats();
+        }, err => console.warn('Sync log_atleti:', err))
+      );
+
+      // Note private dell'utente loggato (raccolta separata: solo proprietario!)
+      window._unsubList.push(
+        db.collection('note_private').doc(myUid).onSnapshot(doc => {
+          window.appState.privateNotesByUid[myUid] = doc.exists ? (doc.data()?.days || {}) : {};
+          if (window.ruoloUtenteCorrente !== 'Coach') window.renderScheda();
+        }, err => console.warn('Sync note_private:', err))
+      );
+
+      // Test pre-scheda
+      window._unsubList.push(
+        db.collection('tests').onSnapshot(snap => {
+          window.appState.tests = snap.docs
+            .map(d => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          window.renderTestsAssigned();
+          window.aggiornaHomeStats();
+        }, err => console.warn('Sync tests:', err))
+      );
+
+      // Notifiche Coach (test completati)
+      window._unsubList.push(
+        db.collection('notifications').onSnapshot(snap => {
+          window.appState.notifications = snap.docs
+            .map(d => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          window.renderNotifiche();
+        }, err => console.warn('Sync notifications:', err))
+      );
+
+      // Eventi e sfide di classe
+      window._unsubList.push(
+        db.collection('sfide').onSnapshot(snap => {
+          window.appState.sfide = snap.docs
+            .map(d => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          window.renderSfide();
+          window.renderHomeEventReminderBanner();
+          window.controllaPromemoriaEventi();
+          window.aggiornaHomeStats();
+        }, err => console.warn('Sync sfide:', err))
+      );
+
+      // Simulazioni HYROX
+      window._unsubList.push(
+        db.collection('simulazioni').onSnapshot(snap => {
+          window.appState.simulazioni = snap.docs
+            .map(d => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+          window.renderSimulazioni();
+          window.aggiornaHomeStats();
+        }, err => console.warn('Sync simulazioni:', err))
+      );
+
+      // Allenamenti extra / PR
+      window._unsubList.push(
+        db.collection('allenamenti').onSnapshot(snap => {
+          window.appState.allenamenti = snap.docs
+            .map(d => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          window.renderAllenamenti();
+        }, err => console.warn('Sync allenamenti:', err))
+      );
+
+      // Scarpe (private: filtrate per proprietario)
+      window._unsubList.push(
+        db.collection('scarpe').where('ownerId', '==', myUid).onSnapshot(snap => {
+          window.appState.scarpe = snap.docs
+            .map(d => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          window.renderScarpe();
+        }, err => console.warn('Sync scarpe:', err))
+      );
+
+      // Bacheca avvisi
+      window._unsubList.push(
+        db.collection('avvisi').onSnapshot(snap => {
+          window.appState.avvisi = snap.docs
+            .map(d => ({ docId: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          window.renderAvvisi();
+        }, err => console.warn('Sync avvisi:', err))
+      );
+
+      // Regole prenotazioni eventi decise dal Coach
+      window._unsubList.push(
+        db.collection('config').doc('app_settings').onSnapshot(doc => {
+          if (doc.exists) {
+            window.applicaImpostazioniEventi(doc.data() || {});
+          }
+        }, err => console.warn('Sync config/app_settings:', err))
+      );
     };
 
-    // -----------------------------------------------------------------------
-    // Inizializzazione & Navigazione Tab
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 6. INIZIALIZZAZIONE VISTA E NAVIGAZIONE TAB
+    // =======================================================================
     window.inizializzaVistaDopoLogin = function () {
       const isCoach = window.ruoloUtenteCorrente === 'Coach';
       document.getElementById('headerRoleBadge').textContent = window.ruoloUtenteCorrente;
@@ -1160,9 +1550,10 @@
       document.getElementById('coachEventRulesPanel')?.classList.toggle('hidden', !isCoach);
       document.getElementById('coachUsersPanel')?.classList.toggle('hidden', !isCoach);
 
-      const dtDefault = window.toInputDatetimeLocal(Date.now() + 2 * 24 * 60 * 60 * 1000);
       const sfidaDt = document.getElementById('sfidaDataOra');
-      if (sfidaDt && !sfidaDt.value) sfidaDt.value = dtDefault;
+      if (sfidaDt && !sfidaDt.value) {
+        sfidaDt.value = window.toInputDatetimeLocal(Date.now() + 2 * 86400000);
+      }
       const todayStr = window.toInputDate(Date.now());
       if (document.getElementById('simDate')) document.getElementById('simDate').value = todayStr;
       if (document.getElementById('allDate')) document.getElementById('allDate').value = todayStr;
@@ -1216,12 +1607,12 @@
       });
     };
 
-    // -----------------------------------------------------------------------
-    // HOME: Prossima Gara & Statistiche
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 7. HOME: COUNTDOWN GARA & STATISTICHE
+    // =======================================================================
     window.renderProssimaGara = function () {
       const uid = window.getCurrentOwnerId();
-      const info = window.appState.raceInfoByUid[uid] || { name: 'Imposta la tua prossima gara', date: '' };
+      const info = window.appState.raceInfoByUid[uid] || { name: '', date: '' };
       document.getElementById('raceTitleDisplay').textContent = info.name || 'Imposta la tua prossima gara';
       document.getElementById('raceNameInput').value = info.name || '';
       document.getElementById('raceDateInput').value = info.date || '';
@@ -1230,7 +1621,9 @@
         const targetMs = new Date(`${info.date}T09:00:00`).getTime();
         const diffDays = Math.ceil((targetMs - Date.now()) / 86400000);
         document.getElementById('raceDaysLeft').textContent = diffDays >= 0 ? String(diffDays) : '0';
-        document.getElementById('raceDateDisplay').textContent = new Date(targetMs).toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+        document.getElementById('raceDateDisplay').textContent = new Date(targetMs).toLocaleDateString('it-IT', {
+          day: '2-digit', month: 'long', year: 'numeric'
+        });
       } else {
         document.getElementById('raceDaysLeft').textContent = '--';
         document.getElementById('raceDateDisplay').textContent = 'Nessuna data impostata';
@@ -1241,28 +1634,38 @@
       document.getElementById('raceEditorPanel')?.classList.toggle('hidden');
     };
 
-    window.salvaProssimaGara = function () {
+    window.salvaProssimaGara = async function () {
       const uid = window.getCurrentOwnerId();
-      window.appState.raceInfoByUid[uid] = {
-        name: document.getElementById('raceNameInput').value.trim() || 'Prossima Gara HYROX',
-        date: document.getElementById('raceDateInput').value
-      };
+      const raceName = document.getElementById('raceNameInput')?.value.trim() || 'Prossima Gara HYROX';
+      const raceDate = document.getElementById('raceDateInput')?.value || '';
+      window.appState.raceInfoByUid[uid] = { name: raceName, date: raceDate };
       document.getElementById('raceEditorPanel')?.classList.add('hidden');
       window.renderProssimaGara();
+
+      if (window.isFirebaseUserActive()) {
+        try {
+          await window.db.collection('users').doc(uid).set({ raceName, raceDate }, { merge: true });
+        } catch (err) {
+          console.warn('Salvataggio gara cloud:', err);
+          return window.showToast('Errore salvataggio gara online.');
+        }
+      } else {
+        window.saveLocalState();
+      }
       window.showToast('Gara obiettivo aggiornata!');
     };
 
     window.aggiornaHomeStats = function () {
-      const targetUid = window.ruoloUtenteCorrente === 'Coach' ? window.viewedAthleteUid : window.getCurrentOwnerId();
+      const isCoach = window.ruoloUtenteCorrente === 'Coach';
+      const targetUid = isCoach ? window.viewedAthleteUid : window.getCurrentOwnerId();
       const logMap = window.appState.logAtleti[targetUid] || {};
       const totalDays = window.appState.schedeAttive.length || 12;
       const doneDays = window.appState.schedeAttive.filter(d => logMap[d.day]?.done).length;
-      const pct = Math.round((doneDays / totalDays) * 100);
-      document.getElementById('statSchedaPct').textContent = `${pct}%`;
+      document.getElementById('statSchedaPct').textContent = `${Math.round((doneDays / totalDays) * 100)}%`;
       document.getElementById('statSchedaSub').textContent = `${doneDays}/${totalDays} completati`;
 
-      const relevantTests = window.ruoloUtenteCorrente === 'Coach'
-        ? window.appState.tests
+      const relevantTests = isCoach
+        ? window.appState.tests.filter(t => !window.viewedAthleteUid || t.athleteUid === window.viewedAthleteUid)
         : window.appState.tests.filter(t => t.athleteUid === window.getCurrentOwnerId());
       const pending = relevantTests.filter(t => !t.completed).length;
       document.getElementById('statTestsCount').textContent = String(pending);
@@ -1272,7 +1675,7 @@
       document.getElementById('statEventsCount').textContent = String(window.appState.sfide.length);
       document.getElementById('statEventsSub').textContent = `${myBooked} prenotati`;
 
-      const mySims = window.appState.simulazioni.filter(s => window.ruoloUtenteCorrente === 'Coach' || s.ownerId === window.getCurrentOwnerId());
+      const mySims = window.appState.simulazioni.filter(s => isCoach || s.ownerId === window.getCurrentOwnerId());
       document.getElementById('statSimsCount').textContent = String(mySims.length);
       if (mySims.length) {
         const best = [...mySims].sort((a, b) => window.parseTimeToSec(a.time) - window.parseTimeToSec(b.time))[0];
@@ -1282,9 +1685,9 @@
       }
     };
 
-    // -----------------------------------------------------------------------
-    // SCHEDA 12 GIORNI + MULTI-SCREENSHOT GARMIN + LIGHTBOX CON SWIPE
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 8. ALLENAMENTO PERSONALE (DAY 1–12, MULTI-SCREENSHOT GARMIN, LIGHTBOX)
+    // =======================================================================
     window.popolaSelectAtleti = function () {
       const athletes = window.appState.users.filter(u => u.role === 'Atleta');
       if (athletes.length && !athletes.some(a => a.uid === window.viewedAthleteUid)) {
@@ -1292,11 +1695,15 @@
       }
       const sSel = document.getElementById('schedaAthleteSelect');
       if (sSel) {
-        sSel.innerHTML = athletes.map(a => `<option value="${a.uid}" ${a.uid === window.viewedAthleteUid ? 'selected' : ''}>${window.escapeHtml(a.name)} (${window.escapeHtml(a.email)})</option>`).join('');
+        sSel.innerHTML = athletes.length
+          ? athletes.map(a => `<option value="${window.escapeHtml(a.uid)}" ${a.uid === window.viewedAthleteUid ? 'selected' : ''}>${window.escapeHtml(a.name)}${a.email ? ` (${window.escapeHtml(a.email)})` : ''}</option>`).join('')
+          : '<option value="">Nessun atleta registrato</option>';
       }
       const tSel = document.getElementById('testAthleteSelect');
       if (tSel) {
-        tSel.innerHTML = athletes.map(a => `<option value="${a.uid}" ${a.uid === window.viewedAthleteUid ? 'selected' : ''}>${window.escapeHtml(a.name)}</option>`).join('');
+        tSel.innerHTML = athletes.length
+          ? athletes.map(a => `<option value="${window.escapeHtml(a.uid)}" ${a.uid === window.viewedAthleteUid ? 'selected' : ''}>${window.escapeHtml(a.name)}</option>`).join('')
+          : '<option value="">Nessun atleta registrato</option>';
       }
     };
 
@@ -1304,11 +1711,11 @@
       const sel = document.getElementById('storicoSchedeSelect');
       if (!sel) return;
       sel.innerHTML = `<option value="active" ${window.selectedArchiveId === 'active' ? 'selected' : ''}>Allenamento personale attivo</option>` +
-        window.appState.storicoSchede.map(a => `<option value="${a.id}" ${window.selectedArchiveId === a.id ? 'selected' : ''}>${window.escapeHtml(a.label)}</option>`).join('');
+        window.appState.storicoSchede.map(a => `<option value="${window.escapeHtml(a.id)}" ${window.selectedArchiveId === a.id ? 'selected' : ''}>${window.escapeHtml(a.label)}</option>`).join('');
     };
 
     window.cambiaAtletaVisualizzato = function () {
-      window.viewedAthleteUid = document.getElementById('schedaAthleteSelect')?.value || 'ath_ivan';
+      window.viewedAthleteUid = document.getElementById('schedaAthleteSelect')?.value || '';
       const tSel = document.getElementById('testAthleteSelect');
       if (tSel && tSel.value !== window.viewedAthleteUid) tSel.value = window.viewedAthleteUid;
       window.renderScheda();
@@ -1317,7 +1724,7 @@
     };
 
     window.cambiaAtletaTest = function () {
-      window.viewedAthleteUid = document.getElementById('testAthleteSelect')?.value || 'ath_ivan';
+      window.viewedAthleteUid = document.getElementById('testAthleteSelect')?.value || '';
       const sSel = document.getElementById('schedaAthleteSelect');
       if (sSel && sSel.value !== window.viewedAthleteUid) sSel.value = window.viewedAthleteUid;
       window.renderTestsAssigned();
@@ -1359,7 +1766,7 @@
       }));
       window.popolaSelectStorico();
       window.renderScheda();
-      window.showToast('Compila i nuovi DAY 1–12: la vecchia scheda andrà in storico al salvataggio.');
+      window.showToast('Compila i DAY 1–12: la vecchia scheda verrà salvata in archivio.');
     };
 
     window.annullaEditingCoach = function () {
@@ -1368,29 +1775,50 @@
       window.renderScheda();
     };
 
-    window.pubblicaSchedaCoach = function () {
+    window.pubblicaSchedaCoach = async function () {
+      let archiveItem = null;
+      let nextDays = window.appState.schedeAttive;
       if (window.coachEditMode === 'new_draft' && window.draftDaysBuffer) {
         const dateLbl = new Date().toLocaleDateString('it-IT');
-        window.appState.storicoSchede.unshift({
+        archiveItem = {
           id: `arch_${Date.now()}`,
           label: `ARCHIVIO (${dateLbl}) — Scheda precedente`,
-          days: JSON.parse(JSON.stringify(window.appState.schedeAttive))
-        });
-        window.appState.schedeAttive = window.draftDaysBuffer.map(d => ({
+          days: JSON.parse(JSON.stringify(window.appState.schedeAttive)),
+          createdAt: Date.now()
+        };
+        nextDays = window.draftDaysBuffer.map(d => ({
           ...d,
           titolo: d.titolo.trim() || `Allenamento DAY ${d.day}`,
           desc: d.desc.trim() || 'Lavoro tecnico e condizionamento HYROX'
         }));
-        window.draftDaysBuffer = null;
-        window.coachEditMode = 'readonly';
-        window.popolaSelectStorico();
-        window.showToast('Nuova scheda pubblicata! La precedente è salvata nello storico.');
-      } else if (window.coachEditMode === 'edit_active') {
-        window.coachEditMode = 'readonly';
-        window.showToast('Modifiche alla scheda attiva salvate!');
       }
+
+      if (window.isFirebaseUserActive()) {
+        try {
+          if (archiveItem) {
+            await window.db.collection('schede_storico').doc(archiveItem.id).set(archiveItem);
+          }
+          await window.db.collection('schede_standard').doc('scheda_attiva').set({
+            days: nextDays,
+            updatedAt: Date.now(),
+            updatedBy: window.getCurrentDisplayName()
+          });
+        } catch (err) {
+          console.warn('Errore pubblicazione scheda:', err);
+          return window.showToast('Impossibile pubblicare la scheda sul cloud.');
+        }
+      } else {
+        if (archiveItem) window.appState.storicoSchede.unshift(archiveItem);
+        window.appState.schedeAttive = nextDays;
+        window.saveLocalState();
+      }
+
+      window.draftDaysBuffer = null;
+      window.coachEditMode = 'readonly';
+      window.popolaSelectStorico();
       window.renderScheda();
       window.aggiornaHomeStats();
+      window.showToast(archiveItem ? 'Nuova scheda pubblicata e precedente archiviata!' : 'Modifiche salvate!');
     };
 
     window.aggiornaCampoSchedaCoach = function (dayNum, field, value) {
@@ -1401,54 +1829,118 @@
       if (item) item[field] = value;
     };
 
-    window.toggleDayCompletato = function (dayNum) {
-      const uid = window.getCurrentOwnerId();
+    window.ensureLogDay = function (uid, dayNum) {
       if (!window.appState.logAtleti[uid]) window.appState.logAtleti[uid] = {};
-      if (!window.appState.logAtleti[uid][dayNum]) window.appState.logAtleti[uid][dayNum] = { done: false, result: '', note: '', photos: [] };
-      window.appState.logAtleti[uid][dayNum].done = !window.appState.logAtleti[uid][dayNum].done;
+      if (!window.appState.logAtleti[uid][dayNum]) {
+        window.appState.logAtleti[uid][dayNum] = { done: false, result: '', photos: [] };
+      }
+      const d = window.appState.logAtleti[uid][dayNum];
+      if (!Array.isArray(d.photos)) {
+        d.photos = d.photo ? [d.photo] : [];
+      }
+      return d;
+    };
+
+    window.salvaLogSuStorage = async function (uid) {
+      if (window.isFirebaseUserActive()) {
+        try {
+          await window.db.collection('log_atleti').doc(uid).set({
+            athleteUid: uid,
+            days: window.appState.logAtleti[uid] || {},
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.warn('Errore salvataggio log_atleti:', err);
+          if (String(err?.message || '').includes('exceeds the maximum')) {
+            window.showToast('Limite spazio foto raggiunto per questa scheda: rimuovi uno screenshot.');
+          } else {
+            window.showToast('Errore di sincronizzazione sul cloud.');
+          }
+        }
+      } else {
+        window.saveLocalState();
+      }
+    };
+
+    window.toggleDayCompletato = async function (dayNum) {
+      const uid = window.getCurrentOwnerId();
+      const entry = window.ensureLogDay(uid, dayNum);
+      entry.done = !entry.done;
       window.renderScheda();
       window.aggiornaHomeStats();
+      await window.salvaLogSuStorage(uid);
     };
 
-    window.salvaLogDay = function (dayNum, field, value) {
+    window.salvaLogDayResult = function (dayNum, value) {
       const uid = window.getCurrentOwnerId();
-      if (!window.appState.logAtleti[uid]) window.appState.logAtleti[uid] = {};
-      if (!window.appState.logAtleti[uid][dayNum]) window.appState.logAtleti[uid][dayNum] = { done: false, result: '', note: '', photos: [] };
-      window.appState.logAtleti[uid][dayNum][field] = value;
+      const entry = window.ensureLogDay(uid, dayNum);
+      entry.result = value;
+      clearTimeout(window._logDebounceMap[dayNum]);
+      window._logDebounceMap[dayNum] = setTimeout(() => {
+        window.salvaLogSuStorage(uid);
+      }, 500);
     };
 
-    // Multi-screenshot Garmin fino a 6 foto per DAY (con ObjectURL sicuro)
-    window.caricaFotoGarmin = function (dayNum, inputEl) {
+    // Note private: salvate nella raccolta dedicata note_private/{uid}
+    window.salvaNotaPrivataDay = function (dayNum, value) {
+      const uid = window.getCurrentOwnerId();
+      if (!window.appState.privateNotesByUid[uid]) window.appState.privateNotesByUid[uid] = {};
+      window.appState.privateNotesByUid[uid][dayNum] = value;
+      clearTimeout(window._noteDebounceMap[dayNum]);
+      window._noteDebounceMap[dayNum] = setTimeout(async () => {
+        if (window.isFirebaseUserActive()) {
+          try {
+            await window.db.collection('note_private').doc(uid).set({
+              ownerId: uid,
+              days: window.appState.privateNotesByUid[uid],
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.warn('Errore salvataggio nota privata:', err);
+          }
+        } else {
+          window.saveLocalState();
+        }
+      }, 500);
+    };
+
+    // Multi-screenshot Garmin (fino a 6 foto per DAY, compresse automaticamente)
+    window.caricaFotoGarmin = async function (dayNum, inputEl) {
       const files = Array.from(inputEl.files || []);
       if (!files.length) return;
       const uid = window.getCurrentOwnerId();
-      if (!window.appState.logAtleti[uid]) window.appState.logAtleti[uid] = {};
-      if (!window.appState.logAtleti[uid][dayNum]) window.appState.logAtleti[uid][dayNum] = { done: false, result: '', note: '', photos: [] };
-      const photos = window.appState.logAtleti[uid][dayNum].photos || [];
-      const slotsLeft = 6 - photos.length;
+      const entry = window.ensureLogDay(uid, dayNum);
+      const slotsLeft = 6 - entry.photos.length;
       if (slotsLeft <= 0) {
         inputEl.value = '';
-        return window.showToast('Hai già raggiunto il massimo di 6 screenshot Garmin per questo DAY.');
+        return window.showToast('Massimo 6 screenshot Garmin per ogni DAY.');
       }
+
       const toAdd = files.slice(0, slotsLeft);
-      toAdd.forEach(file => {
-        photos.push(URL.createObjectURL(file));
-      });
-      window.appState.logAtleti[uid][dayNum].photos = photos;
+      let added = 0;
+      for (const file of toAdd) {
+        try {
+          const dataUrl = await window.comprimiImmagineGarmin(file, 760, 0.62);
+          entry.photos.push(dataUrl);
+          added += 1;
+        } catch (err) {
+          console.warn('Errore compressione foto:', err);
+        }
+      }
       inputEl.value = '';
+      if (!added) return window.showToast('Impossibile leggere le immagini selezionate.');
+
       window.renderScheda();
-      window.showToast(`${toAdd.length} screenshot aggiunt${toAdd.length === 1 ? 'o' : 'i'} al DAY ${dayNum}!`);
+      await window.salvaLogSuStorage(uid);
+      window.showToast(`${added} screenshot aggiunt${added === 1 ? 'o' : 'i'} al DAY ${dayNum}!`);
     };
 
-    window.rimuoviFotoGarmin = function (dayNum, idx) {
+    window.rimuoviFotoGarmin = async function (dayNum, idx) {
       const uid = window.getCurrentOwnerId();
-      const photos = window.appState.logAtleti[uid]?.[dayNum]?.photos || [];
-      const removed = photos[idx];
-      if (typeof removed === 'string' && removed.startsWith('blob:')) {
-        try { URL.revokeObjectURL(removed); } catch (e) {}
-      }
-      photos.splice(idx, 1);
+      const entry = window.ensureLogDay(uid, dayNum);
+      entry.photos.splice(idx, 1);
       window.renderScheda();
+      await window.salvaLogSuStorage(uid);
       window.showToast('Screenshot rimosso.');
     };
 
@@ -1459,7 +1951,7 @@
       const d = days.find(x => x.day === dayNum);
       if (!d) return;
       const text = `⚡ *HYROX LAB — DAY ${d.day} (${d.tipo})*\n*${d.titolo}*\n${d.desc}`;
-      window.copiaTestoSicuro(text, `DAY ${d.day} copiato: pronto da incollare su WhatsApp!`);
+      window.copiaTestoSicuro(text, `DAY ${d.day} copiato: pronto per WhatsApp!`);
     };
 
     window.renderScheda = function () {
@@ -1471,15 +1963,14 @@
       const isArchive = window.selectedArchiveId !== 'active';
       const targetUid = isCoach ? window.viewedAthleteUid : window.getCurrentOwnerId();
       const logMap = window.appState.logAtleti[targetUid] || {};
+      const myNotes = window.appState.privateNotesByUid[window.getCurrentOwnerId()] || {};
 
       const daysSource = isArchive
         ? (window.appState.storicoSchede.find(a => a.id === window.selectedArchiveId)?.days || [])
         : (window.coachEditMode === 'new_draft' && window.draftDaysBuffer ? window.draftDaysBuffer : window.appState.schedeAttive);
 
-      // Update Coach panel indicators
       if (isCoach) {
-        const badge = document.getElementById('coachModeBadge');
-        badge.textContent = window.coachEditMode === 'new_draft'
+        document.getElementById('coachModeBadge').textContent = window.coachEditMode === 'new_draft'
           ? 'Nuova bozza'
           : (window.coachEditMode === 'edit_active' ? 'Modifica attiva' : (isArchive ? 'Archivio' : 'Sola lettura'));
         document.getElementById('coachPublishBar')?.classList.toggle('hidden', !isEditingCoach);
@@ -1489,6 +1980,7 @@
       const pct = Math.round((doneCount / Math.max(1, window.appState.schedeAttive.length)) * 100);
       document.getElementById('schedaPctPill').textContent = `${pct}%`;
       document.getElementById('schedaProgressBar').style.width = `${pct}%`;
+
       const athName = window.appState.users.find(u => u.uid === targetUid)?.name || 'Atleta';
       document.getElementById('schedaStatusSubtitle').textContent = isArchive
         ? 'Consultazione archivio storico (sola lettura)'
@@ -1501,9 +1993,10 @@
       }
 
       wrap.innerHTML = filtered.map(d => {
-        const log = logMap[d.day] || { done: false, result: '', note: '', photos: [] };
-        const photos = Array.isArray(log.photos) ? log.photos : [];
+        const rawLog = logMap[d.day] || { done: false, result: '', photos: [] };
+        const photos = Array.isArray(rawLog.photos) ? rawLog.photos : (rawLog.photo ? [rawLog.photo] : []);
         const canEditLog = !isCoach && !isArchive;
+        const noteVal = canEditLog ? (myNotes[d.day] || '') : '';
         const tipoColor = d.tipo === 'All-A'
           ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
           : d.tipo === 'All-B'
@@ -1511,7 +2004,7 @@
             : 'bg-gold-500/15 text-gold-300 border-gold-500/30';
 
         return `
-          <div class="rounded-2xl bg-[#1e293b] border ${log.done && !isEditingCoach ? 'border-emerald-500/40' : 'border-slate-700/80'} p-4 space-y-3">
+          <div class="rounded-2xl bg-[#1e293b] border ${rawLog.done && !isEditingCoach ? 'border-emerald-500/40' : 'border-slate-700/80'} p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -1523,7 +2016,7 @@
                       <option value="All-C" ${d.tipo === 'All-C' ? 'selected' : ''}>All-C</option>
                     </select>
                   ` : `<span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${tipoColor}">${window.escapeHtml(d.tipo)}</span>`}
-                  ${log.done && !isEditingCoach ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">✓ Completato</span>' : ''}
+                  ${rawLog.done && !isEditingCoach ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">✓ Completato</span>' : ''}
                 </div>
                 ${isEditingCoach ? `
                   <input type="text" value="${window.escapeHtml(d.titolo)}" placeholder="Titolo DAY ${d.day}" oninput="window.aggiornaCampoSchedaCoach(${d.day}, 'titolo', this.value)" class="w-full mt-2 px-2.5 py-1.5 rounded-lg bg-[#0f172a] border border-slate-600 text-xs font-bold text-white">
@@ -1541,21 +2034,20 @@
             ${!isEditingCoach ? `
               <div class="pt-2 border-t border-slate-700/70 space-y-2.5">
                 <div class="flex gap-2">
-                  <input type="text" value="${window.escapeHtml(log.result)}" ${canEditLog ? `oninput="window.salvaLogDay(${d.day}, 'result', this.value)"` : 'readonly'} placeholder="${canEditLog ? 'Risultato (tempo / reps / kg)' : 'Nessun risultato inserito'}" class="flex-1 px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+                  <input type="text" value="${window.escapeHtml(rawLog.result || '')}" ${canEditLog ? `oninput="window.salvaLogDayResult(${d.day}, this.value)"` : 'readonly'} placeholder="${canEditLog ? 'Risultato (tempo / reps / kg)' : 'Nessun risultato inserito'}" class="flex-1 px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
                   ${canEditLog ? `
-                    <button type="button" onclick="window.toggleDayCompletato(${d.day})" class="px-3 py-2 rounded-xl text-xs font-bold transition shrink-0 ${log.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 border border-slate-600 text-slate-200 hover:border-emerald-500'}">
-                      ${log.done ? '✓ Fatto' : 'Segna fatto'}
+                    <button type="button" onclick="window.toggleDayCompletato(${d.day})" class="px-3 py-2 rounded-xl text-xs font-bold transition shrink-0 ${rawLog.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 border border-slate-600 text-slate-200 hover:border-emerald-500'}">
+                      ${rawLog.done ? '✓ Fatto' : 'Segna fatto'}
                     </button>
                   ` : ''}
                 </div>
 
-                <!-- Privacy note: nascoste al Coach -->
                 ${isCoach ? `
                   <div class="px-3 py-2 rounded-xl bg-[#0f172a]/70 border border-slate-700/60 text-[11px] text-slate-400 italic">
                     🔒 Appunto privato dell'atleta (visibile solo al proprietario)
                   </div>
                 ` : `
-                  <input type="text" value="${window.escapeHtml(log.note)}" oninput="window.salvaLogDay(${d.day}, 'note', this.value)" placeholder="🔒 Nota privata (non visibile al Coach)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-gold-500">
+                  <input type="text" value="${window.escapeHtml(noteVal)}" oninput="window.salvaNotaPrivataDay(${d.day}, this.value)" placeholder="🔒 Nota privata (non visibile al Coach)" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-gold-500">
                 `}
 
                 <!-- Multi-screenshot Garmin (fino a 6 foto) -->
@@ -1572,8 +2064,8 @@
                   ${photos.length ? `
                     <div class="grid grid-cols-3 gap-2">
                       ${photos.map((src, idx) => `
-                        <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#0f172a] border border-slate-700 group">
-                          <img src="${window.escapeHtml(src)}" alt="Screenshot ${idx + 1} DAY ${d.day}" onclick="window.apriLightbox(${d.day}, ${idx}, '${targetUid}')" onerror="this.src='https://placehold.co/300x400/0f172a/fbbf24?text=GARMIN+${idx + 1}'" class="w-full h-full object-cover cursor-pointer">
+                        <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#0f172a] border border-slate-700">
+                          <img src="${window.escapeHtml(src)}" alt="Screenshot ${idx + 1} DAY ${d.day}" onclick="window.apriLightbox(${d.day}, ${idx}, '${window.escapeHtml(targetUid)}')" onerror="this.src='https://placehold.co/300x400/0f172a/fbbf24?text=GARMIN+${idx + 1}'" class="w-full h-full object-cover cursor-pointer">
                           <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-950/80 text-[9px] font-bold text-gold-400">#${idx + 1}</span>
                           ${canEditLog ? `<button type="button" onclick="window.rimuoviFotoGarmin(${d.day}, ${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>` : ''}
                         </div>
@@ -1588,14 +2080,15 @@
       }).join('');
     };
 
-    // Lightbox con frecce e swipe touch
+    // Lightbox fullscreen con frecce e swipe touch
     window._lbPhotos = [];
     window._lbIndex = 0;
     window._lbTitle = '';
     window._lbTouchStartX = 0;
 
     window.apriLightbox = function (dayNum, idx, targetUid) {
-      const photos = window.appState.logAtleti[targetUid]?.[dayNum]?.photos || [];
+      const raw = window.appState.logAtleti[targetUid]?.[dayNum];
+      const photos = Array.isArray(raw?.photos) ? raw.photos : (raw?.photo ? [raw.photo] : []);
       if (!photos.length) return;
       window._lbPhotos = photos;
       window._lbIndex = idx;
@@ -1634,9 +2127,9 @@
       if (Math.abs(diff) > 40) window.lightboxStep(diff < 0 ? 1 : -1);
     }, { passive: true });
 
-    // -----------------------------------------------------------------------
-    // TEST PRE-SCHEDA (IN CIMA) + CALCOLATORE + PESI UFFICIALI HYROX
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 9. TEST PRE-SCHEDA (FILTRATI PER ATLETA!) + CALCOLATORE + PESI HYROX
+    // =======================================================================
     window.aggiungiTestBozza = function () {
       const title = document.getElementById('testDraftInput')?.value.trim();
       if (!title) return;
@@ -1661,61 +2154,101 @@
       `).join('');
     };
 
-    window.inviaPacchettoTest = function () {
+    window.inviaPacchettoTest = async function () {
       if (!window.draftTestItems.length) return window.showToast('Aggiungi almeno un test alla bozza.');
       const sel = document.getElementById('testAthleteSelect');
-      const athleteUid = sel?.value || window.viewedAthleteUid || 'ath_ivan';
+      const athleteUid = sel?.value || window.viewedAthleteUid;
+      if (!athleteUid) return window.showToast('Seleziona prima un atleta.');
       window.viewedAthleteUid = athleteUid;
       const athleteName = window.appState.users.find(u => u.uid === athleteUid)?.name || 'Atleta';
-      window.draftTestItems.forEach((title, idx) => {
-        window.appState.tests.unshift({
-          docId: `t_${Date.now()}_${idx}`,
-          athleteUid,
-          athleteName,
-          title,
-          result: '',
-          completed: false,
-          assignedBy: window.getCurrentDisplayName(),
-          createdAt: Date.now()
+
+      const items = window.draftTestItems.map((title, idx) => ({
+        athleteUid,
+        athleteName,
+        title,
+        result: '',
+        completed: false,
+        assignedBy: window.getCurrentDisplayName(),
+        createdAt: Date.now() + idx
+      }));
+
+      if (window.isFirebaseUserActive()) {
+        try {
+          const batch = window.db.batch();
+          items.forEach(item => {
+            batch.set(window.db.collection('tests').doc(), item);
+          });
+          await batch.commit();
+        } catch (err) {
+          console.warn('Errore invio test:', err);
+          return window.showToast('Impossibile inviare i test online.');
+        }
+      } else {
+        items.forEach((item, idx) => {
+          window.appState.tests.unshift({ docId: `t_${Date.now()}_${idx}`, ...item });
         });
-      });
-      const count = window.draftTestItems.length;
+        window.saveLocalState();
+        window.renderTestsAssigned();
+        window.aggiornaHomeStats();
+      }
+
       window.draftTestItems = [];
       window.renderDraftTests();
-      window.renderTestsAssigned();
-      window.aggiornaHomeStats();
-      window.showToast(`${count} test inviati a ${athleteName}!`);
+      window.showToast(`${items.length} test inviati a ${athleteName}!`);
     };
 
-    window.completaTestAtleta = function (docId) {
+    window.completaTestAtleta = async function (docId) {
       const test = window.appState.tests.find(t => t.docId === docId);
       if (!test) return;
-      const inp = document.getElementById(`test_res_${docId}`);
-      const res = inp?.value.trim() || '';
+      const res = document.getElementById(`test_res_${docId}`)?.value.trim() || '';
       if (!res) return window.showToast('Inserisci prima il risultato del test.');
-      test.result = res;
-      test.completed = true;
-      // Notifica automatica al Coach
-      window.appState.notifications.unshift({
-        id: `n_${Date.now()}`,
-        ownerId: 'coach_alex',
+
+      const notif = {
         type: 'test',
         athleteUid: test.athleteUid,
         testo: `✅ ${test.athleteName} ha completato "${test.title}" — Risultato: ${res}`,
         letta: false,
         createdAt: Date.now()
-      });
-      window.renderTestsAssigned();
-      window.renderNotifiche();
-      window.aggiornaHomeStats();
+      };
+
+      if (window.isFirebaseUserActive()) {
+        try {
+          await window.db.collection('tests').doc(docId).update({
+            result: res,
+            completed: true,
+            completedAt: Date.now()
+          });
+          await window.db.collection('notifications').add(notif);
+        } catch (err) {
+          console.warn('Errore completamento test:', err);
+          return window.showToast('Errore invio risultato, riprova.');
+        }
+      } else {
+        test.result = res;
+        test.completed = true;
+        window.appState.notifications.unshift({ docId: `n_${Date.now()}`, ...notif });
+        window.saveLocalState();
+        window.renderTestsAssigned();
+        window.renderNotifiche();
+        window.aggiornaHomeStats();
+      }
       window.showToast('Test completato! Il Coach ha ricevuto la notifica.');
     };
 
     window.eliminaTestCoach = function (docId) {
-      window.apriConferma('Eliminare questo test assegnato?', () => {
-        window.appState.tests = window.appState.tests.filter(t => t.docId !== docId);
-        window.renderTestsAssigned();
-        window.aggiornaHomeStats();
+      window.apriConferma('Eliminare questo test assegnato?', async () => {
+        if (window.isFirebaseUserActive()) {
+          try {
+            await window.db.collection('tests').doc(docId).delete();
+          } catch (err) {
+            return window.showToast('Errore eliminazione test.');
+          }
+        } else {
+          window.appState.tests = window.appState.tests.filter(t => t.docId !== docId);
+          window.saveLocalState();
+          window.renderTestsAssigned();
+          window.aggiornaHomeStats();
+        }
         window.showToast('Test eliminato.');
       });
     };
@@ -1729,16 +2262,18 @@
       const selectedAthleteUid = isCoach
         ? (tSel?.value || window.viewedAthleteUid || '')
         : myUid;
+
       if (isCoach && selectedAthleteUid) {
         window.viewedAthleteUid = selectedAthleteUid;
         if (tSel && tSel.value !== selectedAthleteUid) tSel.value = selectedAthleteUid;
       }
       const selectedAthleteName = window.appState.users.find(u => u.uid === selectedAthleteUid)?.name || 'Atleta';
 
-      // Mostra esclusivamente i test dell'atleta attualmente aperto/selezionato
+      // Filtro rigoroso: se il Coach ha aperto Giulia, vede SOLO i test di Giulia
       const list = isCoach
         ? window.appState.tests.filter(t => t.athleteUid === selectedAthleteUid)
         : window.appState.tests.filter(t => t.athleteUid === myUid);
+
       const pending = list.filter(t => !t.completed).length;
       document.getElementById('testPendingBadge').textContent = `${pending} ${pending === 1 ? 'attivo' : 'attivi'}`;
 
@@ -1756,6 +2291,7 @@
         wrap.innerHTML = `<div class="text-xs text-slate-400 italic">${isCoach ? `Nessun test assegnato a ${window.escapeHtml(selectedAthleteName)}.` : 'Nessun test assegnato al momento.'}</div>`;
         return;
       }
+
       wrap.innerHTML = list.map(t => `
         <div class="p-3 rounded-xl bg-[#0f172a] border ${t.completed ? 'border-emerald-500/40' : 'border-gold-500/40'} space-y-2">
           <div class="flex items-start justify-between gap-2">
@@ -1790,11 +2326,9 @@
         wrap.innerHTML = '<div class="text-xs text-amber-300">Inserisci un tempo realistico tra 40:00 e 3:00:00 (formato H:MM:SS).</div>';
         return;
       }
-      // Distribuzione tipica: 50% corsa (8x1km), 44% stazioni, 6% Roxzone
-      const runTotal = totalSec * 0.50;
-      const runPerKm = runTotal / 8;
+      const runPerKm = (totalSec * 0.50) / 8;
       const roxzone = totalSec * 0.06;
-      const stationShares = [
+      const stations = [
         { name: '1. SkiErg (1000 m)', share: 0.055 },
         { name: '2. Sled Push (50 m)', share: 0.048 },
         { name: '3. Sled Pull (50 m)', share: 0.068 },
@@ -1815,7 +2349,7 @@
           <strong class="text-sky-300 tabular-nums">${window.formatSec(roxzone)}</strong>
         </div>
         <div class="grid grid-cols-1 gap-1 pt-1">
-          ${stationShares.map(st => `
+          ${stations.map(st => `
             <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#0f172a] border border-slate-800 text-[11px]">
               <span class="text-slate-300">${st.name}</span>
               <strong class="text-emerald-400 tabular-nums">${window.formatSec(totalSec * st.share)}</strong>
@@ -1825,11 +2359,10 @@
       `;
     };
 
-    // Guida Rapida Pesi Ufficiali HYROX 2026/27
+    // Pesi Ufficiali HYROX 2026/27
     window.setPesiDivision = function (div) {
       window.pesiDivision = div;
-      const mixedBtn = document.getElementById('pcatMixedBtn');
-      if (mixedBtn) mixedBtn.classList.toggle('hidden', div !== 'Doubles');
+      document.getElementById('pcatMixedBtn')?.classList.toggle('hidden', div !== 'Doubles');
       if (div !== 'Doubles' && window.pesiCategory === 'Mixed') window.pesiCategory = 'Uomo';
       document.querySelectorAll('.pdiv-btn').forEach(b => {
         b.className = b.dataset.pdiv === div
@@ -1854,8 +2387,6 @@
       if (!wrap) return;
       const d = window.pesiDivision;
       const c = window.pesiCategory;
-
-      // Open Women & Doubles Women
       let spec = { push: '102 kg', pull: '78 kg', carry: '2 × 16 kg', lunges: '10 kg', wb: '4 kg (target 2.70 m)' };
       if ((d === 'Open' && c === 'Uomo') || (d === 'Doubles' && c === 'Uomo')) {
         spec = { push: '152 kg', pull: '103 kg', carry: '2 × 24 kg', lunges: '20 kg', wb: '6 kg (target 3.00 m)' };
@@ -1866,7 +2397,6 @@
       } else if (d === 'Doubles' && c === 'Mixed') {
         spec = { push: '152 kg', pull: '103 kg', carry: '2 × 24 kg', lunges: '20 kg', wb: '6 kg (2.70 m Donna / 3.00 m Uomo)' };
       }
-
       const rows = [
         ['1. SkiErg', '1000 m (damper iniziale 6)'],
         ['2. Sled Push (4×12.5 m)', `${spec.push} incl. slitta`],
@@ -1885,18 +2415,10 @@
       `).join('');
     };
 
-    // -----------------------------------------------------------------------
-    // TIMER WOD (Stopwatch, For Time, AMRAP, EMOM + Web Audio API)
-    // -----------------------------------------------------------------------
-    window.timerState = {
-      mode: 'stopwatch',
-      running: false,
-      elapsedSec: 0,
-      remainingSec: 0,
-      lastEmomRound: 0,
-      intervalId: null,
-      laps: []
-    };
+    // =======================================================================
+    // 10. TIMER WOD (STOPWATCH, FOR TIME, AMRAP, EMOM)
+    // =======================================================================
+    window.timerState = { mode: 'stopwatch', running: false, elapsedSec: 0, remainingSec: 0, lastEmomRound: 0, intervalId: null, laps: [] };
 
     window.toggleTimerSound = function () {
       window.timerSoundEnabled = !window.timerSoundEnabled;
@@ -1962,7 +2484,6 @@
         phase.className = 'inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500/20 text-amber-300';
         return;
       }
-
       window.playTimerBeep(980, 180);
       st.running = true;
       btn.textContent = '⏸ Pausa';
@@ -1976,10 +2497,7 @@
         if (st.mode === 'amrap') {
           st.remainingSec = Math.max(0, target - st.elapsedSec);
           if (st.remainingSec <= 3 && st.remainingSec > 0) window.playTimerBeep(660, 120);
-          if (st.remainingSec === 0) {
-            window.finishTimer();
-            return;
-          }
+          if (st.remainingSec === 0) return window.finishTimer();
         } else if (st.mode === 'fortime' || st.mode === 'emom') {
           if (st.mode === 'emom') {
             const iv = Math.max(15, parseInt(document.getElementById('timerParam2')?.value || '60', 10));
@@ -1989,10 +2507,7 @@
               window.playTimerBeep(1040, 220);
             }
           }
-          if (st.elapsedSec >= target) {
-            window.finishTimer();
-            return;
-          }
+          if (st.elapsedSec >= target) return window.finishTimer();
         }
         window.updateTimerDisplay();
       }, 1000);
@@ -2033,8 +2548,7 @@
     window.recordTimerLap = function () {
       const t = document.getElementById('timerDisplay')?.textContent || '00:00';
       window.timerState.laps.unshift(t);
-      const wrap = document.getElementById('timerLapsList');
-      wrap.innerHTML = window.timerState.laps.map((lap, i) => `
+      document.getElementById('timerLapsList').innerHTML = window.timerState.laps.map((lap, i) => `
         <div class="flex justify-between px-3 py-1.5 rounded-lg bg-[#0f172a] border border-slate-800 text-xs">
           <span class="text-slate-400">Giro #${window.timerState.laps.length - i}</span>
           <strong class="text-gold-400 tabular-nums">${lap}</strong>
@@ -2047,9 +2561,9 @@
       window.copiaTestoSicuro(t, `Tempo ${t} copiato!`);
     };
 
-    // -----------------------------------------------------------------------
-    // SFIDE / EVENTI — REGOLE COACH, BLOCCO DINAMICO & AVVISI AUTOMATICI
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 11. SFIDE / EVENTI, REGOLE COACH E PROMEMORIA AUTOMATICI
+    // =======================================================================
     window.isUtentePrenotatoSfida = function (sf) {
       if (!sf) return false;
       const myUid = window.getCurrentOwnerId();
@@ -2060,8 +2574,8 @@
 
     window.getEventSettings = function () {
       const raw = window.appState.eventSettings || {};
-      const validModes = ['lock_before', 'always_locked', 'always_allowed'];
-      const mode = validModes.includes(raw.bookingLockMode) ? raw.bookingLockMode : 'lock_before';
+      const valid = ['lock_before', 'always_locked', 'always_allowed'];
+      const mode = valid.includes(raw.bookingLockMode) ? raw.bookingLockMode : 'lock_before';
       const parsedLock = parseInt(raw.bookingLockMinutes, 10);
       const parsedRem = parseInt(raw.reminderLeadMinutes, 10);
       return {
@@ -2072,10 +2586,10 @@
     };
 
     window.applicaImpostazioniEventi = function (data = {}) {
-      const validModes = ['lock_before', 'always_locked', 'always_allowed'];
+      const valid = ['lock_before', 'always_locked', 'always_allowed'];
       const prev = window.getEventSettings();
       const next = {
-        bookingLockMode: validModes.includes(data.bookingLockMode) ? data.bookingLockMode : prev.bookingLockMode,
+        bookingLockMode: valid.includes(data.bookingLockMode) ? data.bookingLockMode : prev.bookingLockMode,
         bookingLockMinutes: Number.isFinite(parseInt(data.bookingLockMinutes, 10))
           ? Math.max(5, Math.min(10080, parseInt(data.bookingLockMinutes, 10)))
           : prev.bookingLockMinutes,
@@ -2093,7 +2607,6 @@
 
     window.aggiornaTestoRegolaSfide = function () {
       const s = window.getEventSettings();
-      window.EVENT_REMINDER_LEAD_MS = s.reminderLeadMinutes * 60000;
       const descEl = document.getElementById('sfidePolicyDesc');
       const lblEl = document.getElementById('sfidaDataOraLabel');
       const lockTxt = window.formatDurataMinuti(s.bookingLockMinutes);
@@ -2101,7 +2614,6 @@
       const remClause = s.reminderLeadMinutes > 0
         ? ` Avviso automatico <strong class="text-gold-400">${remTxt} prima</strong> dell'inizio.`
         : ' Avviso automatico disattivato dal Coach.';
-
       if (descEl) {
         if (s.bookingLockMode === 'always_locked') {
           descEl.innerHTML = `🔒 Regola del Coach: una volta confermata, la prenotazione <strong class="text-slate-200">non può più essere tolta</strong>.${remClause}`;
@@ -2135,9 +2647,7 @@
       try {
         if (!('Notification' in window)) {
           btn.textContent = '🔔 Promemoria in-app';
-          return;
-        }
-        if (Notification.permission === 'granted') {
+        } else if (Notification.permission === 'granted') {
           btn.textContent = '✅ Notifiche attive';
         } else if (Notification.permission === 'denied') {
           btn.textContent = '🔕 Notifiche bloccate';
@@ -2152,14 +2662,12 @@
     window.richiediPermessoNotifiche = async function (silent = false) {
       try {
         if (!('Notification' in window)) {
-          if (!silent) window.showToast('In questo browser restano attivi i promemoria interni nell’app.');
+          if (!silent) window.showToast('Restano attivi i promemoria interni nell’app.');
           return;
         }
         const perm = await Notification.requestPermission();
         window.aggiornaStatoPermessoNotifiche();
-        if (!silent) {
-          window.showToast(perm === 'granted' ? 'Notifiche attivate!' : 'Promemoria attivi dentro l’app.');
-        }
+        if (!silent) window.showToast(perm === 'granted' ? 'Notifiche attivate!' : 'Promemoria attivi dentro l’app.');
       } catch (err) {
         if (!silent) window.showToast('Promemoria attivi dentro l’app.');
       }
@@ -2170,20 +2678,17 @@
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(title, { body });
         }
-      } catch (err) {
-        // Ignora in iframe restrittivi
-      }
+      } catch (err) {}
     };
 
-    window.creaSfida = function () {
+    window.creaSfida = async function () {
       const tipo = document.getElementById('sfidaTipo')?.value || 'evento';
       const titolo = document.getElementById('sfidaTitle')?.value.trim() || '';
       const dettagli = document.getElementById('sfidaDetails')?.value.trim() || '';
       const dataOra = document.getElementById('sfidaDataOra')?.value || '';
       if (!titolo) return window.showToast('Inserisci il titolo dell’evento o della sfida.');
 
-      window.appState.sfide.unshift({
-        docId: `sf_${Date.now()}`,
+      const sfida = {
         tipo,
         titolo,
         dettagli,
@@ -2195,11 +2700,23 @@
         ownerId: window.getCurrentOwnerId(),
         autore: window.getCurrentDisplayName(),
         createdAt: Date.now()
-      });
+      };
+
+      if (window.isFirebaseUserActive()) {
+        try {
+          await window.db.collection('sfide').add(sfida);
+        } catch (err) {
+          console.warn('Errore creazione sfida:', err);
+          return window.showToast('Impossibile pubblicare l’evento online.');
+        }
+      } else {
+        window.appState.sfide.unshift({ docId: `sf_${Date.now()}`, ...sfida });
+        window.saveLocalState();
+        window.renderSfide();
+        window.aggiornaHomeStats();
+      }
       document.getElementById('sfidaTitle').value = '';
       document.getElementById('sfidaDetails').value = '';
-      window.renderSfide();
-      window.aggiornaHomeStats();
       window.showToast('Evento / sfida pubblicato!');
     };
 
@@ -2210,41 +2727,54 @@
       const lockMs = s.bookingLockMinutes * 60000;
       const lockTxt = window.formatDurataMinuti(s.bookingLockMinutes);
       const remTxt = window.formatDurataMinuti(s.reminderLeadMinutes);
-
       if (window.isUtentePrenotatoSfida(sf)) {
         return window.showToast(
           window.isPrenotazioneBloccata(sf)
-            ? '🔒 Prenotazione bloccata secondo la regola del Coach: non può più essere rimossa.'
-            : 'Sei già prenotato. Puoi usare "Annulla prenotazione" finché consentito.'
+            ? '🔒 Prenotazione bloccata secondo la regola del Coach.'
+            : 'Sei già prenotato a questo evento.'
         );
       }
-
       const eventMs = window.parseEventDateMs(sf.dataOra);
-      if (eventMs && Date.now() > eventMs) {
-        return window.showToast('Questo evento è già iniziato o concluso.');
-      }
+      if (eventMs && Date.now() > eventMs) return window.showToast('Questo evento è già iniziato o concluso.');
 
       let msg = `Confermi la prenotazione per "${sf.titolo}"?`;
       if (s.bookingLockMode === 'always_locked') {
-        msg += '\nRegola del Coach: una volta confermata, la prenotazione NON potrà più essere tolta.';
+        msg += '\nRegola del Coach: una volta confermata, NON potrà più essere tolta.';
       } else if (s.bookingLockMode === 'always_allowed') {
-        msg += '\nPotrai annullarla in qualsiasi momento prima dell’inizio.';
+        msg += '\nPotrai annullarla liberamente fino all’inizio.';
       } else if (eventMs && (eventMs - Date.now()) <= lockMs) {
-        msg += `\nManca meno di ${lockTxt} all’inizio: una volta confermata, la prenotazione NON potrà più essere tolta.`;
+        msg += `\nManca meno di ${lockTxt}: una volta confermata, NON potrà più essere tolta.`;
       } else if (eventMs) {
         msg += `\nPotrai annullarla fino alle ${window.formatOraHHMM(eventMs - lockMs)} (${lockTxt} prima). Poi non sarà più rimovibile.`;
       }
       if (eventMs && s.reminderLeadMinutes > 0) {
-        msg += `\nRiceverai un avviso automatico ${remTxt} prima.`;
+        msg += `\nAvviso automatico ${remTxt} prima dell’inizio.`;
       }
 
-      window.apriConferma(msg, () => {
+      window.apriConferma(msg, async () => {
+        if ('Notification' in window && Notification.permission === 'default') {
+          window.richiediPermessoNotifiche(true);
+        }
         const nome = window.getCurrentDisplayName();
         const myUid = window.getCurrentOwnerId();
-        if (!sf.partecipanti.includes(nome)) sf.partecipanti.push(nome);
-        if (!sf.partecipantiUid.includes(myUid)) sf.partecipantiUid.push(myUid);
-        window.renderSfide();
-        window.aggiornaHomeStats();
+        if (window.isFirebaseUserActive()) {
+          try {
+            await window.db.collection('sfide').doc(docId).update({
+              partecipanti: firebase.firestore.FieldValue.arrayUnion(nome),
+              partecipantiUid: firebase.firestore.FieldValue.arrayUnion(myUid)
+            });
+          } catch (err) {
+            return window.showToast('Errore prenotazione online, riprova.');
+          }
+        } else {
+          if (!Array.isArray(sf.partecipanti)) sf.partecipanti = [];
+          if (!Array.isArray(sf.partecipantiUid)) sf.partecipantiUid = [];
+          if (!sf.partecipanti.includes(nome)) sf.partecipanti.push(nome);
+          if (!sf.partecipantiUid.includes(myUid)) sf.partecipantiUid.push(myUid);
+          window.saveLocalState();
+          window.renderSfide();
+          window.aggiornaHomeStats();
+        }
         window.controllaPromemoriaEventi();
         window.showToast('Prenotazione confermata!');
       });
@@ -2254,56 +2784,88 @@
       const sf = window.appState.sfide.find(x => x.docId === docId);
       if (!sf) return;
       const s = window.getEventSettings();
-      const lockTxt = window.formatDurataMinuti(s.bookingLockMinutes);
       if (window.isPrenotazioneBloccata(sf)) {
         window.renderSfide();
         return window.showToast(
           s.bookingLockMode === 'always_locked'
-            ? '🔒 Per regola del Coach, le prenotazioni confermate non possono più essere tolte.'
-            : `🔒 Tempo scaduto: manca meno di ${lockTxt} all’evento, la prenotazione non può più essere tolta.`
+            ? '🔒 Per regola del Coach, le prenotazioni non possono più essere tolte.'
+            : `🔒 Tempo scaduto: manca meno di ${window.formatDurataMinuti(s.bookingLockMinutes)} all’evento.`
         );
       }
 
-      window.apriConferma(`Vuoi annullare la tua prenotazione per "${sf.titolo}"?`, () => {
+      window.apriConferma(`Vuoi annullare la tua prenotazione per "${sf.titolo}"?`, async () => {
         const myUid = window.getCurrentOwnerId();
-        const myNameLower = window.getCurrentDisplayName().toLowerCase();
-        sf.partecipanti = sf.partecipanti.filter(n => String(n || '').trim().toLowerCase() !== myNameLower);
-        sf.partecipantiUid = sf.partecipantiUid.filter(u => u !== myUid);
-        window.renderSfide();
-        window.renderHomeEventReminderBanner();
-        window.aggiornaHomeStats();
+        const myName = window.getCurrentDisplayName();
+        const myNameLower = myName.toLowerCase();
+        const curPart = Array.isArray(sf.partecipanti) ? [...sf.partecipanti] : [];
+        const namesToRemove = new Set([myName]);
+        curPart.forEach(n => {
+          if (String(n || '').trim().toLowerCase() === myNameLower) namesToRemove.add(n);
+        });
+
+        if (window.isFirebaseUserActive()) {
+          try {
+            await window.db.collection('sfide').doc(docId).update({
+              partecipanti: firebase.firestore.FieldValue.arrayRemove(...Array.from(namesToRemove)),
+              partecipantiUid: firebase.firestore.FieldValue.arrayRemove(myUid)
+            });
+          } catch (err) {
+            return window.showToast('Errore annullamento prenotazione.');
+          }
+        } else {
+          sf.partecipanti = curPart.filter(n => !namesToRemove.has(n));
+          sf.partecipantiUid = (sf.partecipantiUid || []).filter(u => u !== myUid);
+          window.saveLocalState();
+          window.renderSfide();
+          window.renderHomeEventReminderBanner();
+          window.aggiornaHomeStats();
+        }
         window.showToast('Prenotazione annullata.');
       });
     };
 
-    window.sorteggiaCoppie = function (docId) {
+    window.sorteggiaCoppie = async function (docId) {
       const sf = window.appState.sfide.find(x => x.docId === docId);
       if (!sf || (sf.partecipanti || []).length < 2) {
-        return window.showToast('Servono almeno 2 partecipanti prenotati per sorteggiare le coppie.');
+        return window.showToast('Servono almeno 2 partecipanti prenotati.');
       }
       const pool = [...sf.partecipanti];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      const pairs = [];
+      const coppie = [];
       for (let i = 0; i < pool.length; i += 2) {
-        pairs.push(pool[i + 1] ? `${pool[i]} + ${pool[i + 1]}` : `${pool[i]} (Jolly)`);
+        coppie.push(pool[i + 1] ? `${pool[i]} + ${pool[i + 1]}` : `${pool[i]} (Jolly)`);
       }
-      sf.coppie = pairs;
-      window.renderSfide();
+
+      if (window.isFirebaseUserActive()) {
+        await window.db.collection('sfide').doc(docId).update({ coppie });
+      } else {
+        sf.coppie = coppie;
+        window.saveLocalState();
+        window.renderSfide();
+      }
       window.showToast('🎲 Coppie sorteggiate!');
     };
 
-    window.salvaRisultatoSfida = function (docId) {
+    window.salvaRisultatoSfida = async function (docId) {
       const sf = window.appState.sfide.find(x => x.docId === docId);
       if (!sf) return;
       const inp = document.getElementById(`sfida_res_${docId}`);
       const score = inp?.value.trim() || '';
       if (!score) return window.showToast('Inserisci un risultato.');
-      sf.risultati.unshift({ nome: window.getCurrentDisplayName(), score });
+      const item = { nome: window.getCurrentDisplayName(), score };
+      if (window.isFirebaseUserActive()) {
+        await window.db.collection('sfide').doc(docId).update({
+          risultati: firebase.firestore.FieldValue.arrayUnion(item)
+        });
+      } else {
+        sf.risultati = [item, ...(sf.risultati || [])];
+        window.saveLocalState();
+        window.renderSfide();
+      }
       inp.value = '';
-      window.renderSfide();
       window.showToast('Risultato salvato!');
     };
 
@@ -2318,15 +2880,20 @@
         return window.showToast(
           s.bookingLockMode === 'always_locked'
             ? 'Non eliminabile: ci sono prenotazioni bloccate dal Coach.'
-            : `Non eliminabile: ci sono prenotazioni bloccate (manca meno di ${window.formatDurataMinuti(s.bookingLockMinutes)} all’evento).`
+            : `Non eliminabile: prenotazioni bloccate (manca meno di ${window.formatDurataMinuti(s.bookingLockMinutes)}).`
         );
       }
 
-      window.apriConferma('Eliminare questo evento / sfida?', () => {
-        window.appState.sfide = window.appState.sfide.filter(x => x.docId !== docId);
-        window.renderSfide();
-        window.renderHomeEventReminderBanner();
-        window.aggiornaHomeStats();
+      window.apriConferma('Eliminare questo evento / sfida?', async () => {
+        if (window.isFirebaseUserActive()) {
+          await window.db.collection('sfide').doc(docId).delete();
+        } else {
+          window.appState.sfide = window.appState.sfide.filter(x => x.docId !== docId);
+          window.saveLocalState();
+          window.renderSfide();
+          window.renderHomeEventReminderBanner();
+          window.aggiornaHomeStats();
+        }
         window.showToast('Evento eliminato.');
       });
     };
@@ -2364,9 +2931,7 @@
         const hasLockedBookings = partCount > 0 && !isPast && isLocked;
         const canDel = (isCoach || s.ownerId === myUid) && !hasLockedBookings;
         const isDelLocked = (isCoach || s.ownerId === myUid) && hasLockedBookings;
-        const lockBadgeText = settings.bookingLockMode === 'always_locked'
-          ? 'Non rimovibile'
-          : `Bloccata (-${lockTxt})`;
+        const lockBadgeText = settings.bookingLockMode === 'always_locked' ? 'Non rimovibile' : `Bloccata (-${lockTxt})`;
 
         const metaParts = [];
         if (eventMs) {
@@ -2393,7 +2958,7 @@
               </div>
               ${canDel
                 ? `<button type="button" onclick="window.eliminaSfida('${window.escapeHtml(s.docId)}')" class="text-rose-400 text-xs font-bold px-1 shrink-0">✕</button>`
-                : (isDelLocked ? `<span title="Evento bloccato dalle regole prenotazioni del Coach" class="text-[11px] text-slate-500 shrink-0">🔒</span>` : '')
+                : (isDelLocked ? `<span title="Evento bloccato dalle regole del Coach" class="text-[11px] text-slate-500 shrink-0">🔒</span>` : '')
               }
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -2440,7 +3005,6 @@
         dot?.classList.add('hidden');
         return;
       }
-
       const now = Date.now();
       const imminenti = (window.appState.sfide || [])
         .filter(sf => {
@@ -2455,7 +3019,6 @@
         banner.className = 'hidden';
         return;
       }
-
       const prox = imminenti[0];
       const eventMs = window.parseEventDateMs(prox.dataOra);
       const minsLeft = Math.max(1, Math.ceil((eventMs - now) / 60000));
@@ -2485,6 +3048,7 @@
       const leadMs = s.reminderLeadMinutes * 60000;
       const now = Date.now();
       const myUid = window.getCurrentOwnerId();
+      const sentMap = window.safeLocalGet(window.EVENT_REMINDER_SENT_KEY, {});
       let triggeredAny = false;
 
       if (leadMs > 0) {
@@ -2495,8 +3059,9 @@
           const diffMs = eventMs - now;
           if (diffMs > 0 && diffMs <= leadMs) {
             const key = `${myUid}_${sf.docId}_${eventMs}_${s.reminderLeadMinutes}`;
-            if (!window._sentRemindersMap[key]) {
-              window._sentRemindersMap[key] = true;
+            if (!sentMap[key]) {
+              sentMap[key] = true;
+              window.safeLocalSet(window.EVENT_REMINDER_SENT_KEY, sentMap);
               const minsLeft = Math.max(1, Math.ceil(diffMs / 60000));
               const msg = `Tra ${window.formatDurataMinuti(minsLeft)} inizia "${sf.titolo}" (${window.formatDataOraIt(eventMs)}). Preparati!`;
               window.appState.eventReminders.unshift({
@@ -2507,6 +3072,7 @@
                 letta: false,
                 createdAt: now
               });
+              window.safeLocalSet(window.EVENT_REMINDER_LIST_KEY, window.appState.eventReminders.slice(0, 40));
               window.playTimerBeep(880, 150);
               window.inviaNotificaDispositivo(`⏰ HYROX LAB (-${window.formatDurataMinuti(s.reminderLeadMinutes)})`, msg);
               triggeredAny = true;
@@ -2516,7 +3082,7 @@
       }
 
       const lockSig = `${s.bookingLockMode}:${s.bookingLockMinutes}:${s.reminderLeadMinutes}|` +
-        window.appState.sfide.map(sf => `${sf.docId}:${window.isPrenotazioneBloccata(sf) ? 1 : 0}`).join('|');
+        (window.appState.sfide || []).map(sf => `${sf.docId}:${window.isPrenotazioneBloccata(sf) ? 1 : 0}`).join('|');
       const changed = window._lastLockSignature !== undefined && window._lastLockSignature !== lockSig;
       window._lastLockSignature = lockSig;
 
@@ -2525,26 +3091,32 @@
       if (triggeredAny || changed) window.renderSfide();
     };
 
-    // -----------------------------------------------------------------------
-    // EXTRA: SIMULAZIONI (+ GRAFICO SVG), ALLENAMENTI, SCARPE PRIVATE, AVVISI
-    // -----------------------------------------------------------------------
-    window.aggiungiSimulazione = function () {
+    // =======================================================================
+    // 12. EXTRA: SIMULAZIONI (+ GRAFICO SVG), EXTRA/PR, SCARPE, AVVISI
+    // =======================================================================
+    window.aggiungiSimulazione = async function () {
       const date = document.getElementById('simDate')?.value || window.toInputDate(Date.now());
       const time = document.getElementById('simTime')?.value.trim() || '';
       const note = document.getElementById('simNote')?.value.trim() || '';
       if (!window.parseTimeToSec(time)) return window.showToast('Inserisci un tempo valido (es. 1:16:30).');
-      window.appState.simulazioni.push({
-        docId: `sim_${Date.now()}`,
+      const sim = {
         ownerId: window.getCurrentOwnerId(),
         ownerName: window.getCurrentDisplayName(),
         date,
         time,
-        note
-      });
+        note,
+        createdAt: Date.now()
+      };
+      if (window.isFirebaseUserActive()) {
+        await window.db.collection('simulazioni').add(sim);
+      } else {
+        window.appState.simulazioni.push({ docId: `sim_${Date.now()}`, ...sim });
+        window.saveLocalState();
+        window.renderSimulazioni();
+        window.aggiornaHomeStats();
+      }
       document.getElementById('simTime').value = '';
       document.getElementById('simNote').value = '';
-      window.renderSimulazioni();
-      window.aggiornaHomeStats();
       window.showToast('Simulazione salvata!');
     };
 
@@ -2552,26 +3124,22 @@
       const chartWrap = document.getElementById('simChartWrap');
       const listWrap = document.getElementById('simList');
       if (!chartWrap || !listWrap) return;
-
       const isCoach = window.ruoloUtenteCorrente === 'Coach';
       const myUid = window.getCurrentOwnerId();
       const visible = window.appState.simulazioni
         .filter(s => isCoach || s.ownerId === myUid)
-        .sort((a, b) => a.date.localeCompare(b.date));
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
 
       if (visible.length >= 2) {
         const secs = visible.map(s => window.parseTimeToSec(s.time));
         const minS = Math.min(...secs) - 120;
         const maxS = Math.max(...secs) + 120;
-        const w = 320;
-        const h = 115;
-        const padX = 28;
-        const padY = 18;
-        const pts = visible.map((s, i) => {
-          const x = padX + (i / (visible.length - 1)) * (w - padX * 2);
-          const y = padY + ((secs[i] - minS) / Math.max(1, maxS - minS)) * (h - padY * 2);
-          return { x, y, s };
-        });
+        const w = 320, h = 115, padX = 28, padY = 18;
+        const pts = visible.map((s, i) => ({
+          x: padX + (i / (visible.length - 1)) * (w - padX * 2),
+          y: padY + ((secs[i] - minS) / Math.max(1, maxS - minS)) * (h - padY * 2),
+          s
+        }));
         const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
         chartWrap.innerHTML = `
           <div class="text-[10px] font-bold text-slate-400 mb-1">Andamento tempi (più in alto = più veloce!)</div>
@@ -2582,12 +3150,12 @@
             ${pts.map(p => `
               <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.5" />
               <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">${window.escapeHtml(p.s.time)}</text>
-              <text x="${p.x.toFixed(1)}" y="${h - 2}" text-anchor="middle" fill="#94a3b8" font-size="8">${window.escapeHtml(p.s.date.slice(5))}</text>
+              <text x="${p.x.toFixed(1)}" y="${h - 2}" text-anchor="middle" fill="#94a3b8" font-size="8">${window.escapeHtml(String(p.s.date || '').slice(5))}</text>
             `).join('')}
           </svg>
         `;
       } else {
-        chartWrap.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-3">Aggiungi almeno 2 simulazioni per visualizzare il grafico dei progressi.</div>';
+        chartWrap.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-3">Aggiungi almeno 2 simulazioni per vedere il grafico dei progressi.</div>';
       }
 
       if (!visible.length) {
@@ -2610,24 +3178,22 @@
       }).join('');
     };
 
-    window.aggiungiAllenamento = function () {
+    window.aggiungiAllenamento = async function () {
       const title = document.getElementById('allTitle')?.value.trim();
       const tipo = document.getElementById('allTipo')?.value || 'WOD';
       const date = document.getElementById('allDate')?.value || window.toInputDate(Date.now());
       const note = document.getElementById('allNote')?.value.trim() || '';
       if (!title) return window.showToast('Inserisci il titolo dell’allenamento.');
-      window.appState.allenamenti.unshift({
-        docId: `all_${Date.now()}`,
-        ownerId: window.getCurrentOwnerId(),
-        ownerName: window.getCurrentDisplayName(),
-        title,
-        tipo,
-        date,
-        note
-      });
+      const item = { ownerId: window.getCurrentOwnerId(), ownerName: window.getCurrentDisplayName(), title, tipo, date, note, createdAt: Date.now() };
+      if (window.isFirebaseUserActive()) {
+        await window.db.collection('allenamenti').add(item);
+      } else {
+        window.appState.allenamenti.unshift({ docId: `all_${Date.now()}`, ...item });
+        window.saveLocalState();
+        window.renderAllenamenti();
+      }
       document.getElementById('allTitle').value = '';
       document.getElementById('allNote').value = '';
-      window.renderAllenamenti();
       window.showToast('Allenamento / PR salvato!');
     };
 
@@ -2653,35 +3219,46 @@
       `).join('');
     };
 
-    window.aggiungiScarpa = function () {
+    window.aggiungiScarpa = async function () {
       const model = document.getElementById('shoeModel')?.value.trim();
       const km = Math.max(0, parseInt(document.getElementById('shoeKm')?.value || '0', 10));
       const maxKm = Math.max(100, parseInt(document.getElementById('shoeMaxKm')?.value || '600', 10));
       if (!model) return window.showToast('Inserisci il modello di scarpe.');
-      window.appState.scarpe.unshift({
-        docId: `sh_${Date.now()}`,
-        ownerId: window.getCurrentOwnerId(),
-        model,
-        km,
-        maxKm
-      });
+      const shoe = { ownerId: window.getCurrentOwnerId(), model, km, maxKm, createdAt: Date.now() };
+      if (window.isFirebaseUserActive()) {
+        await window.db.collection('scarpe').add(shoe);
+      } else {
+        window.appState.scarpe.unshift({ docId: `sh_${Date.now()}`, ...shoe });
+        window.saveLocalState();
+        window.renderScarpe();
+      }
       document.getElementById('shoeModel').value = '';
       document.getElementById('shoeKm').value = '';
-      window.renderScarpe();
-      window.showToast('Scarpe aggiunte al tuo archivio privato!');
+      window.showToast('Scarpe aggiunte!');
     };
 
-    window.aggiungiKmScarpa = function (docId, delta) {
+    window.aggiungiKmScarpa = async function (docId, delta) {
       const s = window.appState.scarpe.find(x => x.docId === docId && x.ownerId === window.getCurrentOwnerId());
       if (!s) return;
-      s.km = Math.max(0, s.km + delta);
-      window.renderScarpe();
+      const nextKm = Math.max(0, s.km + delta);
+      if (window.isFirebaseUserActive()) {
+        await window.db.collection('scarpe').doc(docId).update({ km: nextKm });
+      } else {
+        s.km = nextKm;
+        window.saveLocalState();
+        window.renderScarpe();
+      }
     };
 
     window.eliminaScarpa = function (docId) {
-      window.apriConferma('Rimuovere questo paio di scarpe?', () => {
-        window.appState.scarpe = window.appState.scarpe.filter(s => s.docId !== docId);
-        window.renderScarpe();
+      window.apriConferma('Rimuovere questo paio di scarpe?', async () => {
+        if (window.isFirebaseUserActive()) {
+          await window.db.collection('scarpe').doc(docId).delete();
+        } else {
+          window.appState.scarpe = window.appState.scarpe.filter(s => s.docId !== docId);
+          window.saveLocalState();
+          window.renderScarpe();
+        }
       });
     };
 
@@ -2718,19 +3295,19 @@
       }).join('');
     };
 
-    window.pubblicaAvviso = function () {
+    window.pubblicaAvviso = async function () {
       const txt = document.getElementById('avvisoText')?.value.trim();
       if (!txt) return window.showToast('Scrivi prima il testo dell’avviso.');
-      window.appState.avvisi.unshift({
-        docId: `av_${Date.now()}`,
-        autore: window.getCurrentDisplayName(),
-        ruolo: window.ruoloUtenteCorrente,
-        testo: txt,
-        createdAt: Date.now()
-      });
+      const item = { ownerId: window.getCurrentOwnerId(), autore: window.getCurrentDisplayName(), ruolo: window.ruoloUtenteCorrente, testo: txt, createdAt: Date.now() };
+      if (window.isFirebaseUserActive()) {
+        await window.db.collection('avvisi').add(item);
+      } else {
+        window.appState.avvisi.unshift({ docId: `av_${Date.now()}`, ...item });
+        window.saveLocalState();
+        window.renderAvvisi();
+      }
       document.getElementById('avvisoText').value = '';
-      window.renderAvvisi();
-      window.showToast('Avviso pubblicato in bacheca!');
+      window.showToast('Avviso pubblicato!');
     };
 
     window.renderAvvisi = function () {
@@ -2740,28 +3317,30 @@
         <div class="p-3 rounded-xl bg-[#0f172a] border border-slate-700 space-y-1">
           <div class="flex items-center justify-between text-[10px]">
             <strong class="text-gold-400">${window.escapeHtml(a.autore)} (${window.escapeHtml(a.ruolo)})</strong>
-            <span class="text-slate-500">${window.formatDataOraIt(a.createdAt)}</span>
+            <span class="text-slate-500">${window.formatDataOraIt(a.createdAt || Date.now())}</span>
           </div>
           <p class="text-xs text-slate-200 leading-relaxed">${window.escapeHtml(a.testo)}</p>
         </div>
       `).join('');
       if (wrap) wrap.innerHTML = htmlItems || '<div class="text-xs text-slate-400 italic">Nessun avviso presente.</div>';
-      if (homePrev) homePrev.innerHTML = window.appState.avvisi.slice(0, 2).map(a => `
-        <div class="p-2.5 rounded-xl bg-[#0f172a] border border-slate-700/80 text-[11px] text-slate-300 leading-snug">
-          <strong class="text-gold-400">${window.escapeHtml(a.autore)}:</strong> ${window.escapeHtml(a.testo)}
-        </div>
-      `).join('') || '<div class="text-xs text-slate-400 italic">Nessun avviso recente.</div>';
+      if (homePrev) {
+        homePrev.innerHTML = window.appState.avvisi.slice(0, 2).map(a => `
+          <div class="p-2.5 rounded-xl bg-[#0f172a] border border-slate-700/80 text-[11px] text-slate-300 leading-snug">
+            <strong class="text-gold-400">${window.escapeHtml(a.autore)}:</strong> ${window.escapeHtml(a.testo)}
+          </div>
+        `).join('') || '<div class="text-xs text-slate-400 italic">Nessun avviso recente.</div>';
+      }
     };
 
-    // -----------------------------------------------------------------------
-    // NOTIFICHE & IMPOSTAZIONI (CON REGOLE EVENTI SOLO COACH)
-    // -----------------------------------------------------------------------
+    // =======================================================================
+    // 13. NOTIFICHE & IMPOSTAZIONI (CON REGOLE EVENTI SOLO COACH)
+    // =======================================================================
     window.getNotificheVisibili = function () {
       const myUid = window.getCurrentOwnerId();
       const isCoach = window.ruoloUtenteCorrente === 'Coach';
       const evRem = (window.appState.eventReminders || []).filter(r => r.ownerId === myUid);
       const testNotifs = isCoach ? (window.appState.notifications || []) : [];
-      return [...evRem, ...testNotifs].sort((a, b) => b.createdAt - a.createdAt);
+      return [...evRem, ...testNotifs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     };
 
     window.renderNotifiche = function () {
@@ -2781,7 +3360,7 @@
       list.innerHTML = all.map(n => `
         <div onclick="window.apriDaNotifica('${window.escapeHtml(n.type || 'event')}', '${window.escapeHtml(n.athleteUid || '')}')" class="p-3 rounded-xl bg-[#0f172a] border ${n.letta ? 'border-slate-800' : 'border-gold-500/50'} cursor-pointer space-y-1 hover:bg-slate-800/80 transition">
           <div class="text-xs text-slate-100 ${n.letta ? 'font-normal' : 'font-bold'}">${window.escapeHtml(n.testo)}</div>
-          <div class="text-[10px] text-slate-500">${window.formatDataOraIt(n.createdAt)}</div>
+          <div class="text-[10px] text-slate-500">${window.formatDataOraIt(n.createdAt || Date.now())}</div>
         </div>
       `).join('');
     };
@@ -2806,11 +3385,21 @@
       document.getElementById('notifModal')?.classList.remove('hidden');
     };
 
-    window.segnaNotificheLette = function () {
+    window.segnaNotificheLette = async function () {
       const myUid = window.getCurrentOwnerId();
       window.appState.eventReminders.forEach(r => { if (r.ownerId === myUid) r.letta = true; });
+      window.safeLocalSet(window.EVENT_REMINDER_LIST_KEY, window.appState.eventReminders);
+
       if (window.ruoloUtenteCorrente === 'Coach') {
-        window.appState.notifications.forEach(n => { n.letta = true; });
+        if (window.isFirebaseUserActive()) {
+          const unread = window.appState.notifications.filter(n => !n.letta && n.docId);
+          const batch = window.db.batch();
+          unread.forEach(n => batch.update(window.db.collection('notifications').doc(n.docId), { letta: true }));
+          if (unread.length) await batch.commit().catch(() => {});
+        } else {
+          window.appState.notifications.forEach(n => { n.letta = true; });
+          window.saveLocalState();
+        }
       }
       window.renderNotifiche();
       window.showToast('Notifiche segnate come lette.');
@@ -2833,9 +3422,7 @@
       const remVal = parseInt(document.getElementById('coachReminderMin')?.value || '0', 10);
       const lockPrev = document.getElementById('coachBookingLockPreview');
       const remPrev = document.getElementById('coachReminderPreview');
-      if (lockPrev) {
-        lockPrev.textContent = `${window.formatDurataMinuti(Math.max(5, Number.isFinite(lockVal) ? lockVal : 90))} prima`;
-      }
+      if (lockPrev) lockPrev.textContent = `${window.formatDurataMinuti(Math.max(5, Number.isFinite(lockVal) ? lockVal : 90))} prima`;
       if (remPrev) {
         const cleanRem = Math.max(0, Number.isFinite(remVal) ? remVal : 0);
         remPrev.textContent = cleanRem === 0 ? 'Disattivato' : `${window.formatDurataMinuti(cleanRem)} prima`;
@@ -2843,35 +3430,76 @@
       }
     };
 
-    window.salvaImpostazioniProfilo = function () {
+    window.renderCoachUsersList = function () {
+      const el = document.getElementById('coachUsersList');
+      if (!el) return;
+      el.innerHTML = window.appState.users.map(u => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-[11px]">
+          <span class="text-white font-semibold truncate">${window.escapeHtml(u.name || u.email || u.uid)}</span>
+          <span class="text-[10px] font-bold shrink-0 ${u.role === 'Coach' ? 'text-gold-400' : 'text-emerald-400'}">${window.escapeHtml(u.role || 'Atleta')}</span>
+        </div>
+      `).join('') || '<div class="text-[11px] text-slate-400 italic">Nessun utente trovato.</div>';
+    };
+
+    window.salvaImpostazioniProfilo = async function () {
       const newName = document.getElementById('settingsDisplayName')?.value.trim();
       if (!newName) return window.showToast('Il nome non può essere vuoto.');
+      const uid = window.getCurrentOwnerId();
       window.appState.currentUser.name = newName;
-      const found = window.appState.users.find(u => u.uid === window.appState.currentUser.uid);
-      if (found) found.name = newName;
       document.getElementById('headerUserName').textContent = newName;
-      window.popolaSelectAtleti();
+
+      if (window.isFirebaseUserActive()) {
+        try {
+          await window.db.collection('users').doc(uid).set({ name: newName }, { merge: true });
+          if (window.firebaseUser?.updateProfile) {
+            await window.firebaseUser.updateProfile({ displayName: newName });
+          }
+        } catch (err) {
+          console.warn('Aggiornamento profilo cloud:', err);
+          return window.showToast('Errore salvataggio profilo online.');
+        }
+      } else {
+        const found = window.appState.users.find(u => u.uid === uid);
+        if (found) found.name = newName;
+        window.saveLocalState();
+        window.popolaSelectAtleti();
+      }
       window.showToast('Profilo aggiornato!');
     };
 
-    window.salvaImpostazioniEventi = function () {
+    window.salvaImpostazioniEventi = async function () {
       if (window.ruoloUtenteCorrente !== 'Coach') {
         return window.showToast('Solo il Coach può modificare le regole delle prenotazioni.');
       }
       const bookingLockMode = document.getElementById('coachBookingLockMode')?.value || 'lock_before';
       const rawLock = parseInt(document.getElementById('coachBookingLockMin')?.value || '90', 10);
       const rawRem = parseInt(document.getElementById('coachReminderMin')?.value || '90', 10);
-      window.applicaImpostazioniEventi({
+      const payload = {
         bookingLockMode: ['lock_before', 'always_locked', 'always_allowed'].includes(bookingLockMode) ? bookingLockMode : 'lock_before',
         bookingLockMinutes: Math.max(5, Math.min(10080, Number.isFinite(rawLock) ? rawLock : 90)),
-        reminderLeadMinutes: Math.max(0, Math.min(10080, Number.isFinite(rawRem) ? rawRem : 90))
-      });
-      window.showToast('Regole prenotazioni ed eventi aggiornate per tutta la classe!');
+        reminderLeadMinutes: Math.max(0, Math.min(10080, Number.isFinite(rawRem) ? rawRem : 90)),
+        updatedAt: Date.now(),
+        updatedBy: window.getCurrentDisplayName()
+      };
+      window.applicaImpostazioniEventi(payload);
+
+      if (window.isFirebaseUserActive()) {
+        try {
+          await window.db.collection('config').doc('app_settings').set(payload, { merge: true });
+        } catch (err) {
+          console.warn('Errore salvataggio regole eventi Firestore:', err);
+          return window.showToast('Errore sul cloud: verifica le regole Firestore su config/app_settings.');
+        }
+      } else {
+        window.saveLocalState();
+      }
+      window.showToast('Regole prenotazioni ed eventi salvate per tutta la classe!');
     };
 
     window.apriImpostazioni = function () {
       document.getElementById('settingsAccount').textContent = window.getCurrentEmailLabel();
       document.getElementById('settingsRole').textContent = window.ruoloUtenteCorrente;
+      document.getElementById('settingsSyncMode').textContent = window.isFirebaseUserActive() ? '☁ Cloud Firebase' : '📱 Locale (demo)';
       document.getElementById('settingsDisplayName').value = window.getCurrentDisplayName();
       if (window.ruoloUtenteCorrente === 'Coach') {
         const s = window.getEventSettings();
@@ -2879,17 +3507,12 @@
         document.getElementById('coachBookingLockMin').value = String(s.bookingLockMinutes);
         document.getElementById('coachReminderMin').value = String(s.reminderLeadMinutes);
         window.onCambiaRegolaBloccoCoach();
-        document.getElementById('coachUsersList').innerHTML = window.appState.users.map(u => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-[11px]">
-            <span class="text-white font-semibold">${window.escapeHtml(u.name)}</span>
-            <span class="text-[10px] font-bold ${u.role === 'Coach' ? 'text-gold-400' : 'text-emerald-400'}">${u.role}</span>
-          </div>
-        `).join('');
+        window.renderCoachUsersList();
       }
       document.getElementById('settingsModal')?.classList.remove('hidden');
     };
 
-    // Chiusura rapida modali con tasto Escape
+    // Chiusura modali con Escape e navigazione frecce nel lightbox
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         window.chiudiModale('settingsModal');
@@ -2902,10 +3525,49 @@
       }
     });
 
-    // Avvio sicuro al caricamento della pagina: mostra subito la schermata login
+    // =======================================================================
+    // 14. AVVIO APP, PERSISTENZA SESSIONE E REGISTRAZIONE SERVICE WORKER PWA
+    // =======================================================================
     window.onload = function () {
       window.setTimerMode('stopwatch');
       window.aggiornaTestoRegolaSfide();
+
+      // Persistenza sessione automatica su refresh quando Firebase è configurato
+      if (window.firebaseReady && window.auth) {
+        const loader = document.getElementById('authBootLoader');
+        loader?.classList.remove('hidden');
+        window.auth.onAuthStateChanged(async (user) => {
+          try {
+            if (user) {
+              await window.gestisciUtenteFirebase(user);
+            } else {
+              window.fermaListenerCloud();
+              window.fermaMonitorPromemoriaEventi();
+              window.firebaseUser = null;
+              document.getElementById('appContainer')?.classList.add('hidden');
+              document.getElementById('loginScreen')?.classList.remove('hidden');
+            }
+          } catch (err) {
+            console.warn('Errore cambio stato auth:', err);
+          } finally {
+            loader?.classList.add('hidden');
+          }
+        });
+      }
+
+      // Registrazione Service Worker solo quando ospitata su dominio reale (/hyrox-lab/)
+      try {
+        const isHostedPwa = window.location.protocol === 'https:' &&
+          (window.location.pathname.startsWith('/hyrox-lab') || window.location.hostname.includes('hyrox-lab'));
+        if ('serviceWorker' in navigator && isHostedPwa) {
+          const swPath = window.location.pathname.startsWith('/hyrox-lab') ? '/hyrox-lab/sw.js' : '/sw.js';
+          navigator.serviceWorker.register(swPath)
+            .then(() => console.log('[HYROX LAB] Service Worker registrato:', swPath))
+            .catch((err) => console.warn('[HYROX LAB] Errore Service Worker:', err));
+        }
+      } catch (err) {
+        // Ignora in anteprima locale / iframe sandbox
+      }
     };
   </script>
 </body>
