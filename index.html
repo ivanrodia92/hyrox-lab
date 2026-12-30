@@ -88,10 +88,10 @@
           Accedi con Email e Password
         </button>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="window.loginAs('Atleta')" class="py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          <button type="button" onclick="window.loginWithSocialDemo('Google')" class="py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 transition">
             <span class="font-black text-blue-600">G</span> Google
           </button>
-          <button type="button" onclick="window.loginAs('Atleta')" class="py-2 rounded-xl bg-[#1877f2] hover:bg-[#166fe5] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          <button type="button" onclick="window.loginWithSocialDemo('Facebook')" class="py-2 rounded-xl bg-[#1877f2] hover:bg-[#166fe5] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
             <span class="font-black">f</span> Facebook
           </button>
         </div>
@@ -118,9 +118,14 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="window.toggleRole()" class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] border border-slate-700 text-[11px] font-bold text-slate-200 hover:border-gold-400/50 transition" title="Cambia ruolo">
-          ⇄ <span data-i18n="switch_role">Ruolo</span>
-        </button>
+        <div class="flex flex-col items-end gap-1">
+          <button type="button" onclick="window.toggleRole()" class="px-2.5 py-1 rounded-xl bg-[#1e293b] border border-slate-700 text-[10px] font-bold text-slate-200 hover:border-gold-400/50 transition" title="Cambia ruolo">
+            ⇄ <span data-i18n="switch_role">Ruolo</span>
+          </button>
+          <button type="button" onclick="window.logout()" class="px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[10px] font-bold text-rose-400 hover:bg-rose-500/25 transition" title="Esci e torna al login">
+            🚪 Esci
+          </button>
+        </div>
         <button type="button" onclick="window.openWeightsModal()" class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] border border-slate-700 text-[11px] font-bold text-gold-400 hover:border-gold-400/50 transition" title="Pesi Ufficiali HYROX">
           🏋️ HYROX
         </button>
@@ -1039,6 +1044,34 @@
       const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
       if (email.includes('coach')) return window.loginAs('Coach', displayName, email);
       window.loginAs('Atleta', displayName, email);
+    };
+
+    window.loginWithSocialDemo = function (provider) {
+      const emailInp = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
+      if (emailInp) {
+        const rawName = (emailInp.split('@')[0] || 'Atleta').replace(/[._-]+/g, ' ').trim();
+        const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+        const role = emailInp.includes('coach') ? 'Coach' : 'Atleta';
+        window.showToast(`Accesso con ${provider}: ${displayName}`);
+        return window.loginAs(role, displayName, emailInp);
+      }
+      window.showToast(`Accesso con ${provider} (demo). Inserisci una email sopra per usare un altro account.`);
+      window.loginAs('Atleta');
+    };
+
+    window.logout = function () {
+      try {
+        localStorage.removeItem('hyrox_demo_role');
+        localStorage.removeItem('hyrox_demo_name');
+        localStorage.removeItem('hyrox_demo_email');
+      } catch (e) {}
+      window.coachEditMode = 'readonly';
+      window._coachDraftDays = null;
+      document.getElementById('appContainer')?.classList.add('hidden');
+      document.getElementById('loginScreen')?.classList.remove('hidden');
+      const passInp = document.getElementById('loginPassInput');
+      if (passInp) passInp.value = '';
+      window.showToast('Sei uscito. Alla prossima!');
     };
 
     window.loginAs = function (role, customName, customEmail) {
