@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HYROX LAB — Anteprima Interattiva</title>
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#f59e0b">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https:/cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1057,8 +1055,16 @@
         window.showToast(`Accesso con ${provider}: ${displayName}`);
         return window.loginAs(role, displayName, emailInp);
       }
-      window.showToast(`Accesso con ${provider} (demo). Inserisci una email sopra per usare un altro account.`);
-      window.loginAs('Atleta');
+      const typed = window.prompt(`Inserisci la tua email ${provider} (demo):`, '');
+      const cleanEmail = (typed || '').trim().toLowerCase();
+      if (cleanEmail && cleanEmail.includes('@')) {
+        const rawName = (cleanEmail.split('@')[0] || 'Atleta').replace(/[._-]+/g, ' ').trim();
+        const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+        const role = cleanEmail.includes('coach') ? 'Coach' : 'Atleta';
+        window.showToast(`Accesso con ${provider}: ${displayName}`);
+        return window.loginAs(role, displayName, cleanEmail);
+      }
+      window.showToast(`Accesso ${provider} annullato: inserisci un'email valida.`);
     };
 
     window.logout = function () {
@@ -3288,12 +3294,5 @@
       } catch (e) {}
     });
   </script>
-<script>
-     if ('serviceWorker' in navigator) {
-       window.addEventListener('load', () => {
-         navigator.serviceWorker.register('./sw.js');
-       });
-     }
-   </script>
 </body>
 </html>
