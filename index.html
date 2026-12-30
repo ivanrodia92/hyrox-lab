@@ -7,6 +7,8 @@
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#f59e0b">
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -1073,6 +1075,9 @@
         localStorage.removeItem('hyrox_demo_name');
         localStorage.removeItem('hyrox_demo_email');
       } catch (e) {}
+      if (typeof window._firebaseSignOut === 'function') {
+        window._firebaseSignOut().catch(() => {});
+      }
       window.coachEditMode = 'readonly';
       window._coachDraftDays = null;
       document.getElementById('appContainer')?.classList.add('hidden');
@@ -3292,6 +3297,90 @@
           window.loginAs(savedRole, savedName || undefined, savedEmail || undefined);
         }
       } catch (e) {}
+    });
+  </script>
+
+  <!-- Firebase Auth Reale (Google + Email/Password) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjjJoQM3jP4JUrf5Q1jqe-0t429My1UaA",
+      authDomain: "hyrox-lab.firebaseapp.com",
+      projectId: "hyrox-lab",
+      storageBucket: "hyrox-lab.firebasestorage.app",
+      messagingSenderId: "229999461772",
+      appId: "1:229999461772:web:8123d67b04cdf9a64c02a9",
+      measurementId: "G-0NB3QFHVPH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+    const COACH_EMAILS = ['coach@hyroxlab.it', 'ivanrodia92@gmail.com'];
+
+    function resolveUserFromFirebase(user) {
+      const email = (user.email || '').toLowerCase();
+      const rawName = (user.displayName || email.split('@')[0] || 'Atleta').replace(/[._-]+/g, ' ').trim();
+      const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      const role = COACH_EMAILS.includes(email) || email.includes('coach') ? 'Coach' : 'Atleta';
+      return { role, displayName, email };
+    }
+
+    // Disconnessione reale Firebase richiamata da window.logout()
+    window._firebaseSignOut = () => signOut(auth);
+
+    // Override del pulsante Google con login reale Firebase
+    window.loginWithSocialDemo = async function (provider) {
+      if (provider === 'Google') {
+        try {
+          const result = await signInWithPopup(auth, googleProvider);
+          const { role, displayName, email } = resolveUserFromFirebase(result.user);
+          window.showToast(`Accesso Google riuscito: ${displayName}`);
+          window.loginAs(role, displayName, email);
+        } catch (err) {
+          console.error('Errore Google Sign-In:', err);
+          window.showToast('Accesso Google non completato. Controlla che ivanrodia92.github.io sia nei domini autorizzati di Firebase.');
+        }
+        return;
+      }
+      window.showToast('Login Facebook non ancora configurato su Firebase. Usa Google o Email.');
+    };
+
+    // Override del login Email e Password con Firebase Auth
+    window.loginWithEmail = async function () {
+      const email = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
+      const pass = document.getElementById('loginPassInput')?.value || '';
+      if (!email || !pass) {
+        return window.showToast('Inserisci email e password per accedere.');
+      }
+      try {
+        const result = await signInWithEmailAndPassword(auth, email, pass);
+        const { role, displayName } = resolveUserFromFirebase(result.user);
+        window.showToast(`Bentornato ${displayName}!`);
+        window.loginAs(role, displayName, email);
+      } catch (err) {
+        console.error('Errore Email Sign-In:', err);
+        window.showToast('Email o password non validi.');
+      }
+    };
+
+    // Mantiene sincronizzato l'utente reale anche al ricaricamento della pagina
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const { role, displayName, email } = resolveUserFromFirebase(user);
+        window.loginAs(role, displayName, email);
+      }
     });
   </script>
 </body>
