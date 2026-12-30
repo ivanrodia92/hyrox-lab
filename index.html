@@ -158,7 +158,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="text-[11px] font-bold text-gold-400 uppercase tracking-wider" data-i18n="home_next_race">Prossima Gara</span>
-              <div id="homeRaceNameDisplay" class="text-base font-black text-white mt-0.5">HYROX Milano</div>
+              <div id="homeRaceNameDisplay" class="text-base font-black text-white mt-0.5">HYROX Bari</div>
               <div id="homeRaceMetaDisplay" class="text-[11px] text-slate-400">Open Men • 2027</div>
             </div>
             <button type="button" onclick="window.toggleRaceEditor()" class="px-2.5 py-1 rounded-lg bg-[#090e1a] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-gold-500/50 hover:text-gold-400 transition" data-i18n="home_edit_race">
@@ -177,22 +177,25 @@
               <select id="homeRacePresetSelect" onchange="window.onSelectHyroxRacePreset(this.value)" class="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
                 <option value="" data-i18n="home_race_select_default">— Seleziona dal calendario ufficiale 2027 —</option>
                 <optgroup label="Italia">
-                  <option value="HYROX Torino|2027-02-06">HYROX Torino — 6 Feb 2027</option>
-                  <option value="HYROX Roma|2027-03-20">HYROX Roma — 20 Mar 2027</option>
-                  <option value="HYROX Milano|2027-04-17">HYROX Milano — 17 Apr 2027</option>
-                  <option value="HYROX Bologna|2027-05-15">HYROX Bologna — 15 Mag 2027</option>
+                  <option value="HYROX Verona|2027-01-28">HYROX Verona — 28-31 Gen 2027</option>
+                  <option value="HYROX Bari|2027-04-02">HYROX Bari — 2-4 Apr 2027</option>
+                  <option value="HYROX Rimini|2027-05-27">HYROX Rimini — 27-30 Mag 2027</option>
                 </optgroup>
                 <optgroup label="Europa">
-                  <option value="HYROX Manchester|2027-01-23">HYROX Manchester — 23 Gen 2027</option>
-                  <option value="HYROX Parigi|2027-02-13">HYROX Parigi — 13 Feb 2027</option>
-                  <option value="HYROX Vienna|2027-02-20">HYROX Vienna — 20 Feb 2027</option>
-                  <option value="HYROX Madrid|2027-03-06">HYROX Madrid — 6 Mar 2027</option>
-                  <option value="HYROX Londra|2027-05-01">HYROX Londra — 1 Mag 2027</option>
-                  <option value="HYROX Berlino|2027-05-22">HYROX Berlino — 22 Mag 2027</option>
-                  <option value="HYROX Barcellona|2027-06-05">HYROX Barcellona — 5 Giu 2027</option>
+                  <option value="HYROX Manchester|2027-01-20">HYROX Manchester — 20-31 Gen 2027</option>
+                  <option value="HYROX Amsterdam|2027-01-20">HYROX Amsterdam — 20-31 Gen 2027</option>
+                  <option value="HYROX Vienna|2027-02-19">HYROX Vienna — 19-21 Feb 2027</option>
+                  <option value="HYROX Madrid|2027-03-17">HYROX Madrid — 17-21 Mar 2027</option>
+                  <option value="HYROX Copenaghen|2027-03-25">HYROX Copenaghen — 25-28 Mar 2027</option>
+                  <option value="HYROX Rotterdam|2027-04-01">HYROX Rotterdam — 1-4 Apr 2027</option>
+                  <option value="HYROX Parigi Grand Palais|2027-04-08">HYROX Parigi Grand Palais — 8-12 Apr 2027</option>
+                  <option value="HYROX Colonia|2027-04-08">HYROX Colonia — 8-11 Apr 2027</option>
+                  <option value="HYROX Londra|2027-04-24">HYROX Londra — 24 Apr-2 Mag 2027</option>
+                  <option value="HYROX Lione|2027-05-12">HYROX Lione — 12-16 Mag 2027</option>
+                  <option value="HYROX Berlino|2027-05-21">HYROX Berlino — 21-30 Mag 2027</option>
                 </optgroup>
                 <optgroup label="Mondiali">
-                  <option value="HYROX World Championships|2027-06-12">HYROX World Championships — 12 Giu 2027</option>
+                  <option value="HYROX World Championships Hong Kong|2027-06-10">HYROX World Championships Hong Kong — 10-13 Giu 2027</option>
                 </optgroup>
               </select>
             </div>
@@ -2791,7 +2794,7 @@
           if (parsed && parsed.name) return parsed;
         }
       } catch (e) {}
-      return { name: 'HYROX Milano', dateStr: '2027-04-17', cat: 'Open Men • 2027' };
+      return { name: 'HYROX Bari', dateStr: '2027-04-02', cat: 'Open Men • 2027' };
     };
 
     window.renderHomeRace = function () {
@@ -2799,7 +2802,7 @@
       const nameEl = document.getElementById('homeRaceNameDisplay');
       const metaEl = document.getElementById('homeRaceMetaDisplay');
       const daysEl = document.getElementById('homeRaceDaysDisplay');
-      if (nameEl) nameEl.textContent = race.name || 'HYROX Milano';
+      if (nameEl) nameEl.textContent = race.name || 'HYROX Bari';
       if (metaEl) metaEl.textContent = race.cat || 'Open Men • 2027';
       if (daysEl && race.dateStr) {
         const diff = Math.max(0, Math.ceil((new Date(race.dateStr).getTime() - Date.now()) / 86400000));
