@@ -2075,14 +2075,21 @@
       if (!val) return window.showToast('Inserisci un risultato prima di inviare.');
       t.result = val;
       t.done = true;
-      window.pushNotification({
-        to: 'Coach',
-        icon: '🎯',
-        title: 'Test completato',
-        body: `${t.athlete} ha completato "${t.title}" con risultato: ${val}.`
-      });
+
+      // Controlla se l'atleta ha completato TUTTI i suoi test
+      const athleteTests = window.PRE_PLAN_TESTS.filter(x => x.athlete === t.athlete);
+      const allDone = athleteTests.length > 0 && athleteTests.every(x => x.done);
+      if (allDone) {
+        window.pushNotification({
+          to: 'Coach',
+          icon: '🎯',
+          title: 'Tutti i test completati!',
+          body: `${t.athlete} ha completato tutti i ${athleteTests.length} test pre-scheda.`
+        });
+      }
+
       window.renderPrePlanTests();
-      window.showToast('Risultato test salvato!');
+      window.showToast(allDone ? 'Tutti i test completati! Coach notificato.' : 'Risultato test salvato!');
     };
 
     window.deletePrePlanTest = function (testId) {
