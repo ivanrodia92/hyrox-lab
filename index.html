@@ -3335,8 +3335,21 @@
     const facebookProvider = new FacebookAuthProvider();
 
     const COACH_EMAILS = ['coach@hyroxlab.it', 'ivanrodia92@gmail.com'];
-// ... existing code ... -->
-    // Override del pulsante Google con login reale Firebase
+
+    function resolveUserFromFirebase(user) {
+      const email = (user?.email || '').trim().toLowerCase();
+      const rawName = (user?.displayName || email.split('@')[0] || 'Atleta')
+        .replace(/[._-]+/g, ' ')
+        .trim();
+      const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      const role = COACH_EMAILS.includes(email) ? 'Coach' : 'Atleta';
+      return { role, displayName, email };
+    }
+
+    // Disconnessione reale Firebase collegata al bottone Esci
+    window._firebaseSignOut = () => signOut(auth);
+
+    // Override dei pulsanti Google e Facebook con login reale Firebase
     window.loginWithSocialDemo = async function (provider) {
       if (provider === 'Google') {
         try {
@@ -3346,7 +3359,7 @@
           window.loginAs(role, displayName, email);
         } catch (err) {
           console.error('Errore Google Sign-In:', err);
-          window.showToast('Accesso Google non completato. Controlla che ivanrodia92.github.io sia nei domini autorizzati di Firebase.');
+          window.showToast('Accesso Google non completato. Controlla i domini autorizzati su Firebase.');
         }
         return;
       }
@@ -3363,4 +3376,13 @@
         return;
       }
     };
-// ... existing code ... -->
+
+    // Ripristina automaticamente la sessione Firebase reale al caricamento
+    onAuthStateChanged(auth, (user) => {
+      if (!user) return;
+      const { role, displayName, email } = resolveUserFromFirebase(user);
+      window.loginAs(role, displayName, email);
+    });
+  </script>
+</body>
+</html>
