@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HYROX LAB — Anteprima Interattiva</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#f59e0b">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1013,6 +1011,7 @@
 
     window.loginAs = function (role) {
       window.ruoloUtenteCorrente = role === 'Atleta' ? 'Atleta' : 'Coach';
+      try { localStorage.setItem('hyrox_demo_role', window.ruoloUtenteCorrente); } catch (e) {}
       window.coachEditMode = 'readonly';
       window._coachDraftDays = null;
       document.getElementById('loginScreen')?.classList.add('hidden');
@@ -1323,6 +1322,7 @@
     };
     window.toggleRole = function () {
       window.ruoloUtenteCorrente = window.ruoloUtenteCorrente === 'Coach' ? 'Atleta' : 'Coach';
+      try { localStorage.setItem('hyrox_demo_role', window.ruoloUtenteCorrente); } catch (e) {}
       window.coachEditMode = 'readonly';
       window._coachDraftDays = null;
       window.updateRoleUI();
@@ -2641,12 +2641,14 @@
     window.renderSimulations = function () {
       const chartWrap = document.getElementById('simChartWrap');
       const listWrap = document.getElementById('simListWrap');
-      const isCoach = window.ruoloUtenteCorrente === 'Coach';
-      const sorted = [...window.HYROX_SIMS].sort((a, b) => a.date.localeCompare(b.date));
+      const currentAuthor = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      const sorted = window.HYROX_SIMS
+        .filter(s => s.author === currentAuthor)
+        .sort((a, b) => a.date.localeCompare(b.date));
 
       if (chartWrap) {
         if (!sorted.length) {
-          chartWrap.innerHTML = '<div class="text-[11px] text-slate-500 text-center py-4">Nessuna simulazione ancora.</div>';
+          chartWrap.innerHTML = '<div class="text-[11px] text-slate-500 text-center py-4">Nessuna simulazione personale ancora.</div>';
         } else {
           const secs = sorted.map(s => window.parseTimeToSec(s.time) || 4800);
           const minS = Math.min(...secs);
@@ -2678,20 +2680,19 @@
 
       if (listWrap) {
         const desc = [...sorted].reverse();
-        listWrap.innerHTML = desc.map(s => {
-          const hideNote = isCoach && s.author !== 'Coach Alex';
-          return `
-            <div class="p-3 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold text-slate-200">${s.author} <span class="text-slate-500 font-normal">• ${s.date}</span></div>
-                ${hideNote
-                  ? '<div class="text-[10px] italic text-amber-300/75 mt-0.5">🔒 Appunto privato dell’atleta</div>'
-                  : (s.note ? `<div class="text-[10px] text-slate-400 mt-0.5">🔒 ${s.note}</div>` : '')}
-              </div>
-              <span class="text-xs font-black text-emerald-400 tabular-nums shrink-0">${s.time}</span>
+        if (!desc.length) {
+          listWrap.innerHTML = '<div class="text-[11px] text-slate-500 text-center py-3">Nessun record personale salvato.</div>';
+          return;
+        }
+        listWrap.innerHTML = desc.map(s => `
+          <div class="p-3 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-slate-200">${s.author} <span class="text-slate-500 font-normal">• ${s.date}</span></div>
+              ${s.note ? `<div class="text-[10px] text-slate-400 mt-0.5">🔒 ${s.note}</div>` : ''}
             </div>
-          `;
-        }).join('');
+            <span class="text-xs font-black text-emerald-400 tabular-nums shrink-0">${s.time}</span>
+          </div>
+        `).join('');
       }
     };
 
@@ -2725,182 +2726,52 @@
     window.renderExtraPrList = function () {
       const wrap = document.getElementById('extraPrListWrap');
       if (!wrap) return;
-      const isCoach = window.ruoloUtenteCorrente === 'Coach';
-      wrap.innerHTML = window.EXTRA_PR_LIST.map(item => {
-        const hideNote = isCoach && item.author !== 'Coach Alex';
-        return `
-          <div class="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-[9px] font-bold text-gold-400">${item.type}</span>
-              <span class="text-[10px] text-slate-400">${item.date} • ${item.author}</span>
-            </div>
-            <div class="text-xs font-bold text-white">${item.title}</div>
-            ${hideNote
-              ? '<div class="text-[10px] italic text-amber-300/75">🔒 Appunto privato dell’atleta</div>'
-              : (item.note ? `<div class="text-[10px] text-slate-400">🔒 ${item.note}</div>` : '')}
+      const currentAuthor = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      const myItems = (window.EXTRA_PR_LIST || []).filter(item => item.author === currentAuthor);
+      if (!myItems.length) {
+        wrap.innerHTML = `<div class="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 text-[11px] text-slate-400 text-center">Nessun record personale salvato ancora per ${currentAuthor}.</div>`;
+        return;
+      }
+      wrap.innerHTML = myItems.map(item => `
+        <div class="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-[9px] font-bold text-gold-400">${item.type}</span>
+            <span class="text-[10px] text-slate-400">${item.date} • ${item.author}</span>
           </div>
-        `;
-      }).join('');
+          <div class="text-xs font-bold text-white">${item.title}</div>
+          ${item.note ? `<div class="text-[10px] text-slate-400">🔒 ${item.note}</div>` : ''}
+        </div>
+      `).join('');
     };
 
-    window.setExtraSubTab = function (sub) {
-      document.querySelectorAll('.extra-sub').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`extra-sub-${sub}`)?.classList.remove('hidden');
-      document.querySelectorAll('.esub-btn').forEach(btn => {
-        const active = btn.dataset.esub === sub;
-        btn.className = active
-          ? 'esub-btn py-2 rounded-xl text-[10px] font-bold bg-gold-500 text-slate-950 transition'
-          : 'esub-btn py-2 rounded-xl text-[10px] font-bold text-slate-300 hover:text-white transition';
-      });
-      if (sub === 'sim') window.renderSimulations();
-      if (sub === 'pr') window.renderExtraPrList();
-      if (sub === 'shoes') window.renderShoes();
-      if (sub === 'notices') window.renderNotices();
-    };
-
+    // Bacheca Avvisi & Notifiche
     window.NOTICES_LIST = [
-      {
-        id: 'n1',
-        author: 'Coach Alex',
-        date: '29/12/2026',
-        text: 'Ricordatevi di caricare lo screenshot Garmin su DAY 1 e DAY 2 entro domenica sera.'
-      }
+      { id: 'n1', author: 'Coach Alex', date: '29/12/2026', text: 'Sabato WOD di squadra alle 10:00 in sala B. Portate fascia cardio!' },
+      { id: 'n2', author: 'Coach Alex', date: '26/12/2026', text: 'Nuovi pacchetti test pre-scheda disponibili nella sezione Test.' }
     ];
 
-    window.addCoachNotice = function () {
-      const inp = document.getElementById('coachNoticeInput');
-      const text = inp ? inp.value.trim() : '';
-      if (!text) return window.showToast('Scrivi il testo dell’avviso prima di pubblicare.');
-      const dateLbl = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      window.NOTICES_LIST.unshift({
-        id: 'n_' + Date.now(),
-        author: document.getElementById('userNameLabel')?.textContent || 'Coach Alex',
-        date: dateLbl,
-        text
-      });
-      if (inp) inp.value = '';
-      window.pushNotification({
-        to: 'Atleta',
-        icon: '📢',
-        title: 'Nuovo avviso in bacheca',
-        body: text.length > 90 ? text.slice(0, 90) + '...' : text
-      });
-      window.renderNotices();
-      window.showToast('Avviso pubblicato in bacheca!');
-    };
+    window.NOTIFICATIONS_LIST = [];
 
-    window.deleteCoachNotice = function (id) {
-      window.NOTICES_LIST = window.NOTICES_LIST.filter(n => n.id !== id);
-      window.renderNotices();
-      window.showToast('Avviso rimosso.');
-    };
-
-    window.renderNotices = function () {
-      const isCoach = window.ruoloUtenteCorrente === 'Coach';
-      const form = document.getElementById('coachNoticeForm');
-      const listWrap = document.getElementById('noticesListWrap');
-      const homePreview = document.getElementById('homeNoticesPreview');
-      if (form) form.classList.toggle('hidden', !isCoach);
-
-      if (listWrap) {
-        if (!window.NOTICES_LIST.length) {
-          listWrap.innerHTML = '<div class="text-[11px] text-slate-500 text-center py-3">Nessun avviso pubblicato.</div>';
-        } else {
-          listWrap.innerHTML = window.NOTICES_LIST.map(n => `
-            <div class="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold text-gold-400">${n.author} <span class="text-slate-500 font-normal">• ${n.date}</span></span>
-                ${isCoach ? `<button type="button" onclick="window.deleteCoachNotice('${n.id}')" class="text-rose-400 font-bold text-[10px]">✕</button>` : ''}
-              </div>
-              <div class="text-[11px] text-slate-200 leading-relaxed whitespace-pre-line">${n.text}</div>
-            </div>
-          `).join('');
-        }
-      }
-
-      if (homePreview) {
-        const latest = window.NOTICES_LIST[0];
-        if (!latest) {
-          homePreview.innerHTML = '<div class="text-[11px] text-slate-500">Nessun avviso al momento.</div>';
-        } else {
-          homePreview.innerHTML = `
-            <div class="p-3 rounded-xl bg-[#090e1a] border border-slate-800/80 text-[11px] text-slate-300 leading-relaxed">
-              <span class="text-gold-400 font-bold">${latest.author}:</span> ${latest.text}
-            </div>
-          `;
-        }
-      }
-    };
-
-    window.SHOES_LIST = [
-      { id: 'sh1', name: 'Puma Velocity Nitro 3', km: 240, maxKm: 600 }
-    ];
-
-    window.addShoe = function () {
-      const nameInp = document.getElementById('shoeNameInput');
-      const kmInp = document.getElementById('shoeKmInput');
-      const maxInp = document.getElementById('shoeMaxKmInput');
-      const name = nameInp ? nameInp.value.trim() : '';
-      if (!name) return window.showToast('Inserisci il modello della scarpa.');
-      const km = Math.max(0, parseInt(kmInp?.value || '0', 10) || 0);
-      const maxKm = Math.max(50, parseInt(maxInp?.value || '600', 10) || 600);
-      window.SHOES_LIST.unshift({ id: 'sh_' + Date.now(), name, km, maxKm });
-      if (nameInp) nameInp.value = '';
-      if (kmInp) kmInp.value = '0';
-      if (maxInp) maxInp.value = '600';
-      window.renderShoes();
-      window.showToast('Scarpa aggiunta!');
-    };
-
-    window.addShoeKm = function (id, delta) {
-      const s = window.SHOES_LIST.find(x => x.id === id);
-      if (!s) return;
-      s.km = Math.max(0, (s.km || 0) + delta);
-      window.renderShoes();
-    };
-
-    window.addShoeKmManual = function (id) {
-      const inp = document.getElementById(`shoeAddKm_${id}`);
-      const val = parseFloat(inp ? inp.value : '');
-      if (isNaN(val) || val <= 0) return window.showToast('Inserisci i km da aggiungere.');
-      const s = window.SHOES_LIST.find(x => x.id === id);
-      if (!s) return;
-      s.km = Math.round(((s.km || 0) + val) * 10) / 10;
-      if (inp) inp.value = '';
-      window.renderShoes();
-      window.showToast(`+${val} km aggiunti a ${s.name}!`);
-    };
-
-    window.deleteShoe = function (id) {
-      window.SHOES_LIST = window.SHOES_LIST.filter(x => x.id !== id);
-      window.renderShoes();
-      window.showToast('Scarpa rimossa.');
-    };
-
-    window.NOTIFICATIONS = [
-      {
-        id: 'ntf_init_1',
-        to: 'Coach',
-        icon: '🎯',
-        title: 'Test completato',
-        body: 'Ivan ha completato "5 km Run Test (flat)" con risultato: 20:48.',
-        time: 'Oggi',
+    window.pushNotification = function (n) {
+      window.NOTIFICATIONS_LIST.unshift({
+        id: 'notif_' + Date.now(),
+        to: n.to || 'Atleta',
+        athlete: n.athlete || null,
+        icon: n.icon || '🔔',
+        title: n.title || 'Notifica',
+        body: n.body || '',
+        time: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
         read: false
-      },
-      {
-        id: 'ntf_init_2',
-        to: 'Atleta',
-        icon: '📢',
-        title: 'Nuovo avviso in bacheca',
-        body: 'Ricordatevi di caricare lo screenshot Garmin su DAY 1 e DAY 2 entro domenica sera.',
-        time: 'Oggi',
-        read: false
-      }
-    ];
+      });
+      if (typeof window.updateNotifBadge === 'function') window.updateNotifBadge();
+    };
 
     window.getMyNotifications = function () {
       const role = window.ruoloUtenteCorrente;
-      return window.NOTIFICATIONS.filter(n => n.to === 'ALL' || n.to === role);
+      return window.NOTIFICATIONS_LIST.filter(n => {
+        if (role === 'Coach') return n.to === 'Coach';
+        return n.to === 'Atleta' && (!n.athlete || n.athlete === 'Ivan');
+      });
     };
 
     window.updateNotifBadge = function () {
@@ -2908,26 +2779,11 @@
       if (!badge) return;
       const unread = window.getMyNotifications().filter(n => !n.read).length;
       if (unread > 0) {
-        badge.textContent = unread > 9 ? '9+' : String(unread);
+        badge.textContent = String(unread);
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
       }
-    };
-
-    window.pushNotification = function ({ to = 'ALL', icon = '🔔', title = 'Notifica', body = '' }) {
-      const now = new Date();
-      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      window.NOTIFICATIONS.unshift({
-        id: 'ntf_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        to,
-        icon,
-        title,
-        body,
-        time,
-        read: false
-      });
-      window.updateNotifBadge();
     };
 
     window.openNotifications = function () {
@@ -2940,22 +2796,9 @@
     };
 
     window.markAllNotificationsRead = function () {
-      const role = window.ruoloUtenteCorrente;
-      window.NOTIFICATIONS.forEach(n => {
-        if (n.to === 'ALL' || n.to === role) n.read = true;
-      });
+      window.getMyNotifications().forEach(n => { n.read = true; });
       window.updateNotifBadge();
       window.renderNotifications();
-      window.showToast('Tutte le notifiche segnate come lette.');
-    };
-
-    window.openWeightsModal = function () {
-      window.renderHyroxWeights();
-      document.getElementById('weightsModal')?.classList.remove('hidden');
-    };
-
-    window.closeWeightsModal = function () {
-      document.getElementById('weightsModal')?.classList.add('hidden');
     };
 
     window.renderNotifications = function () {
@@ -2976,13 +2819,87 @@
         </div>
       `).join('');
     };
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+
+    window.openWeightsModal = function () {
+      window.renderHyroxWeights();
+      document.getElementById('weightsModal')?.classList.remove('hidden');
+    };
+
+    window.closeWeightsModal = function () {
+      document.getElementById('weightsModal')?.classList.add('hidden');
+    };
+
+    window.setExtraSubTab = function (sub) {
+      document.querySelectorAll('.extra-sub').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`extra-sub-${sub}`)?.classList.remove('hidden');
+      document.querySelectorAll('.esub-btn').forEach(btn => {
+        const active = btn.dataset.esub === sub;
+        btn.className = active
+          ? 'esub-btn py-2 rounded-xl text-[10px] font-bold bg-gold-500 text-slate-950 transition'
+          : 'esub-btn py-2 rounded-xl text-[10px] font-bold text-slate-300 hover:text-white transition';
       });
-    }
+      if (sub === 'sim') window.renderSimulations();
+      if (sub === 'pr') window.renderExtraPrList();
+      if (sub === 'notices') window.renderNotices();
+    };
+
+    window.addCoachNotice = function () {
+      const inp = document.getElementById('coachNoticeInput');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return window.showToast('Scrivi il testo dell’avviso.');
+      window.NOTICES_LIST.unshift({
+        id: 'n_' + Date.now(),
+        author: 'Coach Alex',
+        date: new Date().toLocaleDateString('it-IT'),
+        text: txt
+      });
+      if (inp) inp.value = '';
+      window.pushNotification({
+        to: 'Atleta',
+        icon: '📢',
+        title: 'Nuovo avviso in bacheca',
+        body: txt
+      });
+      window.renderNotices();
+      window.showToast('Avviso pubblicato!');
+    };
+
+    window.renderNotices = function () {
+      const isCoach = window.ruoloUtenteCorrente === 'Coach';
+      document.getElementById('coachNoticeForm')?.classList.toggle('hidden', !isCoach);
+
+      const renderCard = (n) => `
+        <div class="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between text-[10px] text-slate-400">
+            <span class="font-bold text-gold-400">${n.author}</span>
+            <span>${n.date}</span>
+          </div>
+          <div class="text-xs text-slate-200 leading-relaxed">${n.text}</div>
+        </div>
+      `;
+
+      const listWrap = document.getElementById('noticesListWrap');
+      if (listWrap) {
+        listWrap.innerHTML = window.NOTICES_LIST.length
+          ? window.NOTICES_LIST.map(renderCard).join('')
+          : '<div class="text-xs text-slate-500 text-center py-4">Nessun avviso pubblicato.</div>';
+      }
+
+      const homeWrap = document.getElementById('homeNoticesPreview');
+      if (homeWrap) {
+        homeWrap.innerHTML = window.NOTICES_LIST.slice(0, 2).map(renderCard).join('');
+      }
+    };
+
+    // Ripristina automaticamente la sessione salvata al refresh della pagina
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedRole = localStorage.getItem('hyrox_demo_role');
+        if (savedRole === 'Coach' || savedRole === 'Atleta') {
+          window.loginAs(savedRole);
+        }
+      } catch (e) {}
+    });
   </script>
 </body>
 </html>
