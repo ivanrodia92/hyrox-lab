@@ -394,17 +394,41 @@
           </div>
 
           <!-- Selettore Modalità -->
-          <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" onclick="window.setTimerMode('stopwatch')" data-tmode="stopwatch" class="tmode-btn py-2 rounded-xl text-[10px] font-bold bg-gold-500 text-slate-950 transition">Stopwatch</button>
-            <button type="button" onclick="window.setTimerMode('fortime')" data-tmode="fortime" class="tmode-btn py-2 rounded-xl text-[10px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition">For Time</button>
-            <button type="button" onclick="window.setTimerMode('amrap')" data-tmode="amrap" class="tmode-btn py-2 rounded-xl text-[10px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition">AMRAP</button>
-            <button type="button" onclick="window.setTimerMode('emom')" data-tmode="emom" class="tmode-btn py-2 rounded-xl text-[10px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition">EMOM</button>
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" onclick="window.setTimerMode('stopwatch')" data-tmode="stopwatch" class="tmode-btn py-2 rounded-xl text-[9px] font-bold bg-gold-500 text-slate-950 transition">Stopwatch</button>
+            <button type="button" onclick="window.setTimerMode('fortime')" data-tmode="fortime" class="tmode-btn py-2 rounded-xl text-[9px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition">For Time</button>
+            <button type="button" onclick="window.setTimerMode('amrap')" data-tmode="amrap" class="tmode-btn py-2 rounded-xl text-[9px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition">AMRAP</button>
+            <button type="button" onclick="window.setTimerMode('emom')" data-tmode="emom" class="tmode-btn py-2 rounded-xl text-[9px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition">EMOM</button>
+            <button type="button" onclick="window.setTimerMode('tabata')" data-tmode="tabata" class="tmode-btn py-2 rounded-xl text-[9px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition">Tabata</button>
           </div>
 
           <!-- Impostazione durata (visibile per For Time / AMRAP / EMOM) -->
           <div id="timerDurationWrap" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-800 text-[11px]">
             <label for="timerMinutesInput" id="timerDurationLabel" class="font-semibold text-slate-300">Durata (minuti):</label>
             <input id="timerMinutesInput" type="number" min="1" max="120" value="10" oninput="window.resetTimer()" class="w-20 px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-white text-center focus:outline-none focus:border-gold-500">
+          </div>
+
+          <!-- Impostazioni Tabata / Intervalli Personalizzati -->
+          <div id="timerTabataWrap" class="hidden p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="space-y-1">
+                <label for="tabataWorkSec" class="block text-[9px] font-bold text-emerald-400 uppercase">ON (sec)</label>
+                <input id="tabataWorkSec" type="number" min="5" max="3600" value="60" oninput="window.resetTimer()" class="w-full px-2 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-white text-center focus:outline-none focus:border-emerald-500">
+              </div>
+              <div class="space-y-1">
+                <label for="tabataRestSec" class="block text-[9px] font-bold text-rose-400 uppercase">REST (sec)</label>
+                <input id="tabataRestSec" type="number" min="0" max="3600" value="180" oninput="window.resetTimer()" class="w-full px-2 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-white text-center focus:outline-none focus:border-rose-500">
+              </div>
+              <div class="space-y-1">
+                <label for="tabataRounds" class="block text-[9px] font-bold text-gold-400 uppercase">Round</label>
+                <input id="tabataRounds" type="number" min="1" max="50" value="5" oninput="window.resetTimer()" class="w-full px-2 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-xs font-bold text-white text-center focus:outline-none focus:border-gold-500">
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 justify-center">
+              <button type="button" onclick="window.applyTabataPreset(20, 10, 8)" class="px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-gold-500/50 hover:text-gold-400 transition">Tabata 20/10 ×8</button>
+              <button type="button" onclick="window.applyTabataPreset(60, 180, 5)" class="px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-gold-500/50 hover:text-gold-400 transition">1m ON / 3m REST ×5</button>
+              <button type="button" onclick="window.applyTabataPreset(40, 20, 10)" class="px-2.5 py-1 rounded-lg bg-[#111827] border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-gold-500/50 hover:text-gold-400 transition">40/20 ×10</button>
+            </div>
           </div>
 
           <!-- Display principale -->
@@ -529,21 +553,25 @@
             </h2>
             <div class="space-y-2.5">
               <input id="prTitleInput" type="text" placeholder="Titolo (es. 10 km Progression Run / Deadlift 1RM)" class="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
-              <div class="grid grid-cols-2 gap-2.5">
-                <select id="prTypeInput" class="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+              <div class="grid grid-cols-3 gap-2">
+                <select id="prTypeInput" onchange="window.updatePrValuePlaceholder()" class="w-full px-2.5 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
                   <option value="WOD">WOD</option>
                   <option value="Run">Run</option>
                   <option value="PR">PR</option>
                   <option value="Forza">Forza</option>
                 </select>
-                <input id="prDateInput" type="date" value="2026-12-29" class="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+                <input id="prKgInput" type="text" placeholder="Tempo / Reps" class="w-full px-2.5 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+                <input id="prDateInput" type="date" value="2026-12-29" class="w-full px-2 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-[11px] text-white focus:outline-none focus:border-gold-500">
               </div>
               <input id="prNoteInput" type="text" placeholder="🔒 Appunto privato (visibile solo a te)" class="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-gold-500">
               <button type="button" onclick="window.addExtraPrItem()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-xs transition">
                 + Aggiungi allenamento / PR
               </button>
             </div>
-            <div id="extraPrListWrap" class="space-y-2 pt-1"></div>
+            <!-- Filtri rapidi per categoria -->
+            <div id="extraPrFiltersWrap" class="flex flex-wrap gap-1.5 pt-1"></div>
+            <!-- Lista raggruppata a cartelle per categoria -->
+            <div id="extraPrListWrap" class="space-y-2.5 pt-1"></div>
           </div>
         </div>
 
@@ -1112,24 +1140,176 @@
       document.querySelectorAll('.tmode-btn').forEach(btn => {
         const active = btn.dataset.tmode === window._timerMode;
         btn.className = active
-          ? 'tmode-btn py-2 rounded-xl text-[10px] font-bold bg-gold-500 text-slate-950 transition'
-          : 'tmode-btn py-2 rounded-xl text-[10px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition';
+          ? 'tmode-btn py-2 rounded-xl text-[9px] font-bold bg-gold-500 text-slate-950 transition'
+          : 'tmode-btn py-2 rounded-xl text-[9px] font-bold bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50 transition';
       });
       const durWrap = document.getElementById('timerDurationWrap');
+      const tabWrap = document.getElementById('timerTabataWrap');
       const durLbl = document.getElementById('timerDurationLabel');
       const modeSub = document.getElementById('timerModeSub');
       const labels = {
         stopwatch: 'Modalità Stopwatch',
         fortime: 'Modalità For Time',
         amrap: 'Modalità AMRAP',
-        emom: 'Modalità EMOM'
+        emom: 'Modalità EMOM',
+        tabata: 'Tabata / Intervalli Custom'
       };
       if (modeSub) modeSub.textContent = labels[window._timerMode] || 'Modalità Stopwatch';
-      if (durWrap) durWrap.classList.toggle('hidden', window._timerMode === 'stopwatch');
+      if (durWrap) durWrap.classList.toggle('hidden', window._timerMode === 'stopwatch' || window._timerMode === 'tabata');
+      if (tabWrap) tabWrap.classList.toggle('hidden', window._timerMode !== 'tabata');
       if (durLbl) {
         durLbl.textContent = window._timerMode === 'emom' ? 'Round (minuti):' : 'Durata (minuti):';
       }
       window.resetTimer();
+    };
+
+    window.applyTabataPreset = function (workSec, restSec, rounds) {
+      const w = document.getElementById('tabataWorkSec');
+      const r = document.getElementById('tabataRestSec');
+      const n = document.getElementById('tabataRounds');
+      if (w) w.value = String(workSec);
+      if (r) r.value = String(restSec);
+      if (n) n.value = String(rounds);
+      window.resetTimer();
+      window.showToast(`Preset applicato: ${workSec}s ON / ${restSec}s REST × ${rounds}`);
+    };
+
+    window._tabataPhase = 'work';
+    window._tabataCurrentRound = 1;
+
+    window.updateTimerStatusBadge = function (text, styleClass) {
+      const badge = document.getElementById('timerStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = styleClass || 'inline-block px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[10px] font-extrabold tracking-wider text-slate-200 uppercase';
+    };
+
+    window.resetTimer = function () {
+      if (window._timerId) {
+        clearInterval(window._timerId);
+        window._timerId = null;
+      }
+      const toggleBtn = document.getElementById('timerToggleBtn');
+      if (toggleBtn) {
+        toggleBtn.textContent = '▶ Start';
+        toggleBtn.className = 'py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition';
+      }
+      const mode = window._timerMode || 'stopwatch';
+      const mins = Math.max(1, parseInt(document.getElementById('timerMinutesInput')?.value, 10) || 10);
+      if (mode === 'tabata') {
+        const work = Math.max(5, parseInt(document.getElementById('tabataWorkSec')?.value, 10) || 60);
+        const rounds = Math.max(1, parseInt(document.getElementById('tabataRounds')?.value, 10) || 5);
+        window._timerSec = work;
+        window._tabataPhase = 'work';
+        window._tabataCurrentRound = 1;
+        window.updateTimerStatusBadge(`PRONTO • ROUND 1/${rounds}`);
+      } else if (mode === 'amrap' || mode === 'fortime') {
+        window._timerSec = mins * 60;
+        window.updateTimerStatusBadge('PRONTO');
+      } else if (mode === 'emom') {
+        window._timerSec = 60;
+        window._tabataCurrentRound = 1;
+        window.updateTimerStatusBadge(`PRONTO • MIN 1/${mins}`);
+      } else {
+        window._timerSec = 0;
+        window.updateTimerStatusBadge('PRONTO');
+      }
+      const disp = document.getElementById('timerDisplay');
+      if (disp) disp.textContent = window.formatTimerMMSS(window._timerSec);
+    };
+
+    window.toggleTimer = function () {
+      const toggleBtn = document.getElementById('timerToggleBtn');
+      const disp = document.getElementById('timerDisplay');
+      if (window._timerId) {
+        clearInterval(window._timerId);
+        window._timerId = null;
+        if (toggleBtn) {
+          toggleBtn.textContent = '▶ Riprendi';
+          toggleBtn.className = 'py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition';
+        }
+        window.updateTimerStatusBadge('IN PAUSA');
+        return;
+      }
+
+      if (toggleBtn) {
+        toggleBtn.textContent = '⏸ Pausa';
+        toggleBtn.className = 'py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition';
+      }
+      window.playTimerBeep();
+
+      const mode = window._timerMode || 'stopwatch';
+      if (mode === 'tabata') {
+        const rounds = Math.max(1, parseInt(document.getElementById('tabataRounds')?.value, 10) || 5);
+        window.updateTimerStatusBadge(
+          `${window._tabataPhase === 'work' ? 'LAVORO (ON)' : 'RECUPERO (REST)'} • ${window._tabataCurrentRound}/${rounds}`,
+          window._tabataPhase === 'work'
+            ? 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-[10px] font-extrabold tracking-wider text-emerald-400 uppercase'
+            : 'inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-[10px] font-extrabold tracking-wider text-rose-400 uppercase'
+        );
+      } else {
+        window.updateTimerStatusBadge('IN CORSO', 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-[10px] font-extrabold tracking-wider text-emerald-400 uppercase');
+      }
+
+      window._timerId = setInterval(() => {
+        if (mode === 'stopwatch') {
+          window._timerSec += 1;
+        } else if (mode === 'amrap' || mode === 'fortime') {
+          window._timerSec -= 1;
+          if (window._timerSec <= 3 && window._timerSec > 0) window.playTimerBeep();
+          if (window._timerSec <= 0) {
+            window._timerSec = 0;
+            window.playTimerBeep();
+            window.resetTimer();
+            window.updateTimerStatusBadge('COMPLETATO!', 'inline-block px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/50 text-[10px] font-extrabold tracking-wider text-gold-400 uppercase');
+            window.showToast('Timer terminato!');
+            return;
+          }
+        } else if (mode === 'emom') {
+          const totalRounds = Math.max(1, parseInt(document.getElementById('timerMinutesInput')?.value, 10) || 10);
+          window._timerSec -= 1;
+          if (window._timerSec <= 3 && window._timerSec > 0) window.playTimerBeep();
+          if (window._timerSec <= 0) {
+            if (window._tabataCurrentRound < totalRounds) {
+              window._tabataCurrentRound += 1;
+              window._timerSec = 60;
+              window.playTimerBeep();
+              window.updateTimerStatusBadge(`MIN ${window._tabataCurrentRound}/${totalRounds}`, 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-[10px] font-extrabold tracking-wider text-emerald-400 uppercase');
+            } else {
+              window.playTimerBeep();
+              window.resetTimer();
+              window.updateTimerStatusBadge('COMPLETATO!', 'inline-block px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/50 text-[10px] font-extrabold tracking-wider text-gold-400 uppercase');
+              window.showToast('EMOM terminato!');
+              return;
+            }
+          }
+        } else if (mode === 'tabata') {
+          const workSec = Math.max(5, parseInt(document.getElementById('tabataWorkSec')?.value, 10) || 60);
+          const restSec = Math.max(0, parseInt(document.getElementById('tabataRestSec')?.value, 10) || 180);
+          const totalRounds = Math.max(1, parseInt(document.getElementById('tabataRounds')?.value, 10) || 5);
+          window._timerSec -= 1;
+          if (window._timerSec <= 3 && window._timerSec > 0) window.playTimerBeep();
+          if (window._timerSec <= 0) {
+            window.playTimerBeep();
+            if (window._tabataPhase === 'work' && restSec > 0) {
+              window._tabataPhase = 'rest';
+              window._timerSec = restSec;
+              window.updateTimerStatusBadge(`RECUPERO (REST) • ${window._tabataCurrentRound}/${totalRounds}`, 'inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-[10px] font-extrabold tracking-wider text-rose-400 uppercase');
+            } else if (window._tabataCurrentRound < totalRounds) {
+              window._tabataCurrentRound += 1;
+              window._tabataPhase = 'work';
+              window._timerSec = workSec;
+              window.updateTimerStatusBadge(`LAVORO (ON) • ${window._tabataCurrentRound}/${totalRounds}`, 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-[10px] font-extrabold tracking-wider text-emerald-400 uppercase');
+            } else {
+              window.resetTimer();
+              window.updateTimerStatusBadge('COMPLETATO!', 'inline-block px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/50 text-[10px] font-extrabold tracking-wider text-gold-400 uppercase');
+              window.showToast('Tabata / Intervalli terminati!');
+              return;
+            }
+          }
+        }
+        if (disp) disp.textContent = window.formatTimerMMSS(window._timerSec);
+      }, 1000);
     };
 
     window.renderTimerLaps = function () {
@@ -2163,95 +2343,257 @@
         return;
       }
 
-      // Vista Atleta: solo le proprie cartelle per data
-      const list = (window.TEST_ARCHIVE_BY_USER && window.TEST_ARCHIVE_BY_USER.Ivan) || [];
-      if (!list.length) {
+      const myArch = (window.TEST_ARCHIVE_BY_USER && window.TEST_ARCHIVE_BY_USER.Ivan) || [];
+      if (!myArch.length) {
         wrap.innerHTML = '';
         return;
       }
       wrap.innerHTML = `
         <div class="pt-3 mt-1 border-t border-slate-800 space-y-2">
           <button type="button" onclick="window.toggleTestsArchivedView()" class="w-full py-2.5 px-3.5 rounded-2xl bg-[#090e1a] hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 flex items-center justify-between transition">
-            <span>📁 Storico test archiviati (${list.length} ${list.length === 1 ? 'cartella' : 'cartelle'})</span>
+            <span>📁 Storico test archiviati (${myArch.length} ${myArch.length === 1 ? 'cartella' : 'cartelle'})</span>
             <span class="text-gold-400 text-[11px]">${isOpen ? '▲ Nascondi' : '▼ Mostra'}</span>
           </button>
-          ${isOpen ? `<div class="space-y-2">${renderDateFolders(list)}</div>` : ''}
+          ${isOpen ? `<div class="space-y-2">${renderDateFolders(myArch)}</div>` : ''}
         </div>
       `;
     };
 
-    window.formatDurataMinuti = function (mins) {
-      const m = Math.max(0, parseInt(mins, 10) || 0);
-      if (m === 0) return 'disattivato';
-      const h = Math.floor(m / 60);
-      const rem = m % 60;
-      if (h > 0 && rem > 0) return `${h}h ${rem}m`;
-      if (h > 0) return `${h}h`;
-      return `${rem} min`;
+    window.EXTRA_PR_FILTER = 'ALL';
+    window._extraPrOpenGroups = { Run: true, PR: true, Forza: true, WOD: true };
+    window._extraPrOpenTitles = {};
+
+    window.toggleExtraPrTitle = function (groupKey) {
+      if (!window._extraPrOpenTitles) window._extraPrOpenTitles = {};
+      window._extraPrOpenTitles[groupKey] = !window._extraPrOpenTitles[groupKey];
+      window.renderExtraPrList();
     };
 
-    window.onCambiaRegolaBloccoCoach = function () {
-      const mode = document.getElementById('coachBookingLockMode')?.value || 'lock_before';
-      document.getElementById('coachBookingLockMinWrap')?.classList.toggle('hidden', mode !== 'lock_before');
-      window.aggiornaPreviewDurataCoach();
+    window.updatePrValuePlaceholder = function () {
+      const type = document.getElementById('prTypeInput')?.value || 'WOD';
+      const inp = document.getElementById('prKgInput');
+      if (!inp) return;
+      if (type === 'Run') inp.placeholder = 'Tempo / Dist. (es. 20:45)';
+      else if (type === 'WOD') inp.placeholder = 'Tempo / Reps';
+      else inp.placeholder = 'Kg (es. 80)';
     };
 
-    window.impostaMinutiPreset = function (inputId, mins) {
-      const inp = document.getElementById(inputId);
-      if (inp) inp.value = String(mins);
-      window.aggiornaPreviewDurataCoach();
+    window.setExtraPrFilter = function (f) {
+      window.EXTRA_PR_FILTER = f || 'ALL';
+      window.renderExtraPrList();
     };
 
-    window.aggiornaPreviewDurataCoach = function () {
-      const lockVal = parseInt(document.getElementById('coachBookingLockMin')?.value || '90', 10);
-      const remVal = parseInt(document.getElementById('coachReminderMin')?.value || '0', 10);
-      const lockPrev = document.getElementById('coachBookingLockPreview');
-      const remPrev = document.getElementById('coachReminderPreview');
-      if (lockPrev) lockPrev.textContent = `${window.formatDurataMinuti(lockVal)} prima`;
-      if (remPrev) remPrev.textContent = remVal > 0 ? `${window.formatDurataMinuti(remVal)} prima` : 'disattivato';
+    window.toggleExtraPrGroup = function (type) {
+      if (!window._extraPrOpenGroups) window._extraPrOpenGroups = {};
+      window._extraPrOpenGroups[type] = window._extraPrOpenGroups[type] === false ? true : false;
+      window.renderExtraPrList();
     };
 
-    window.saveCoachEventRules = function () {
-      const mode = document.getElementById('coachBookingLockMode')?.value || 'lock_before';
-      const lockMin = Math.max(5, parseInt(document.getElementById('coachBookingLockMin')?.value || '90', 10) || 90);
-      const remMin = Math.max(0, parseInt(document.getElementById('coachReminderMin')?.value || '0', 10) || 0);
-      window.eventSettings = {
-        bookingLockMode: mode,
-        bookingLockMinutes: lockMin,
-        reminderLeadMinutes: remMin
-      };
-      try { localStorage.setItem('hyroxEventSettings', JSON.stringify(window.eventSettings)); } catch (e) {}
-      window.aggiornaPreviewDurataCoach();
-      const btn = document.getElementById('coachSaveRulesBtn');
-      if (btn) {
-        const oldTxt = btn.textContent;
-        btn.textContent = '✓ Regole salvate!';
-        setTimeout(() => { btn.textContent = oldTxt; }, 1800);
+    window.addExtraPrItem = function () {
+      const titleInp = document.getElementById('prTitleInput');
+      const typeInp = document.getElementById('prTypeInput');
+      const kgInp = document.getElementById('prKgInput');
+      const dateInp = document.getElementById('prDateInput');
+      const noteInp = document.getElementById('prNoteInput');
+      const title = titleInp ? titleInp.value.trim() : '';
+      if (!title) return window.showToast('Inserisci il titolo dell’allenamento o PR.');
+      const author = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      const type = typeInp ? typeInp.value : 'WOD';
+      const rawVal = kgInp ? kgInp.value.trim() : '';
+      let kg = rawVal;
+      if (rawVal && (type === 'PR' || type === 'Forza') && !rawVal.toLowerCase().includes('kg')) {
+        kg = `${rawVal} kg`;
       }
-      window.showToast('Regole eventi salvate!');
+      window.EXTRA_PR_LIST.unshift({
+        id: 'pr_' + Date.now(),
+        type,
+        title,
+        kg,
+        date: (dateInp && dateInp.value) ? dateInp.value : '2026-12-29',
+        author,
+        note: noteInp ? noteInp.value.trim() : ''
+      });
+      if (!window._extraPrOpenGroups) window._extraPrOpenGroups = {};
+      window._extraPrOpenGroups[type] = true;
+      if (titleInp) titleInp.value = '';
+      if (kgInp) kgInp.value = '';
+      if (noteInp) noteInp.value = '';
+      window.renderExtraPrList();
+      window.showToast('Allenamento / PR salvato!');
     };
 
-    window.renderCoachUsersList = function () {
-      const box = document.getElementById('coachUsersList');
-      if (!box) return;
-      box.innerHTML = window.TEAM_USERS.map((u, idx) => {
-        const isC = u.role === 'Coach';
-        const isSelected = window._selectedTeamUserIdx === idx;
+    window.renderExtraPrList = function () {
+      const wrap = document.getElementById('extraPrListWrap');
+      const filtersWrap = document.getElementById('extraPrFiltersWrap');
+      if (!wrap) return;
+      const currentAuthor = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      const myItems = (window.EXTRA_PR_LIST || []).filter(item => item.author === currentAuthor);
+
+      const typeMeta = {
+        Run: { icon: '🏃', label: 'Run' },
+        PR: { icon: '🏆', label: 'PR' },
+        Forza: { icon: '🏋️', label: 'Forza' },
+        WOD: { icon: '🔥', label: 'WOD' }
+      };
+      const order = ['Run', 'PR', 'Forza', 'WOD'];
+
+      const normalizeTitle = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
+      const parseVal = (raw, type) => {
+        const s = String(raw || '').trim();
+        if (!s) return null;
+        if (type === 'Run' || type === 'WOD') {
+          if (s.includes(':')) {
+            const sec = window.parseTimeToSeconds(s);
+            return sec > 0 ? { mode: 'time', val: sec } : null;
+          }
+          const num = parseFloat(s.replace(',', '.'));
+          return !isNaN(num) ? { mode: 'min', val: num } : null;
+        }
+        const kgNum = parseFloat(s.replace(/[^\d.,-]/g, '').replace(',', '.'));
+        return !isNaN(kgNum) ? { mode: 'kg', val: kgNum } : null;
+      };
+      const formatDelta = (cur, prev, type) => {
+        const a = parseVal(cur.kg, type);
+        const b = parseVal(prev.kg, type);
+        if (!a || !b || a.mode !== b.mode) return '';
+        const diff = a.val - b.val;
+        if (diff === 0) return '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold text-slate-300">= uguale</span>';
+        if (type === 'Run' || type === 'WOD') {
+          const better = diff < 0;
+          const abs = Math.abs(diff);
+          let txt = '';
+          if (a.mode === 'time') {
+            const m = Math.floor(abs / 60);
+            const r = Math.round(abs % 60);
+            txt = `${better ? '-' : '+'}${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+          } else {
+            txt = `${better ? '-' : '+'}${Number.isInteger(abs) ? abs : abs.toFixed(1)} min`;
+          }
+          return `<span class="px-1.5 py-0.5 rounded text-[9px] font-black tabular-nums ${better ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'}">${better ? '▼ ' : '▲ '}${txt}</span>`;
+        }
+        const better = diff > 0;
+        const abs = Math.abs(diff);
+        const txt = `${better ? '+' : '-'}${Number.isInteger(abs) ? abs : abs.toFixed(1)} kg`;
+        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-black tabular-nums ${better ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'}">${better ? '▲ ' : '▼ '}${txt}</span>`;
+      };
+
+      // Pulsanti filtro con contatore
+      if (filtersWrap) {
+        const filterBtns = [
+          { key: 'ALL', label: `Tutti (${myItems.length})` },
+          ...order.map(t => ({
+            key: t,
+            label: `${typeMeta[t].icon} ${t} (${myItems.filter(x => x.type === t).length})`
+          })).filter(b => myItems.some(x => x.type === b.key))
+        ];
+        filtersWrap.innerHTML = myItems.length
+          ? filterBtns.map(b => {
+              const active = window.EXTRA_PR_FILTER === b.key;
+              return `<button type="button" onclick="window.setExtraPrFilter('${b.key}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${active ? 'bg-gold-500 text-slate-950' : 'bg-[#090e1a] border border-slate-700 text-slate-300 hover:border-gold-500/50'}">${b.label}</button>`;
+            }).join('')
+          : '';
+      }
+
+      if (!myItems.length) {
+        wrap.innerHTML = `<div class="p-4 rounded-xl bg-[#090e1a] border border-slate-800 text-xs text-slate-400 text-center">Nessun allenamento extra o PR salvato per ${currentAuthor}.</div>`;
+        return;
+      }
+
+      const activeFilter = window.EXTRA_PR_FILTER || 'ALL';
+      const visibleTypes = activeFilter === 'ALL' ? order : [activeFilter];
+
+      wrap.innerHTML = visibleTypes.map(type => {
+        const groupItems = myItems
+          .filter(item => item.type === type)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        if (!groupItems.length) return '';
+        const meta = typeMeta[type] || { icon: '📌', label: type };
+        const isOpen = activeFilter !== 'ALL' || !window._extraPrOpenGroups || window._extraPrOpenGroups[type] !== false;
         return `
-          <div class="rounded-xl bg-[#090e1a] border ${isSelected && !u.isSelf ? 'border-gold-500/50' : 'border-slate-800'} overflow-hidden transition">
-            <button type="button" onclick="window.selectTeamUser(${idx})" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-slate-800/40 transition">
-              <div class="min-w-0">
-                <div class="font-bold text-slate-100 truncate">${u.name}</div>
-                <div class="text-[10px] text-slate-400 truncate">${u.email}</div>
+          <div class="rounded-2xl bg-[#090e1a] border border-slate-800 overflow-hidden">
+            <button type="button" onclick="window.toggleExtraPrGroup('${type}')" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">${isOpen ? '📂' : '📁'}</span>
+                <span class="text-sm">${meta.icon}</span>
+                <span class="text-xs font-extrabold text-white">${meta.label}</span>
+                <span class="px-1.5 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-[9px] font-bold text-gold-400">${groupItems.length}</span>
               </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${isC ? 'bg-gold-500/20 text-gold-400 border border-gold-500/40' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">${u.role}</span>
+              <span class="text-[11px] font-bold text-gold-400">${isOpen ? '▲' : '▼'}</span>
             </button>
-            ${isSelected && !u.isSelf ? `
-              <div class="px-3 pb-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                <span class="text-[10px] text-slate-400">Cambia ruolo per <strong class="text-slate-200">${u.name}</strong></span>
-                <button type="button" onclick="window.toggleTeamUserRole(${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#111827] border border-slate-700 hover:border-gold-500/50 text-[10px] font-bold text-gold-400 transition">
-                  ${isC ? 'Rendi Atleta' : 'Nomina Coach'}
-                </button>
+            ${isOpen ? `
+              <div class="px-3 pb-3 pt-2 space-y-2 border-t border-slate-800/70">
+                ${(() => {
+                  const titleBuckets = {};
+                  const titleOrder = [];
+                  groupItems.forEach(item => {
+                    const norm = normalizeTitle(item.title);
+                    if (!titleBuckets[norm]) {
+                      titleBuckets[norm] = [];
+                      titleOrder.push(norm);
+                    }
+                    titleBuckets[norm].push(item);
+                  });
+
+                  return titleOrder.map(norm => {
+                    const list = titleBuckets[norm];
+                    const latest = list[0];
+                    const prev = list.length > 1 ? list[1] : null;
+                    const deltaBadge = prev ? formatDelta(latest, prev, type) : '';
+                    const subKey = `${type}__${norm}`;
+                    const subOpen = Boolean(window._extraPrOpenTitles && window._extraPrOpenTitles[subKey]);
+
+                    if (list.length === 1) {
+                      return `
+                        <div class="p-3 rounded-xl bg-[#111827] border border-slate-800/90 space-y-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white">${latest.title}</span>
+                            <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                              ${latest.kg ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-400">${latest.kg}</span>` : ''}
+                              <span class="text-[10px] text-slate-400">${latest.date}</span>
+                            </div>
+                          </div>
+                          ${latest.note ? `<div class="text-[11px] text-slate-300 leading-relaxed">🔒 ${latest.note}</div>` : ''}
+                        </div>
+                      `;
+                    }
+
+                    return `
+                      <div class="rounded-xl bg-[#111827] border border-slate-800 overflow-hidden">
+                        <button type="button" onclick="window.toggleExtraPrTitle('${subKey}')" class="w-full p-3 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xs font-bold text-white truncate">${latest.title}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold text-slate-300 shrink-0">${list.length}</span>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            ${deltaBadge}
+                            ${latest.kg ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-400">${latest.kg}</span>` : ''}
+                            <span class="text-[10px] font-bold text-gold-400">${subOpen ? '▲' : '▼'}</span>
+                          </div>
+                        </button>
+                        ${subOpen ? `
+                          <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-800/70 space-y-1.5">
+                            ${list.map((item, idx) => {
+                              const prevItem = list[idx + 1];
+                              const dBadge = prevItem ? formatDelta(item, prevItem, type) : '';
+                              return `
+                                <div class="px-2.5 py-2 rounded-lg bg-[#090e1a] border border-slate-800/80 space-y-1">
+                                  <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] text-slate-400">${item.date}</span>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                      ${dBadge}
+                                      ${item.kg ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-400">${item.kg}</span>` : ''}
+                                    </div>
+                                  </div>
+                                  ${item.note ? `<div class="text-[10px] text-slate-300 leading-relaxed">🔒 ${item.note}</div>` : ''}
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('');
+                })()}
               </div>
             ` : ''}
           </div>
@@ -2398,51 +2740,156 @@
     };
 
     window.EXTRA_PR_LIST = [
-      { id: 'pr1', type: 'Run', title: '10 km Progression Run', date: '2026-12-26', author: 'Ivan', note: 'Ottime sensazioni negli ultimi 2 km.' },
-      { id: 'pr2', type: 'PR', title: 'Deadlift 1RM', date: '2026-12-20', author: 'Ivan', note: '155 kg puliti.' }
+      { id: 'pr1', type: 'Run', title: '10 km Progression Run', kg: '', date: '2026-12-26', author: 'Ivan', note: 'Ottime sensazioni negli ultimi 2 km.' },
+      { id: 'pr2', type: 'PR', title: 'Deadlift 1RM', kg: '155 kg', date: '2026-12-20', author: 'Ivan', note: '155 kg puliti.' }
     ];
 
-    window.addExtraPrItem = function () {
-      const titleInp = document.getElementById('prTitleInput');
-      const typeInp = document.getElementById('prTypeInput');
-      const dateInp = document.getElementById('prDateInput');
-      const noteInp = document.getElementById('prNoteInput');
-      const title = titleInp ? titleInp.value.trim() : '';
-      if (!title) return window.showToast('Inserisci il titolo dell’allenamento o PR.');
+    window.HYROX_SIMS = [
+      { id: 'sim1', date: '2026-11-18', time: '1:19:40', author: 'Ivan', note: 'Prima simulazione stagionale.' },
+      { id: 'sim2', date: '2026-12-12', time: '1:16:15', author: 'Ivan', note: 'Ottimo passo sulla corsa.' }
+    ];
+
+    window.parseTimeToSeconds = function (str) {
+      const parts = String(str || '').trim().split(':').map(n => parseInt(n, 10) || 0);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return 0;
+    };
+
+    window.addHyroxSimulation = function () {
+      const dateInp = document.getElementById('simDateInput');
+      const timeInp = document.getElementById('simTimeInput');
+      const noteInp = document.getElementById('simNoteInput');
+      const time = timeInp ? timeInp.value.trim() : '';
+      if (!time || window.parseTimeToSeconds(time) <= 0) {
+        return window.showToast('Inserisci un tempo valido (es. 1:16:30).');
+      }
       const author = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
-      window.EXTRA_PR_LIST.unshift({
-        id: 'pr_' + Date.now(),
-        type: typeInp ? typeInp.value : 'WOD',
-        title,
-        date: (dateInp && dateInp.value) ? dateInp.value : '2026-12-29',
+      window.HYROX_SIMS.unshift({
+        id: 'sim_' + Date.now(),
+        date: (dateInp && dateInp.value) ? dateInp.value : '2026-12-30',
+        time,
         author,
         note: noteInp ? noteInp.value.trim() : ''
       });
-      if (titleInp) titleInp.value = '';
+      if (timeInp) timeInp.value = '';
       if (noteInp) noteInp.value = '';
-      window.renderExtraPrList();
-      window.showToast('Allenamento / PR salvato!');
+      window.renderSimulations();
+      window.updateHomeCoachDashboard();
+      window.showToast('Simulazione salvata!');
     };
 
-    window.renderExtraPrList = function () {
-      const wrap = document.getElementById('extraPrListWrap');
-      if (!wrap) return;
+    window.renderSimulations = function () {
+      const chartWrap = document.getElementById('simChartWrap');
+      const listWrap = document.getElementById('simListWrap');
       const currentAuthor = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
-      const myItems = (window.EXTRA_PR_LIST || []).filter(item => item.author === currentAuthor);
-      if (!myItems.length) {
-        wrap.innerHTML = `<div class="p-4 rounded-xl bg-[#090e1a] border border-slate-800 text-xs text-slate-400 text-center">Nessun allenamento extra o PR salvato per ${currentAuthor}.</div>`;
-        return;
+      const mySims = (window.HYROX_SIMS || []).filter(s => s.author === currentAuthor);
+
+      if (listWrap) {
+        if (!mySims.length) {
+          listWrap.innerHTML = `<div class="p-4 rounded-xl bg-[#090e1a] border border-slate-800 text-xs text-slate-400 text-center">Nessuna simulazione salvata per ${currentAuthor}.</div>`;
+        } else {
+          listWrap.innerHTML = mySims.map(s => `
+            <div class="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-black text-gold-400 tabular-nums">${s.time}</span>
+                <span class="text-[10px] text-slate-400">${s.date}</span>
+              </div>
+              ${s.note ? `<div class="text-[11px] text-slate-300 leading-relaxed">🔒 ${s.note}</div>` : ''}
+            </div>
+          `).join('');
+        }
       }
-      wrap.innerHTML = myItems.map(item => `
-        <div class="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-[9px] font-bold text-gold-400">${item.type}</span>
-            <span class="text-[10px] text-slate-400">${item.date} • ${item.author}</span>
-          </div>
-          <div class="text-xs font-bold text-white">${item.title}</div>
-          ${item.note ? `<div class="text-[11px] text-slate-300 leading-relaxed">🔒 ${item.note}</div>` : ''}
-        </div>
-      `).join('');
+
+      if (chartWrap) {
+        if (!mySims.length) {
+          chartWrap.innerHTML = `<div class="py-4 text-center text-[11px] text-slate-500">Aggiungi almeno una simulazione per vedere il grafico.</div>`;
+        } else {
+          const ordered = [...mySims].reverse();
+          const points = ordered
+            .map(s => ({ ...s, sec: window.parseTimeToSeconds(s.time) }))
+            .filter(p => p.sec > 0);
+          const secs = points.map(p => p.sec);
+          const minS = Math.min(...secs);
+          const maxS = Math.max(...secs);
+          const span = Math.max(60, maxS - minS);
+
+          const fmtDelta = (diffSec) => {
+            const abs = Math.abs(Math.round(diffSec));
+            const m = Math.floor(abs / 60);
+            const r = abs % 60;
+            const sign = diffSec < 0 ? '-' : (diffSec > 0 ? '+' : '±');
+            return `${sign}${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+          };
+
+          const firstSec = points[0].sec;
+          const bestSim = points.reduce((best, cur) => (cur.sec < best.sec ? cur : best), points[0]);
+          const lastSec = points[points.length - 1].sec;
+          const totalDelta = lastSec - firstSec;
+
+          const W = 320;
+          const H = 120;
+          const padX = 24;
+          const padY = 22;
+          const innerW = W - padX * 2;
+          const innerH = H - padY * 2;
+
+          const coords = points.map((p, i) => {
+            const x = points.length === 1 ? W / 2 : padX + (i / (points.length - 1)) * innerW;
+            // Più in alto = tempo più veloce (sec più basso)
+            const norm = points.length === 1 ? 0.5 : (p.sec - minS) / span;
+            const y = padY + norm * innerH;
+            return { ...p, x, y };
+          });
+
+          const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+          const areaPath = coords.length > 1
+            ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(H - 12).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(H - 12).toFixed(1)} Z`
+            : '';
+
+          const deltaBadge = points.length > 1
+            ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black tabular-nums ${totalDelta < 0 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40' : totalDelta > 0 ? 'bg-rose-500/15 text-rose-400 border border-rose-500/40' : 'bg-slate-800 text-slate-300'}">${totalDelta < 0 ? '▼ ' : totalDelta > 0 ? '▲ ' : ''}${fmtDelta(totalDelta)} totale</span>`
+            : '';
+
+          chartWrap.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <div class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/40 text-gold-400 font-bold">
+                  🏆 PR: <span class="text-white tabular-nums">${bestSim.time}</span>
+                </div>
+                ${deltaBadge}
+              </div>
+              <svg viewBox="0 0 ${W} ${H}" class="w-full h-32 overflow-visible">
+                <defs>
+                  <linearGradient id="simAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <!-- Linee guida orizzontali -->
+                <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="#1e293b" stroke-dasharray="3 3"/>
+                <line x1="${padX}" y1="${padY + innerH / 2}" x2="${W - padX}" y2="${padY + innerH / 2}" stroke="#1e293b" stroke-dasharray="3 3"/>
+                <line x1="${padX}" y1="${padY + innerH}" x2="${W - padX}" y2="${padY + innerH}" stroke="#1e293b"/>
+                ${areaPath ? `<path d="${areaPath}" fill="url(#simAreaGrad)"/>` : ''}
+                ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+                ${coords.map((c, i) => {
+                  const isBest = c.id === bestSim.id;
+                  const prevDelta = i > 0 ? c.sec - coords[i - 1].sec : null;
+                  const deltaColor = prevDelta !== null ? (prevDelta < 0 ? '#34d399' : prevDelta > 0 ? '#fb7185' : '#94a3b8') : '#94a3b8';
+                  return `
+                    <g>
+                      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isBest ? 5.5 : 4}" fill="${isBest ? '#34d399' : '#fbbf24'}" stroke="#090e1a" stroke-width="2"/>
+                      <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="800">${c.time}</text>
+                      ${prevDelta !== null ? `<text x="${c.x.toFixed(1)}" y="${(c.y + 13).toFixed(1)}" text-anchor="middle" fill="${deltaColor}" font-size="8" font-weight="700">${fmtDelta(prevDelta)}</text>` : ''}
+                      <text x="${c.x.toFixed(1)}" y="${(H - 2).toFixed(1)}" text-anchor="middle" fill="#64748b" font-size="8">${c.date.slice(5)}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </svg>
+            </div>
+          `;
+        }
+      }
     };
 
     // Bacheca Avvisi & Notifiche
@@ -2647,8 +3094,92 @@
           : 'esub-btn py-2 rounded-xl text-[10px] font-bold text-slate-300 hover:text-white transition';
       });
       if (sub === 'sim') window.renderSimulations();
-      if (sub === 'pr') window.renderExtraPrList();
+      if (sub === 'pr') {
+        window.updatePrValuePlaceholder();
+        window.renderExtraPrList();
+      }
+      if (sub === 'shoes') window.renderShoes();
       if (sub === 'notices') window.renderNotices();
+    };
+
+    window.SHOES_LIST = [
+      { id: 'sh1', name: 'Puma Deviate Nitro 3', km: 185, maxKm: 600, author: 'Ivan' },
+      { id: 'sh2', name: 'Saucony Endorphin Pro 4', km: 90, maxKm: 500, author: 'Coach Alex' }
+    ];
+
+    window.addShoe = function () {
+      const nameInp = document.getElementById('shoeNameInput');
+      const kmInp = document.getElementById('shoeKmInput');
+      const maxInp = document.getElementById('shoeMaxKmInput');
+      const name = nameInp ? nameInp.value.trim() : '';
+      if (!name) return window.showToast('Inserisci il modello della scarpa.');
+      const km = Math.max(0, parseInt(kmInp?.value, 10) || 0);
+      const maxKm = Math.max(50, parseInt(maxInp?.value, 10) || 600);
+      const author = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      if (!Array.isArray(window.SHOES_LIST)) window.SHOES_LIST = [];
+      window.SHOES_LIST.unshift({ id: 'sh_' + Date.now(), name, km, maxKm, author });
+      if (nameInp) nameInp.value = '';
+      if (kmInp) kmInp.value = '0';
+      if (maxInp) maxInp.value = '600';
+      window.renderShoes();
+      window.showToast('Scarpa aggiunta!');
+    };
+
+    window.addShoeKm = function (id, delta) {
+      const sh = (window.SHOES_LIST || []).find(x => x.id === id);
+      if (!sh) return;
+      const val = parseFloat(String(delta).replace(',', '.'));
+      if (isNaN(val) || val === 0) return window.showToast('Inserisci un numero valido di km.');
+      sh.km = Math.max(0, Math.round(((sh.km || 0) + val) * 10) / 10);
+      window.renderShoes();
+      window.showToast(`${val > 0 ? '+' : ''}${val} km su ${sh.name}`);
+    };
+
+    window.addShoeManualKm = function (id) {
+      const inp = document.getElementById(`shoeManualKm_${id}`);
+      const raw = inp ? inp.value.trim() : '';
+      const val = parseFloat(raw.replace(',', '.'));
+      if (isNaN(val) || val === 0) return window.showToast('Inserisci i km da aggiungere (es. 8 o 12.5).');
+      window.addShoeKm(id, val);
+    };
+
+    window.deleteShoe = function (id) {
+      window.SHOES_LIST = (window.SHOES_LIST || []).filter(x => x.id !== id);
+      window.renderShoes();
+      window.showToast('Scarpa rimossa.');
+    };
+
+    window.renderShoes = function () {
+      const wrap = document.getElementById('shoesListWrap');
+      if (!wrap) return;
+      const currentAuthor = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      const list = (window.SHOES_LIST || []).filter(s => s.author === currentAuthor);
+      if (!list.length) {
+        wrap.innerHTML = `<div class="p-4 rounded-xl bg-[#090e1a] border border-slate-800 text-xs text-slate-400 text-center">Nessuna scarpa salvata per ${currentAuthor}.</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map(s => {
+        const pct = Math.min(100, Math.round(((s.km || 0) / (s.maxKm || 600)) * 100));
+        const warn = pct >= 85;
+        return `
+          <div class="p-3.5 rounded-xl bg-[#090e1a] border ${warn ? 'border-rose-500/40' : 'border-slate-800'} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">👟 ${s.name}</div>
+                <div class="text-[10px] text-slate-400">${s.km} / ${s.maxKm} km (${pct}%)</div>
+              </div>
+              <button type="button" onclick="window.deleteShoe('${s.id}')" class="text-rose-400 font-bold text-xs">✕</button>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#111827] overflow-hidden">
+              <div class="h-full rounded-full ${warn ? 'bg-rose-500' : 'bg-emerald-400'}" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="shoeManualKm_${s.id}" type="number" step="0.1" placeholder="Km da aggiungere (es. 8.5)" onkeydown="if(event.key==='Enter') window.addShoeManualKm('${s.id}')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-[11px] text-white focus:outline-none focus:border-gold-500">
+              <button type="button" onclick="window.addShoeManualKm('${s.id}')" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-slate-950 text-[10px] font-extrabold transition shrink-0">+ Aggiungi</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     };
 
     window.addCoachNotice = function () {
