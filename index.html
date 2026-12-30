@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HYROX LAB — Anteprima Interattiva</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https:/cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -897,6 +897,8 @@
     };
 
     window.ruoloUtenteCorrente = 'Coach';
+    window.currentUserName = 'Coach Alex';
+    window.currentUserEmail = 'coach@hyroxlab.it';
     window.currentLang = 'it';
     window.currentFilter = 'ALL';
     window.selectedAthleteName = 'Ivan';
@@ -994,7 +996,7 @@
           ? 'px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 text-[9px] font-bold'
           : 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-bold';
       }
-      if (nameLbl) nameLbl.textContent = isCoach ? 'Coach Alex' : 'Ivan';
+      if (nameLbl) nameLbl.textContent = window.currentUserName || (isCoach ? 'Coach Alex' : 'Ivan');
       if (scopeSwitch) scopeSwitch.classList.toggle('hidden', !isCoach);
       if (managerPanel) managerPanel.classList.toggle('hidden', !isCoach || window.coachWorkoutScope === 'personal');
       if (typeof window.updateNotifBadge === 'function') window.updateNotifBadge();
@@ -1033,13 +1035,22 @@
     window.loginWithEmail = function () {
       const email = (document.getElementById('loginEmailInput')?.value || '').trim().toLowerCase();
       if (!email) return window.showToast('Inserisci la tua email per accedere.');
-      if (email.includes('coach')) return window.loginAs('Coach');
-      window.loginAs('Atleta');
+      const rawName = (email.split('@')[0] || 'Atleta').replace(/[._-]+/g, ' ').trim();
+      const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      if (email.includes('coach')) return window.loginAs('Coach', displayName, email);
+      window.loginAs('Atleta', displayName, email);
     };
 
-    window.loginAs = function (role) {
+    window.loginAs = function (role, customName, customEmail) {
       window.ruoloUtenteCorrente = role === 'Atleta' ? 'Atleta' : 'Coach';
-      try { localStorage.setItem('hyrox_demo_role', window.ruoloUtenteCorrente); } catch (e) {}
+      const isCoach = window.ruoloUtenteCorrente === 'Coach';
+      window.currentUserName = customName || (isCoach ? 'Coach Alex' : 'Ivan');
+      window.currentUserEmail = customEmail || (isCoach ? 'coach@hyroxlab.it' : 'ivan@hyroxlab.it');
+      try {
+        localStorage.setItem('hyrox_demo_role', window.ruoloUtenteCorrente);
+        localStorage.setItem('hyrox_demo_name', window.currentUserName);
+        localStorage.setItem('hyrox_demo_email', window.currentUserEmail);
+      } catch (e) {}
       window.coachEditMode = 'readonly';
       window._coachDraftDays = null;
       document.getElementById('loginScreen')?.classList.add('hidden');
@@ -2623,9 +2634,9 @@
       const accEl = document.getElementById('settingsAccount');
       const roleEl = document.getElementById('settingsRole');
       const nameEl = document.getElementById('settingsDisplayName');
-      if (accEl) accEl.textContent = isCoach ? 'coach@hyroxlab.it' : 'ivan@hyroxlab.it';
+      if (accEl) accEl.textContent = window.currentUserEmail || (isCoach ? 'coach@hyroxlab.it' : 'ivan@hyroxlab.it');
       if (roleEl) roleEl.textContent = window.ruoloUtenteCorrente;
-      if (nameEl) nameEl.value = document.getElementById('userNameLabel')?.textContent || (isCoach ? 'Coach Alex' : 'Ivan');
+      if (nameEl) nameEl.value = window.currentUserName || (isCoach ? 'Coach Alex' : 'Ivan');
       document.getElementById('coachEventRulesPanel')?.classList.toggle('hidden', !isCoach);
       document.getElementById('coachUsersPanel')?.classList.toggle('hidden', !isCoach);
       if (isCoach) {
@@ -3234,8 +3245,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const savedRole = localStorage.getItem('hyrox_demo_role');
+        const savedName = localStorage.getItem('hyrox_demo_name');
+        const savedEmail = localStorage.getItem('hyrox_demo_email');
         if (savedRole === 'Coach' || savedRole === 'Atleta') {
-          window.loginAs(savedRole);
+          window.loginAs(savedRole, savedName || undefined, savedEmail || undefined);
         }
       } catch (e) {}
     });
