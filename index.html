@@ -1574,7 +1574,14 @@
     };
     window.toggleRole = function () {
       window.ruoloUtenteCorrente = window.ruoloUtenteCorrente === 'Coach' ? 'Atleta' : 'Coach';
-      try { localStorage.setItem('hyrox_demo_role', window.ruoloUtenteCorrente); } catch (e) {}
+      const isCoach = window.ruoloUtenteCorrente === 'Coach';
+      window.currentUserName = isCoach ? 'Coach Alex' : 'Ivan';
+      window.currentUserEmail = isCoach ? 'coach@hyroxlab.it' : 'ivan@hyroxlab.it';
+      try {
+        localStorage.setItem('hyrox_demo_role', window.ruoloUtenteCorrente);
+        localStorage.setItem('hyrox_demo_name', window.currentUserName);
+        localStorage.setItem('hyrox_demo_email', window.currentUserEmail);
+      } catch (e) {}
       window.coachEditMode = 'readonly';
       window._coachDraftDays = null;
       window.updateRoleUI();
