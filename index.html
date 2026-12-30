@@ -1023,6 +1023,7 @@
       window.renderPrePlanTests();
       window.renderClassEvents();
       window.renderNotices();
+      window.renderHomeRace();
       window.updateHomeCoachDashboard();
     };
 
@@ -1316,6 +1317,7 @@
       }
       if (tabName === 'home') {
         window.renderNotices();
+        window.renderHomeRace();
         window.updateHomeCoachDashboard();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1331,6 +1333,7 @@
       window.renderPrePlanTests();
       window.renderClassEvents();
       window.renderNotices();
+      window.renderHomeRace();
       window.updateHomeCoachDashboard();
       window.showToast(`Ruolo attivo: ${window.ruoloUtenteCorrente}`);
     };
@@ -2354,345 +2357,43 @@
       const name = document.getElementById('homeRaceNameInput')?.value.trim();
       const dateStr = document.getElementById('homeRaceDateInput')?.value;
       const cat = document.getElementById('homeRaceCatInput')?.value.trim();
-      if (name) document.getElementById('homeRaceNameDisplay').textContent = name;
-      if (cat) document.getElementById('homeRaceMetaDisplay').textContent = cat;
-      if (dateStr) {
-        const diff = Math.max(0, Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86400000));
-        document.getElementById('homeRaceDaysDisplay').textContent = String(diff);
-      }
-      document.getElementById('homeRaceEditor')?.classList.add('hidden');
-      window.showToast('Gara obiettivo aggiornata!');
-    };
-
-    window.toggleTimer = function () {
-      const btn = document.getElementById('timerToggleBtn');
-      if (window._timerId) {
-        clearInterval(window._timerId);
-        window._timerId = null;
-        if (btn) btn.textContent = 'Avvia';
-        return;
-      }
-      if (btn) btn.textContent = 'Pausa';
-      window._timerId = setInterval(() => {
-        window._timerSec += 1;
-        const m = String(Math.floor(window._timerSec / 60)).padStart(2, '0');
-        const s = String(window._timerSec % 60).padStart(2, '0');
-        const disp = document.getElementById('timerDisplay');
-        if (disp) disp.textContent = `${m}:${s}`;
-      }, 1000);
-    };
-
-    window.resetTimer = function () {
-      clearInterval(window._timerId);
-      window._timerId = null;
-      window._timerSec = 0;
-      const disp = document.getElementById('timerDisplay');
-      const btn = document.getElementById('timerToggleBtn');
-      if (disp) disp.textContent = '00:00';
-      if (btn) btn.textContent = 'Avvia';
-    };
-
-    window.CLASS_EVENTS = [
-      {
-        id: 'ev1',
-        type: 'booking',
-        title: 'Sabato Box — Partner WOD Imminente',
-        details: 'Sala B • Porta fascia cardio e scarpe da grip',
-        dateISO: '2026-12-29T23:05',
-        participants: ['Ivan', 'Giulia'],
-        pairs: [],
-        results: {},
-        lockedDemo: true
-      },
-      {
-        id: 'ev2',
-        type: 'draw',
-        title: 'Simulazione Classe + Sorteggio Coppie',
-        details: 'Area Sled • Disdetta libera entro il limite impostato dal Coach',
-        dateISO: '2027-01-01T21:50',
-        participants: ['Ivan', 'Marco', 'Giulia'],
-        pairs: [],
-        results: {},
-        lockedDemo: false
-      }
-    ];
-
-    window.fmtEventTime = function (isoStr, offsetMin) {
-      if (!isoStr) return '--:--';
-      const dt = new Date(isoStr);
-      if (isNaN(dt.getTime())) return '--:--';
-      const adj = new Date(dt.getTime() + (offsetMin || 0) * 60000);
-      return `${String(adj.getHours()).padStart(2, '0')}:${String(adj.getMinutes()).padStart(2, '0')}`;
-    };
-
-    window.fmtEventDate = function (isoStr) {
-      if (!isoStr) return 'Data da definire';
-      const dt = new Date(isoStr);
-      if (isNaN(dt.getTime())) return isoStr;
-      return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}, ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-    };
-
-    window.createClassEvent = function () {
-      const type = document.getElementById('evTypeInput')?.value || 'booking';
-      const titleInp = document.getElementById('evTitleInput');
-      const detInp = document.getElementById('evDetailsInput');
-      const dateInp = document.getElementById('evDateInput');
-      const title = titleInp ? titleInp.value.trim() : '';
-      if (!title) return window.showToast('Inserisci il titolo dell’evento o della sfida.');
-      window.CLASS_EVENTS.unshift({
-        id: 'ev_' + Date.now(),
-        type,
-        title,
-        details: detInp ? detInp.value.trim() : '',
-        dateISO: dateInp ? dateInp.value : '',
-        participants: [],
-        pairs: [],
-        results: {},
-        lockedDemo: false
-      });
-      if (titleInp) titleInp.value = '';
-      if (detInp) detInp.value = '';
-      window.pushNotification({
-        to: 'Atleta',
-        icon: '🏆',
-        title: 'Nuovo allenamento / evento per tutti',
-        body: `Coach Alex ha pubblicato: "${title}".`
-      });
-      window.renderClassEvents();
-      window.showToast('Evento pubblicato!');
-    };
-
-    window.deleteClassEvent = function (evId) {
-      window.CLASS_EVENTS = window.CLASS_EVENTS.filter(e => e.id !== evId);
-      window.renderClassEvents();
-      window.showToast('Evento rimosso.');
-    };
-
-    window.toggleEventParticipation = function (evId) {
-      const ev = window.CLASS_EVENTS.find(e => e.id === evId);
-      if (!ev) return;
-      const user = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
-      const idx = ev.participants.indexOf(user);
-      if (idx >= 0) {
-        if (ev.lockedDemo && window.ruoloUtenteCorrente !== 'Coach') {
-          return window.showToast('Disdetta bloccata dal regolamento del Coach.');
-        }
-        ev.participants.splice(idx, 1);
-        window.showToast('Prenotazione annullata.');
-      } else {
-        ev.participants.push(user);
-        window.showToast('Prenotazione confermata!');
-      }
-      window.renderClassEvents();
-    };
-
-    window.drawEventPairs = function (evId) {
-      const ev = window.CLASS_EVENTS.find(e => e.id === evId);
-      if (!ev || ev.participants.length < 2) {
-        return window.showToast('Servono almeno 2 partecipanti per sorteggiare le coppie.');
-      }
-      const shuffled = [...ev.participants].sort(() => Math.random() - 0.5);
-      ev.pairs = [];
-      for (let i = 0; i < shuffled.length; i += 2) {
-        ev.pairs.push(shuffled[i + 1] ? `${shuffled[i]} + ${shuffled[i + 1]}` : `${shuffled[i]} (Jolly)`);
-      }
-      window.renderClassEvents();
-      window.showToast('Coppie sorteggiate!');
-    };
-
-    window.saveEventResult = function (evId) {
-      const ev = window.CLASS_EVENTS.find(e => e.id === evId);
-      if (!ev) return;
-      const inp = document.getElementById(`evRes_${evId}`);
-      const val = inp ? inp.value.trim() : '';
-      if (!val) return window.showToast('Inserisci un risultato (es. 03:45 / 120 reps).');
-      const user = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
-      if (!ev.results) ev.results = {};
-      ev.results[user] = val;
-      if (inp) inp.value = '';
-      window.renderClassEvents();
-      window.showToast('Risultato salvato!');
-    };
-
-    window.renderClassEvents = function () {
-      const isCoach = window.ruoloUtenteCorrente === 'Coach';
-      const form = document.getElementById('coachCreateEventForm');
-      const banner = document.getElementById('sfideCoachRuleBanner');
-      const dateLbl = document.getElementById('evDateLabel');
-      const listEl = document.getElementById('sfideEventsList');
-      if (form) form.classList.toggle('hidden', !isCoach);
-
-      const lockMin = (window.eventSettings && window.eventSettings.bookingLockMinutes) || 90;
-      const remMin = (window.eventSettings && window.eventSettings.reminderLeadMinutes) || 90;
-      const lockTxt = window.formatDurataMinuti(lockMin);
-      const remTxt = remMin > 0 ? window.formatDurataMinuti(remMin) : 'disattivato';
-
-      if (banner) {
-        banner.innerHTML = `🔒 <strong class="text-slate-100">Regola del Coach:</strong> puoi annullare fino a <strong class="text-gold-400">${lockTxt} prima</strong> dell'inizio; da quel momento diventa <strong class="text-slate-100">non più rimovibile</strong>. Avviso automatico <strong class="text-gold-400">${remTxt} prima</strong> dell'inizio.`;
-      }
-      if (dateLbl) {
-        dateLbl.textContent = `Data e ora inizio evento (avviso automatico ${remTxt} prima)`;
-      }
-      if (!listEl) return;
-
-      const user = isCoach ? 'Coach Alex' : 'Ivan';
-      const typeLabels = {
-        booking: '📅 Evento su prenotazione',
-        draw: '🎲 Sorteggio coppie',
-        challenge: '🏆 Sfida a tempo / reps'
+      const roleKey = window.ruoloUtenteCorrente === 'Coach' ? 'Coach' : 'Ivan';
+      const prev = window.getSavedHomeRace(roleKey);
+      const next = {
+        name: name || prev.name,
+        dateStr: dateStr || prev.dateStr,
+        cat: cat || prev.cat
       };
-
-      listEl.innerHTML = window.CLASS_EVENTS.map(ev => {
-        const isBooked = ev.participants.includes(user);
-        const lockTime = window.fmtEventTime(ev.dateISO, -lockMin);
-        const remTime = window.fmtEventTime(ev.dateISO, -remMin);
-        const resultsEntries = Object.entries(ev.results || {});
-        return `
-          <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-lg bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold text-gold-400">${typeLabels[ev.type] || 'Evento'}</span>
-              ${ev.lockedDemo
-                ? `<span class="text-xs" title="Disdetta bloccata">🔒</span>`
-                : isCoach
-                  ? `<button type="button" onclick="window.deleteClassEvent('${ev.id}')" class="text-rose-400 font-bold text-xs">✕</button>`
-                  : ''}
-            </div>
-            <div>
-              <div class="text-sm font-bold text-white">${ev.title}</div>
-              ${ev.details ? `<div class="text-[11px] text-slate-400 mt-0.5">${ev.details}</div>` : ''}
-            </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-300">
-              <span>📅 <strong>${window.fmtEventDate(ev.dateISO)}</strong></span>
-              <span class="text-amber-400">🔒 Blocco ore ${lockTime}</span>
-              <span class="text-gold-400">🔔 Avviso ore ${remTime}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-0.5">
-              <button type="button" onclick="window.toggleEventParticipation('${ev.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${isBooked ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-400' : 'bg-gold-500 hover:bg-gold-400 text-slate-950'}">
-                ${isBooked ? '✓ Prenotato' : 'Prenota / Partecipa'} (${ev.participants.length})
-              </button>
-              ${ev.type === 'draw' ? `
-                <button type="button" onclick="window.drawEventPairs('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-[#090e1a] border border-slate-700 hover:border-gold-500/50 text-[11px] font-bold text-slate-200 transition">
-                  🎲 Sorteggia coppie
-                </button>
-              ` : ''}
-            </div>
-            <div class="text-[10px] text-slate-400">
-              Prenotati${ev.lockedDemo ? ` (Bloccata -${lockTxt})` : ''}: <span class="text-slate-200">${ev.participants.length ? ev.participants.join(', ') : 'nessuno'}</span>
-            </div>
-            ${ev.pairs && ev.pairs.length ? `
-              <div class="p-2.5 rounded-xl bg-[#090e1a] border border-gold-500/30 text-[11px] space-y-1">
-                <div class="font-bold text-gold-400">Coppie sorteggiate:</div>
-                ${ev.pairs.map((p, i) => `<div class="text-slate-200">${i + 1}. ${p}</div>`).join('')}
-              </div>
-            ` : ''}
-            <div class="flex items-center gap-2 pt-1">
-              <input id="evRes_${ev.id}" type="text" placeholder="Es. 03:45 / 120 reps" class="flex-1 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
-              <button type="button" onclick="window.saveEventResult('${ev.id}')" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-xs transition">Salva</button>
-            </div>
-            ${resultsEntries.length ? `
-              <div class="pt-1 space-y-1">
-                ${resultsEntries.map(([name, res]) => `
-                  <div class="flex items-center justify-between text-[10px] px-2.5 py-1 rounded-lg bg-[#090e1a] border border-slate-800">
-                    <span class="text-slate-300 font-semibold">${name}</span>
-                    <span class="text-emerald-400 font-bold">${res}</span>
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+      try {
+        localStorage.setItem(`hyrox_home_race_${roleKey}`, JSON.stringify(next));
+      } catch (e) {}
+      window.renderHomeRace();
+      document.getElementById('homeRaceEditor')?.classList.add('hidden');
+      window.showToast(`Gara obiettivo salvata solo per ${roleKey}!`);
     };
 
-    window.HYROX_SIMS = [
-      { id: 's1', author: 'Ivan', date: '2026-10-05', time: '1:24:10', note: 'Prima simulazione completa.' },
-      { id: 's2', author: 'Ivan', date: '2026-11-08', time: '1:19:45', note: 'Ottimo passo corsa.' },
-      { id: 's3', author: 'Coach Alex', date: '2026-12-01', time: '1:11:50', note: 'Test pre-gara' },
-      { id: 's4', author: 'Ivan', date: '2026-12-12', time: '1:16:20', note: 'Wall balls pesanti nel finale.' }
-    ];
-
-    window.parseTimeToSec = function (str) {
-      const p = String(str || '').trim().split(':').map(n => parseInt(n, 10) || 0);
-      if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
-      if (p.length === 2) return p[0] * 60 + p[1];
-      return 0;
-    };
-
-    window.addHyroxSimulation = function () {
-      const dateInp = document.getElementById('simDateInput');
-      const timeInp = document.getElementById('simTimeInput');
-      const noteInp = document.getElementById('simNoteInput');
-      const timeVal = timeInp ? timeInp.value.trim() : '';
-      if (!timeVal) return window.showToast('Inserisci il tempo della simulazione (es. 1:16:30).');
-      const author = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
-      window.HYROX_SIMS.push({
-        id: 's_' + Date.now(),
-        author,
-        date: (dateInp && dateInp.value) ? dateInp.value : '2026-12-29',
-        time: timeVal,
-        note: noteInp ? noteInp.value.trim() : ''
-      });
-      if (timeInp) timeInp.value = '';
-      if (noteInp) noteInp.value = '';
-      window.renderSimulations();
-      window.showToast('Simulazione salvata!');
-    };
-
-    window.renderSimulations = function () {
-      const chartWrap = document.getElementById('simChartWrap');
-      const listWrap = document.getElementById('simListWrap');
-      const currentAuthor = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
-      const sorted = window.HYROX_SIMS
-        .filter(s => s.author === currentAuthor)
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-      if (chartWrap) {
-        if (!sorted.length) {
-          chartWrap.innerHTML = '<div class="text-[11px] text-slate-500 text-center py-4">Nessuna simulazione personale ancora.</div>';
-        } else {
-          const secs = sorted.map(s => window.parseTimeToSec(s.time) || 4800);
-          const minS = Math.min(...secs);
-          const maxS = Math.max(...secs);
-          const span = Math.max(60, maxS - minS);
-          const w = 320;
-          const h = 110;
-          const padX = 28;
-          const padY = 22;
-          const pts = sorted.map((s, idx) => {
-            const x = sorted.length === 1 ? w / 2 : padX + (idx / (sorted.length - 1)) * (w - padX * 2);
-            // Più in alto = più veloce (tempo minore)
-            const y = padY + ((secs[idx] - minS) / span) * (h - padY * 2);
-            return { x, y, time: s.time, dateLabel: s.date.slice(5) };
-          });
-          const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-          chartWrap.innerHTML = `
-            <svg viewBox="0 0 ${w} ${h + 18}" class="w-full h-36 overflow-visible">
-              <polyline fill="none" stroke="#fbbf24" stroke-width="2.5" points="${poly}" stroke-linecap="round" stroke-linejoin="round" />
-              ${pts.map(p => `
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#10b981" stroke="#090e1a" stroke-width="1.5" />
-                <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">${p.time}</text>
-                <text x="${p.x.toFixed(1)}" y="${h + 12}" text-anchor="middle" fill="#94a3b8" font-size="8.5">${p.dateLabel}</text>
-              `).join('')}
-            </svg>
-          `;
+    window.getSavedHomeRace = function (roleKey) {
+      const key = roleKey || (window.ruoloUtenteCorrente === 'Coach' ? 'Coach' : 'Ivan');
+      try {
+        const raw = localStorage.getItem(`hyrox_home_race_${key}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.name) return parsed;
         }
-      }
+      } catch (e) {}
+      return { name: 'HYROX Milano', dateStr: '2027-04-17', cat: 'Open Men • 2027' };
+    };
 
-      if (listWrap) {
-        const desc = [...sorted].reverse();
-        if (!desc.length) {
-          listWrap.innerHTML = '<div class="text-[11px] text-slate-500 text-center py-3">Nessun record personale salvato.</div>';
-          return;
-        }
-        listWrap.innerHTML = desc.map(s => `
-          <div class="p-3 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[11px] font-bold text-slate-200">${s.author} <span class="text-slate-500 font-normal">• ${s.date}</span></div>
-              ${s.note ? `<div class="text-[10px] text-slate-400 mt-0.5">🔒 ${s.note}</div>` : ''}
-            </div>
-            <span class="text-xs font-black text-emerald-400 tabular-nums shrink-0">${s.time}</span>
-          </div>
-        `).join('');
+    window.renderHomeRace = function () {
+      const race = window.getSavedHomeRace();
+      const nameEl = document.getElementById('homeRaceNameDisplay');
+      const metaEl = document.getElementById('homeRaceMetaDisplay');
+      const daysEl = document.getElementById('homeRaceDaysDisplay');
+      if (nameEl) nameEl.textContent = race.name || 'HYROX Milano';
+      if (metaEl) metaEl.textContent = race.cat || 'Open Men • 2027';
+      if (daysEl && race.dateStr) {
+        const diff = Math.max(0, Math.ceil((new Date(race.dateStr).getTime() - Date.now()) / 86400000));
+        daysEl.textContent = String(diff);
       }
     };
 
@@ -2720,7 +2421,7 @@
       if (titleInp) titleInp.value = '';
       if (noteInp) noteInp.value = '';
       window.renderExtraPrList();
-      window.showToast('Allenamento / PR aggiunto!');
+      window.showToast('Allenamento / PR salvato!');
     };
 
     window.renderExtraPrList = function () {
@@ -2729,7 +2430,7 @@
       const currentAuthor = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
       const myItems = (window.EXTRA_PR_LIST || []).filter(item => item.author === currentAuthor);
       if (!myItems.length) {
-        wrap.innerHTML = `<div class="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 text-[11px] text-slate-400 text-center">Nessun record personale salvato ancora per ${currentAuthor}.</div>`;
+        wrap.innerHTML = `<div class="p-4 rounded-xl bg-[#090e1a] border border-slate-800 text-xs text-slate-400 text-center">Nessun allenamento extra o PR salvato per ${currentAuthor}.</div>`;
         return;
       }
       wrap.innerHTML = myItems.map(item => `
@@ -2739,7 +2440,7 @@
             <span class="text-[10px] text-slate-400">${item.date} • ${item.author}</span>
           </div>
           <div class="text-xs font-bold text-white">${item.title}</div>
-          ${item.note ? `<div class="text-[10px] text-slate-400">🔒 ${item.note}</div>` : ''}
+          ${item.note ? `<div class="text-[11px] text-slate-300 leading-relaxed">🔒 ${item.note}</div>` : ''}
         </div>
       `).join('');
     };
@@ -2749,6 +2450,113 @@
       { id: 'n1', author: 'Coach Alex', date: '29/12/2026', text: 'Sabato WOD di squadra alle 10:00 in sala B. Portate fascia cardio!' },
       { id: 'n2', author: 'Coach Alex', date: '26/12/2026', text: 'Nuovi pacchetti test pre-scheda disponibili nella sezione Test.' }
     ];
+
+    // Eventi & Sfide della classe
+    window.CLASS_EVENTS = [
+      {
+        id: 'ev1',
+        type: 'booking',
+        title: 'WOD di Squadra HYROX',
+        details: 'Box sala B — porta fascia cardio e scarpe da corsa.',
+        date: '2027-01-03T10:00',
+        participants: ['Ivan', 'Marco']
+      },
+      {
+        id: 'ev2',
+        type: 'challenge',
+        title: 'Sfida SkiErg 1000m',
+        details: 'Registra il miglior tempo della settimana.',
+        date: '2027-01-05T18:00',
+        participants: ['Ivan']
+      }
+    ];
+
+    window.createClassEvent = function () {
+      const type = document.getElementById('evTypeInput')?.value || 'booking';
+      const titleInp = document.getElementById('evTitleInput');
+      const detailsInp = document.getElementById('evDetailsInput');
+      const dateInp = document.getElementById('evDateInput');
+      const title = titleInp ? titleInp.value.trim() : '';
+      if (!title) return window.showToast('Inserisci il titolo dell’evento o sfida.');
+      window.CLASS_EVENTS.unshift({
+        id: 'ev_' + Date.now(),
+        type,
+        title,
+        details: detailsInp ? detailsInp.value.trim() : '',
+        date: dateInp && dateInp.value ? dateInp.value : '2027-01-10T10:00',
+        participants: []
+      });
+      if (titleInp) titleInp.value = '';
+      if (detailsInp) detailsInp.value = '';
+      window.renderClassEvents();
+      window.showToast('Evento pubblicato!');
+    };
+
+    window.toggleEventBooking = function (evId) {
+      const ev = window.CLASS_EVENTS.find(e => e.id === evId);
+      if (!ev) return;
+      const user = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      if (!Array.isArray(ev.participants)) ev.participants = [];
+      const idx = ev.participants.indexOf(user);
+      if (idx >= 0) {
+        ev.participants.splice(idx, 1);
+        window.showToast('Prenotazione rimossa.');
+      } else {
+        ev.participants.push(user);
+        window.showToast('Prenotazione confermata!');
+      }
+      window.renderClassEvents();
+    };
+
+    window.deleteClassEvent = function (evId) {
+      window.CLASS_EVENTS = window.CLASS_EVENTS.filter(e => e.id !== evId);
+      window.renderClassEvents();
+      window.showToast('Evento eliminato.');
+    };
+
+    window.renderClassEvents = function () {
+      const isCoach = window.ruoloUtenteCorrente === 'Coach';
+      const form = document.getElementById('coachCreateEventForm');
+      const ruleBanner = document.getElementById('sfideCoachRuleBanner');
+      const list = document.getElementById('sfideEventsList');
+      if (form) form.classList.toggle('hidden', !isCoach);
+      if (ruleBanner) {
+        const mode = (window.eventSettings && window.eventSettings.bookingLockMode) || 'lock_before';
+        const mins = (window.eventSettings && window.eventSettings.bookingLockMinutes) || 90;
+        if (mode === 'always_locked') ruleBanner.textContent = '🔒 Regola attiva: le prenotazioni non sono rimovibili dagli atleti.';
+        else if (mode === 'always_allowed') ruleBanner.textContent = '✅ Regola attiva: cancellazione consentita fino all’inizio dell’evento.';
+        else ruleBanner.textContent = `⏱ Regola attiva: cancellazione bloccata ${window.formatDurataMinuti ? window.formatDurataMinuti(mins) : mins + ' min'} prima dell’inizio.`;
+      }
+      if (!list) return;
+      const user = isCoach ? 'Coach Alex' : 'Ivan';
+      const typeLabels = { booking: '📅 Prenotazione', draw: '🎲 Sorteggio coppie', challenge: '🏆 Sfida' };
+      list.innerHTML = (window.CLASS_EVENTS || []).length
+        ? window.CLASS_EVENTS.map(ev => {
+            const parts = Array.isArray(ev.participants) ? ev.participants : [];
+            const booked = parts.includes(user);
+            const dt = ev.date ? new Date(ev.date).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+            return `
+              <div class="rounded-2xl bg-[#111827] border ${booked ? 'border-emerald-500/40' : 'border-slate-800'} p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="space-y-0.5">
+                    <span class="px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-[9px] font-bold text-gold-400">${typeLabels[ev.type] || '📅 Evento'}</span>
+                    <div class="text-sm font-bold text-white pt-1">${ev.title}</div>
+                    ${dt ? `<div class="text-[10px] text-sky-400 font-semibold">🕒 ${dt}</div>` : ''}
+                  </div>
+                  ${isCoach ? `<button type="button" onclick="window.deleteClassEvent('${ev.id}')" class="text-rose-400 font-bold text-xs">✕</button>` : ''}
+                </div>
+                ${ev.details ? `<div class="text-xs text-slate-300 leading-relaxed">${ev.details}</div>` : ''}
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <span class="text-[10px] text-slate-400">Iscritti: <strong class="text-slate-200">${parts.length}</strong></span>
+                  <button type="button" onclick="window.toggleEventBooking('${ev.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${booked ? 'bg-emerald-500 text-slate-950' : 'bg-[#090e1a] border border-slate-700 text-gold-400 hover:border-gold-500/50'}">
+                    ${booked ? '✓ Prenotato' : 'Prenotati'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="p-4 rounded-2xl bg-[#111827] border border-slate-800 text-xs text-slate-400 text-center">Nessun evento in programma.</div>';
+    };
 
     window.NOTIFICATIONS_LIST = [];
 
