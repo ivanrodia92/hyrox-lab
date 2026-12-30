@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HYROX LAB — Anteprima Interattiva</title>
+  <title>BF Lab — Anteprima Interattiva</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#f59e0b">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -52,7 +52,7 @@
             <path d="M7.8 14.5C7.6 13.4 8.2 12.2 9.2 11.6" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
           </svg>
         </div>
-        <h1 class="text-2xl font-black tracking-tight text-white">HYROX <span class="text-gold-400">LAB</span></h1>
+        <h1 class="text-2xl font-black tracking-tight text-white">BF <span class="text-gold-400">LAB</span></h1>
         <p class="text-[11px] text-slate-400">Anteprima interattiva completa • Coach &amp; Atleti</p>
       </div>
 
@@ -118,7 +118,7 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <span class="font-black text-sm tracking-tight text-white">HYROX <span class="text-gold-400">LAB</span></span>
+            <span class="font-black text-sm tracking-tight text-white">BF <span class="text-gold-400">LAB</span></span>
             <span id="roleBadge" class="px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 text-[9px] font-bold">Coach</span>
           </div>
           <div id="userNameLabel" class="text-[11px] text-slate-400">Coach Alex</div>
@@ -510,6 +510,10 @@
             <div class="space-y-1">
               <label for="evDateInput" id="evDateLabel" class="block text-[10px] font-bold text-gold-400">Data e ora inizio evento</label>
               <input id="evDateInput" type="datetime-local" value="2026-12-31T23:03" class="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-gold-500">
+            </div>
+            <div class="space-y-1">
+              <label for="evDeadlineInput" id="evDeadlineLabel" class="block text-[10px] font-bold text-rose-400">Data e ora scadenza evento / iscrizioni</label>
+              <input id="evDeadlineInput" type="datetime-local" value="2027-01-02T23:59" class="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white focus:outline-none focus:border-rose-500">
             </div>
             <button type="button" onclick="window.createClassEvent()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-extrabold text-xs transition">
               + Crea / Pubblica evento
@@ -1561,6 +1565,7 @@
         window.renderNotices();
         window.renderHomeRace();
         window.updateHomeCoachDashboard();
+        window.renderHomeEventCountdown();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -1577,6 +1582,7 @@
       window.renderNotices();
       window.renderHomeRace();
       window.updateHomeCoachDashboard();
+      window.renderHomeEventCountdown();
       window.showToast(`Ruolo attivo: ${window.ruoloUtenteCorrente}`);
     };
 
@@ -2968,6 +2974,7 @@
         title: 'WOD di Squadra HYROX',
         details: 'Box sala B — porta fascia cardio e scarpe da corsa.',
         date: '2027-01-03T10:00',
+        deadline: '2027-01-02T20:00',
         participants: ['Ivan', 'Marco']
       },
       {
@@ -2976,29 +2983,121 @@
         title: 'Sfida SkiErg 1000m',
         details: 'Registra il miglior tempo della settimana.',
         date: '2027-01-05T18:00',
+        deadline: '2027-01-05T16:00',
         participants: ['Ivan']
       }
     ];
+
+    window.formatCountdown = function (targetDateStr) {
+      if (!targetDateStr) return '';
+      const diff = new Date(targetDateStr).getTime() - Date.now();
+      if (isNaN(diff) || diff <= 0) return 'SCADUTO';
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      if (d > 0) return `${d}g ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    };
+
+    window.renderHomeEventCountdown = function () {
+      const banner = document.getElementById('homeEventReminderBanner');
+      if (!banner) return;
+      const user = window.ruoloUtenteCorrente === 'Coach' ? 'Coach Alex' : 'Ivan';
+      const now = Date.now();
+      const myEvents = (window.CLASS_EVENTS || [])
+        .filter(ev => {
+          const parts = Array.isArray(ev.participants) ? ev.participants : [];
+          if (!parts.includes(user)) return false;
+          const refTime = new Date(ev.date || ev.deadline).getTime();
+          return !isNaN(refTime) && refTime > now;
+        })
+        .sort((a, b) => new Date(a.date || a.deadline).getTime() - new Date(b.date || b.deadline).getTime());
+
+      if (!myEvents.length) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      const nextEv = myEvents[0];
+      const dtStart = nextEv.date ? new Date(nextEv.date).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      const dtEnd = nextEv.deadline ? new Date(nextEv.deadline).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      const typeEmoji = nextEv.type === 'challenge' ? '🏆' : (nextEv.type === 'draw' ? '🎲' : '📅');
+
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <button type="button" onclick="window.switchAppTab('sfide')" class="w-full text-left rounded-2xl bg-gradient-to-br from-amber-500/20 via-[#111827] to-[#111827] border border-gold-500/50 p-4 space-y-2 shadow-lg hover:border-gold-400 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold-400">${typeEmoji} Partecipi a questo evento</span>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[9px] font-bold text-emerald-400">✓ Iscritto</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-black text-white truncate">${nextEv.title}</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">
+                ${dtStart ? `🕒 ${dtStart}` : ''}
+                ${dtEnd ? ` • <span class="text-rose-400 font-semibold">Scad: ${dtEnd}</span>` : ''}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="homeEventCountdownTimer" class="text-base font-black text-gold-400 tabular-nums">${window.formatCountdown(nextEv.date || nextEv.deadline)}</div>
+              <div class="text-[9px] text-slate-400 font-semibold uppercase">mancano</div>
+            </div>
+          </div>
+        </button>
+      `;
+
+      if (window._homeEvTimerId) clearInterval(window._homeEvTimerId);
+      window._homeEvTimerId = setInterval(() => {
+        const el = document.getElementById('homeEventCountdownTimer');
+        if (!el) {
+          clearInterval(window._homeEvTimerId);
+          return;
+        }
+        el.textContent = window.formatCountdown(nextEv.date || nextEv.deadline);
+      }, 1000);
+    };
 
     window.createClassEvent = function () {
       const type = document.getElementById('evTypeInput')?.value || 'booking';
       const titleInp = document.getElementById('evTitleInput');
       const detailsInp = document.getElementById('evDetailsInput');
       const dateInp = document.getElementById('evDateInput');
+      const deadlineInp = document.getElementById('evDeadlineInput');
       const title = titleInp ? titleInp.value.trim() : '';
       if (!title) return window.showToast('Inserisci il titolo dell’evento o sfida.');
+      const evDate = dateInp && dateInp.value ? dateInp.value : '2027-01-10T10:00';
+      const evDeadline = deadlineInp && deadlineInp.value ? deadlineInp.value : '';
       window.CLASS_EVENTS.unshift({
         id: 'ev_' + Date.now(),
         type,
         title,
         details: detailsInp ? detailsInp.value.trim() : '',
-        date: dateInp && dateInp.value ? dateInp.value : '2027-01-10T10:00',
+        date: evDate,
+        deadline: evDeadline,
         participants: []
+      });
+      // Invia notifica a tutti gli atleti
+      const typeMeta = {
+        booking: { icon: '📅', label: 'Nuovo allenamento / evento' },
+        draw: { icon: '🎲', label: 'Nuovo sorteggio coppie' },
+        challenge: { icon: '🏆', label: 'Nuova sfida della classe' }
+      }[type] || { icon: '📅', label: 'Nuovo evento' };
+      const dtFmt = new Date(evDate).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const dlFmt = evDeadline ? ` • Scadenza: ${new Date(evDeadline).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '';
+      window.pushNotification({
+        to: 'Atleta',
+        athlete: null,
+        icon: typeMeta.icon,
+        title: typeMeta.label,
+        body: `Coach Alex ha pubblicato "${title}" (${dtFmt}${dlFmt}).`
       });
       if (titleInp) titleInp.value = '';
       if (detailsInp) detailsInp.value = '';
       window.renderClassEvents();
-      window.showToast('Evento pubblicato!');
+      window.renderHomeEventCountdown();
+      window.showToast('Evento pubblicato e notifica inviata a tutti!');
     };
 
     window.toggleEventBooking = function (evId) {
@@ -3015,11 +3114,13 @@
         window.showToast('Prenotazione confermata!');
       }
       window.renderClassEvents();
+      window.renderHomeEventCountdown();
     };
 
     window.deleteClassEvent = function (evId) {
       window.CLASS_EVENTS = window.CLASS_EVENTS.filter(e => e.id !== evId);
       window.renderClassEvents();
+      window.renderHomeEventCountdown();
       window.showToast('Evento eliminato.');
     };
 
@@ -3044,13 +3145,19 @@
             const parts = Array.isArray(ev.participants) ? ev.participants : [];
             const booked = parts.includes(user);
             const dt = ev.date ? new Date(ev.date).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+            const dl = ev.deadline ? new Date(ev.deadline).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+            const isExpired = ev.deadline && (new Date(ev.deadline).getTime() <= Date.now());
             return `
-              <div class="rounded-2xl bg-[#111827] border ${booked ? 'border-emerald-500/40' : 'border-slate-800'} p-4 space-y-2.5">
+              <div class="rounded-2xl bg-[#111827] border ${booked ? 'border-emerald-500/40' : (isExpired ? 'border-rose-500/40' : 'border-slate-800')} p-4 space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
                   <div class="space-y-0.5">
-                    <span class="px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-[9px] font-bold text-gold-400">${typeLabels[ev.type] || '📅 Evento'}</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-[9px] font-bold text-gold-400">${typeLabels[ev.type] || '📅 Evento'}</span>
+                      ${isExpired ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[9px] font-bold text-rose-400">Scaduto</span>' : ''}
+                    </div>
                     <div class="text-sm font-bold text-white pt-1">${ev.title}</div>
-                    ${dt ? `<div class="text-[10px] text-sky-400 font-semibold">🕒 ${dt}</div>` : ''}
+                    ${dt ? `<div class="text-[10px] text-sky-400 font-semibold">🕒 Inizio: ${dt}</div>` : ''}
+                    ${dl ? `<div class="text-[10px] text-rose-400 font-semibold">⏳ Scadenza: ${dl}</div>` : ''}
                   </div>
                   ${isCoach ? `<button type="button" onclick="window.deleteClassEvent('${ev.id}')" class="text-rose-400 font-bold text-xs">✕</button>` : ''}
                 </div>
@@ -3058,7 +3165,7 @@
                 <div class="flex items-center justify-between gap-2 pt-1">
                   <span class="text-[10px] text-slate-400">Iscritti: <strong class="text-slate-200">${parts.length}</strong></span>
                   <button type="button" onclick="window.toggleEventBooking('${ev.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${booked ? 'bg-emerald-500 text-slate-950' : 'bg-[#090e1a] border border-slate-700 text-gold-400 hover:border-gold-500/50'}">
-                    ${booked ? '✓ Prenotato' : 'Prenotati'}
+                    ${booked ? '✓ Prenotato' : (isExpired ? 'Scaduto' : 'Prenotati')}
                   </button>
                 </div>
               </div>
